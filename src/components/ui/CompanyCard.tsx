@@ -153,7 +153,8 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
             <Gift size={14} color="var(--text-3)" />
             <select value={grantPlan} onChange={(e) => setGrantPlan(e.target.value)}
               style={{ minHeight: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }}>
-              {MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free").map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+              {/* PRICING-2b: בלי מסלול קודם שכבר לא נמכר (bloc מסרב להעניק אותו) */}
+              {MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free" && !p.legacy).map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
             <input value={grantReason} onChange={(e) => setGrantReason(e.target.value)} placeholder="סיבה (פיילוט, שותפות...)"
               style={{ flex: 1, minWidth: "140px", minHeight: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }} />

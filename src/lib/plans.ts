@@ -25,20 +25,22 @@ export const PAYING_STATUSES = ["trialing", "active", "past_due", "cancel_pendin
 
 // ── מסלולי חברות ניהול — מראה של bloc/src/lib/billing/managementPlans.ts ──────
 // כל מסלול בתשלום נותן לבנייני החברה Pro (tower). mgmt_free = אין זכאות. PRICING-2: שלושה בקופה — Solo (5), Team (10, המזהה
-// mgmt_start), Business (30, mgmt_growth); Pro (75) מסלול קודם שלא נמכר — נשאר תקף למי שעליו, ואפשר להעניק אותו ידנית.
+// mgmt_start), Business (30, mgmt_growth); Pro (75) מסלול קודם שלא נמכר — נשאר תקף למי שעליו.
+// PRICING-2b (bloc, החלטה 796): המסלול הקודם כבר לא מוענק — לא בבורר ההענקה ולא בבדיקה (GRANTABLE), ו-bloc מסרב לו גם הוא.
+// השם לצוות "Pro 75 · לא נמכר" (בלי "מסלול קודם"); החברה עצמה רואה ב-bloc "bloc ניהול · עד 75 בניינים".
 export const MGMT_PLAN_OPTIONS = [
-  { value: "mgmt_free",       label: "ללא מסלול",        price: 0,    maxBuildings: 1 },
-  { value: "mgmt_solo",       label: "Solo",              price: 449,  maxBuildings: 5 },
-  { value: "mgmt_start",      label: "Team",              price: 849,  maxBuildings: 10 },
-  { value: "mgmt_growth",     label: "Business",          price: 2190, maxBuildings: 30 },
-  { value: "mgmt_pro",        label: "Pro (מסלול קודם)", price: 2490, maxBuildings: 75 },
-  { value: "mgmt_enterprise", label: "Enterprise",        price: 0,    maxBuildings: Number.POSITIVE_INFINITY },
+  { value: "mgmt_free",       label: "ללא מסלול",        price: 0,    maxBuildings: 1,  legacy: false },
+  { value: "mgmt_solo",       label: "Solo",              price: 449,  maxBuildings: 5,  legacy: false },
+  { value: "mgmt_start",      label: "Team",              price: 849,  maxBuildings: 10, legacy: false },
+  { value: "mgmt_growth",     label: "Business",          price: 2190, maxBuildings: 30, legacy: false },
+  { value: "mgmt_pro",        label: "Pro 75 · לא נמכר", price: 2490, maxBuildings: 75, legacy: true },
+  { value: "mgmt_enterprise", label: "Enterprise",        price: 0,    maxBuildings: Number.POSITIVE_INFINITY, legacy: false },
 ] as const;
 
 export type MgmtPlanId = (typeof MGMT_PLAN_OPTIONS)[number]["value"];
 export const MGMT_PLAN_IDS = MGMT_PLAN_OPTIONS.map((p) => p.value) as [MgmtPlanId, ...MgmtPlanId[]];
-/** מסלולים שאפשר להעניק ידנית (פיילוט/שותפות) — לא "ללא מסלול". */
-export const GRANTABLE_MGMT_PLAN_IDS = MGMT_PLAN_IDS.filter((p) => p !== "mgmt_free") as [MgmtPlanId, ...MgmtPlanId[]];
+/** מסלולים שאפשר להעניק ידנית (פיילוט/שותפות) — לא "ללא מסלול" ולא מסלול קודם שכבר לא נמכר (PRICING-2b). */
+export const GRANTABLE_MGMT_PLAN_IDS = MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free" && !p.legacy).map((p) => p.value) as [MgmtPlanId, ...MgmtPlanId[]];
 
 /** תווית לכל מזהה מסלול — של בניין או של חברה. */
 export function anyPlanLabel(id: string | null | undefined): string {
