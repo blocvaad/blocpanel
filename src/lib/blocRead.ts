@@ -48,7 +48,15 @@ export type AnalyticsRead = {
   failed: string[];
 };
 
-type Reads = { overview: OverviewRead; live: LiveRead; analytics: AnalyticsRead };
+/** bloc AI-WEEK (265, החלטה 790): "שימוש ב-AI" — הסכומים של ai_usage_overview ושמות הקרובים לתקרה. missing — לפני 265. */
+export type AIRead = {
+  missing: boolean;
+  overview: import("./aiOverview").AIOverview | null;
+  names: Record<string, string>;
+  failed: string[];
+};
+
+type Reads = { overview: OverviewRead; live: LiveRead; analytics: AnalyticsRead; ai: AIRead };
 export type PanelRead = keyof Reads;
 
 export type ReadResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -59,6 +67,8 @@ const SHAPE: Record<PanelRead, (d: Record<string, unknown>) => boolean> = {
   overview: (d) => (d.stats === null || isObj(d.stats)) && Array.isArray(d.recentBuildings) && Array.isArray(d.revenueByMonth) && isObj(d.counts) && Array.isArray(d.failed),
   live: (d) => typeof d.cursor === "string" && isObj(d.src) && ["tenants", "tickets", "declined", "webhookErrors"].every((k) => Array.isArray((d.src as Record<string, unknown>)[k]))
     && isObj(d.names) && isObj(d.stats) && Array.isArray(d.failed),
+  ai: (d) => typeof d.missing === "boolean" && (d.overview === null || (isObj(d.overview) && Array.isArray((d.overview as Record<string, unknown>).weeks)
+    && Array.isArray((d.overview as Record<string, unknown>).buildings))) && isObj(d.names) && Array.isArray(d.failed),
   analytics: (d) => Array.isArray(d.topBuildings) && isObj(d.buildings) && isObj((d.buildings as Record<string, unknown>).byPlan) && isObj(d.payments)
     && isObj((d.payments as Record<string, unknown>).byStatus) && isObj(d.tickets) && Array.isArray(d.revenueByMonth) && Array.isArray(d.growthByMonth)
     && isObj(d.tenantsByStatus) && Array.isArray(d.failed),

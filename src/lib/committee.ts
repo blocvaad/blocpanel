@@ -147,6 +147,8 @@ export function notificationLink(n: { type: string; entity_type: string | null; 
   if (n.entity_type === "ops") return "/ops";
   // bloc LAUNCH-2 (775): משוב חדש על bloc (המזהה — המשוב) → תיבת המשוב
   if (n.entity_type === "product_feedback") return "/feedback";
+  // bloc LAUNCH-3a (779): הבדיקה הלילית של הקבלות — תקבולים בלי קבלה / כשלי הנפקה (המזהה — "gap") → מסך המסמכים
+  if (n.entity_type === "issued_document") return "/documents";
   return `/${n.entity_type}/${n.entity_id}`;
 }
 

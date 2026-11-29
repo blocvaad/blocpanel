@@ -50,7 +50,11 @@ export type Permission =
   | "ops.manage"
   // bloc LAUNCH-2 (שלב 11, החלטה 775): תיבת המשוב על bloc — קריאה לכולם (בלי מי שלח); סטטוס והערה — admin וסופר-אדמין.
   | "feedback.read"
-  | "feedback.manage";
+  | "feedback.manage"
+  // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): "מסמכים" — הקבלות שהוועדים הנפיקו והחשבוניות שעסקים נתנו. הרשימה (בלי שמות, הדירה בלבד)
+  // — כולם; פתיחה של מסמך מלא / קובץ — admin וסופר-אדמין (נבדק כאן וגם ב-bloc; כל פתיחה נרשמת).
+  | "documents.read"
+  | "documents.open";
 
 // viewer: read-only everywhere. admin: operational writes. superadmin: all.
 const MATRIX: Record<PanelRole, Permission[]> = {
@@ -63,6 +67,7 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "home_studio.read",
     "ops.read",
     "feedback.read",
+    "documents.read",
   ],
   admin: [
     "broadcast.send",
@@ -90,6 +95,8 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "ops.manage",
     "feedback.read",
     "feedback.manage",
+    "documents.read",
+    "documents.open",
   ],
   superadmin: [
     "broadcast.send",
@@ -121,6 +128,8 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "ops.manage",
     "feedback.read",
     "feedback.manage",
+    "documents.read",
+    "documents.open",
   ],
 };
 

@@ -51,7 +51,7 @@ export default function AICreditsCard({ buildingId, view, state, canGrant }: {
     <div className="card" style={{ padding: "16px" }} data-ai-credits="">
       <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "15px", fontWeight: 700, marginBottom: "10px" }}>
         <Sparkles size={16} />
-        קרדיטים ל-AI החודש
+        קרדיטים ל-AI השבוע
       </div>
 
       {state === "missing" && (
@@ -67,7 +67,8 @@ export default function AICreditsCard({ buildingId, view, state, canGrant }: {
 
       {state === "ok" && view && (
         <>
-          <div style={{ fontSize: "15px", fontWeight: 600 }} data-ai-credits-month="">{view.monthly}</div>
+          <div style={{ fontSize: "15px", fontWeight: 600 }} data-ai-credits-week="">{view.week}</div>
+          {view.extra && <div style={{ fontSize: "13.5px", color: "var(--text-3)", marginTop: "2px" }} data-ai-credits-extra="">{view.extra}</div>}
           <div style={{ height: "8px", borderRadius: "999px", background: "var(--surface)", overflow: "hidden", marginTop: "8px" }} aria-hidden>
             <div style={{ width: `${view.pct}%`, height: "100%", background: TONE_BAR[view.tone] }} />
           </div>

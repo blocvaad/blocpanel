@@ -105,7 +105,9 @@ export async function callBloc(
     // bloc OPS-1 (שלב 9, החלטה 752): מצב התפעול — משימות, גיבוי, תורים, תצורה (קריאה בלבד).
     | "/api/internal/ops"
     // bloc LAUNCH-2 (שלב 11, החלטה 776): לוח הבניינים החדשים והניסיון שנגמר בקרוב (קריאה בלבד).
-    | "/api/internal/new-buildings",
+    | "/api/internal/new-buildings"
+    // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): המסמכים — רשימה בלי שמות, ומסמך / קובץ מלא (admin וסופר-אדמין; כל פתיחה ביומן של bloc).
+    | "/api/internal/documents",
   payload: Record<string, unknown>,
   opts: { config?: BlocConfig | null; fetchImpl?: FetchLike; now?: () => number; selfHosts?: string[]; timeoutMs?: number } = {},
 ): Promise<BlocResult> {

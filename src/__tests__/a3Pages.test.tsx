@@ -118,6 +118,25 @@ describe("/analytics", () => {
     expect(s).not.toContain("data-analytics-partial");
     expect(h.tables).toEqual([]);
   });
+  it("bloc AI-WEEK (790): the AI card reads through bloc too — ok / missing (before 265) / failed, never zeros instead of a failure", async () => {
+    const ov = { week: "2026-11-29", weeks: [{ week: "2026-11-29", credits: 1200, cost_micros: 1_250_000, calls: 520, buildings: 11 }], buildings: [], features: {}, models: {} };
+    h.result = { analytics: { ok: true, data: analytics }, ai: { ok: true, data: { missing: false, overview: ov, names: {}, failed: [] } } };
+    let s = await html(AnalyticsPage());
+    expect(s).toContain('data-ai-overview="ok"');
+    expect(s).toContain("$1.25 (₪5)");
+    // the names failed (bloc failed: ['names']) — the near list says so
+    const near = { ...ov, buildings: [{ building_id: "b0000000-0000-4000-8000-000000000001", credits: 500, pool_used: 500, pool: 500, cost_micros: 0, calls: 9 }] };
+    h.result = { analytics: { ok: true, data: analytics }, ai: { ok: true, data: { missing: false, overview: near, names: {}, failed: ["names"] } } };
+    expect(await html(AnalyticsPage())).toContain("data-ai-overview-names-failed");
+    h.result = { analytics: { ok: true, data: analytics }, ai: { ok: true, data: { missing: true, overview: null, names: {}, failed: [] } } };
+    s = await html(AnalyticsPage());
+    expect(s).toContain('data-ai-overview="missing"');
+    h.result = { analytics: { ok: true, data: analytics }, ai: { ok: false, error: "x", code: "TIMEOUT" } };
+    s = await html(AnalyticsPage());
+    expect(s).toContain('data-ai-overview="error"');
+    expect(s).toContain("data-charts");                    // the analytics stay
+    expect(h.tables).toEqual([]);
+  });
   it("the channel failed: a screen of its own with the reason — no charts of zeros", async () => {
     h.result = { analytics: { ok: false, error: "bloc דחה את הבקשה", code: "REJECTED" } };
     const s = await html(AnalyticsPage());

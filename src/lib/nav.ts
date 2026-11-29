@@ -41,6 +41,8 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/payments", label: "תשלומי דיירים", icon: "CreditCard",  permission: "payments.read" },
     { href: "/collection", label: "ספקי סליקה",  icon: "Landmark",    permission: "payments.read" },
     { href: "/debt",     label: "חובות",         icon: "TrendingDown", permission: "payments.read" },
+    // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): הקבלות שהוועדים הנפיקו והחשבוניות שעסקים נתנו — לבירור תלונה
+    { href: "/documents", label: "מסמכים",       icon: "FileText",    permission: "documents.read" },
     { href: "/billing",  label: "מנויים ל-bloc", icon: "Wallet",      superadminOnly: true },
   ]},
   { title: "תקשורת", items: [

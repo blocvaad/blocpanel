@@ -106,6 +106,9 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   DM_REPORT_REOPEN:      { label: "דיווח חזר לתור",        color: "#3b82f6", bg: "#3b82f618" },
   // bloc SAFETY-1: הדיווחים על תוכן מהצ'אט, מהלוח ומהשוק
   CONTENT_REPORT_VIEW:    { label: "פתיחת דיווח על תוכן",    color: "#a1a1aa", bg: "#a1a1aa18" },
+  // bloc LAUNCH-3a (782, 786): פתיחה של מסמך מלא — קבלה של ועד, או חשבונית שעסק נתן (עם הקובץ)
+  DOCUMENT_VIEW:          { label: "פתיחת קבלה של ועד",      color: "#a1a1aa", bg: "#a1a1aa18" },
+  RECEIVED_DOCUMENT_VIEW: { label: "פתיחת חשבונית שהתקבלה",  color: "#a1a1aa", bg: "#a1a1aa18" },
   CONTENT_REPORT_HIDE:    { label: "תוכן הוסתר אחרי דיווחים", color: "#ef4444", bg: "#ef444418" },
   CONTENT_REPORT_RESTORE: { label: "תוכן הוחזר / דיווח נבדק", color: "#22c55e", bg: "#22c55e18" },
   CONTENT_REPORT_REFER:   { label: "דיווח על תוכן הועבר לוועד", color: "#3b82f6", bg: "#3b82f618" },

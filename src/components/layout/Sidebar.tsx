@@ -8,7 +8,7 @@ import type { PanelAdmin } from "@/lib/auth";
 import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
   ScrollText, Settings, LogOut, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
-  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, Sparkles, Star,
+  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star,
 } from "lucide-react";
 import { NAV_GROUPS, badgeCount, type NavCounts } from "@/lib/nav";
 import { can } from "@/lib/permissions";
@@ -16,7 +16,7 @@ import { can } from "@/lib/permissions";
 const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
   Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet, BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle,
-  LayoutTemplate, Activity, Sparkles, Star,
+  LayoutTemplate, Activity, FileText, Sparkles, Star,
 };
 
 interface Props { admin: PanelAdmin; isOpen: boolean; onClose: () => void; }

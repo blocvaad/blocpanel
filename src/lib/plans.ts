@@ -2,14 +2,14 @@
 //
 // מזהי החבילות — מראה של bloc/src/lib/plans.ts (אותם מזהים שנשמרים ב-buildings.plan
 // ושה-CHECK ב-DB מאפשר). כל שינוי שם חייב להיעשות בשני המקומות.
-// המחירים כאן לתצוגה בלבד; מקור האמת לחיוב הוא bloc.
+// המחירים כאן לתצוגה בלבד; מקור האמת לחיוב הוא bloc. PRICING-2 (bloc, החלטות 792–794, 29/11/2026).
 
 export const PLAN_OPTIONS = [
   { value: "free",     label: "ללא מסלול",        price: 0 },
   { value: "building", label: "Core",             price: 59 },
-  { value: "large",    label: "Plus",             price: 119 },
-  { value: "tower",    label: "Pro",              price: 199 },
-  { value: "company",  label: "Management Start", price: 649 },
+  { value: "large",    label: "Plus",             price: 129 },
+  { value: "tower",    label: "Pro",              price: 249 },
+  { value: "company",  label: "Management Team",  price: 849 },
 ] as const;
 
 export type PlanId = (typeof PLAN_OPTIONS)[number]["value"];
@@ -24,14 +24,15 @@ export function planLabel(id: string | null | undefined): string {
 export const PAYING_STATUSES = ["trialing", "active", "past_due", "cancel_pending"] as const;
 
 // ── מסלולי חברות ניהול — מראה של bloc/src/lib/billing/managementPlans.ts ──────
-// כל מסלול בתשלום נותן לבנייני החברה Pro (tower). mgmt_free = אין זכאות.
+// כל מסלול בתשלום נותן לבנייני החברה Pro (tower). mgmt_free = אין זכאות. PRICING-2: שלושה בקופה — Solo (5), Team (10, המזהה
+// mgmt_start), Business (30, mgmt_growth); Pro (75) מסלול קודם שלא נמכר — נשאר תקף למי שעליו, ואפשר להעניק אותו ידנית.
 export const MGMT_PLAN_OPTIONS = [
-  { value: "mgmt_free",       label: "ללא מסלול", price: 0,    maxBuildings: 1 },
-  { value: "mgmt_solo",       label: "Solo",       price: 249,  maxBuildings: 3 },
-  { value: "mgmt_start",      label: "Start",      price: 649,  maxBuildings: 10 },
-  { value: "mgmt_growth",     label: "Growth",     price: 1490, maxBuildings: 30 },
-  { value: "mgmt_pro",        label: "Pro",        price: 2490, maxBuildings: 75 },
-  { value: "mgmt_enterprise", label: "Enterprise", price: 0,    maxBuildings: Number.POSITIVE_INFINITY },
+  { value: "mgmt_free",       label: "ללא מסלול",        price: 0,    maxBuildings: 1 },
+  { value: "mgmt_solo",       label: "Solo",              price: 449,  maxBuildings: 5 },
+  { value: "mgmt_start",      label: "Team",              price: 849,  maxBuildings: 10 },
+  { value: "mgmt_growth",     label: "Business",          price: 2190, maxBuildings: 30 },
+  { value: "mgmt_pro",        label: "Pro (מסלול קודם)", price: 2490, maxBuildings: 75 },
+  { value: "mgmt_enterprise", label: "Enterprise",        price: 0,    maxBuildings: Number.POSITIVE_INFINITY },
 ] as const;
 
 export type MgmtPlanId = (typeof MGMT_PLAN_OPTIONS)[number]["value"];

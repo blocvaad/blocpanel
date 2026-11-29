@@ -61,6 +61,12 @@ describe("readBloc", () => {
     expect(await readBloc("live", {}, actor, opts(fake(200, { ok: true, read: "live", data: liveData }).fetchImpl))).toMatchObject({ ok: true });
     expect(await readBloc("live", {}, actor, opts(fake(200, { ok: true, read: "live", data: { ...liveData, src: { tenants: [] } } }).fetchImpl))).toMatchObject({ ok: false, code: "BAD_SHAPE" });
     expect(await readBloc("overview", {}, actor, opts(fake(200, { read: "overview", data: overview }).fetchImpl))).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    // bloc AI-WEEK (790): "שימוש ב-AI" — missing before SQL 265 (overview null) is a shape of its own, not a failure; a cut part is
+    const ai = { missing: false, overview: { week: "2026-11-29", weeks: [], buildings: [], features: {}, models: {} }, names: {}, failed: [] };
+    expect(await readBloc("ai", { weeks: 8 }, actor, opts(fake(200, { ok: true, read: "ai", data: ai }).fetchImpl))).toMatchObject({ ok: true });
+    expect(await readBloc("ai", {}, actor, opts(fake(200, { ok: true, read: "ai", data: { missing: true, overview: null, names: {}, failed: [] } }).fetchImpl))).toMatchObject({ ok: true });
+    expect(await readBloc("ai", {}, actor, opts(fake(200, { ok: true, read: "ai", data: { ...ai, overview: { week: "x" } } }).fetchImpl))).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    expect(await readBloc("ai", {}, actor, opts(fake(200, { ok: true, read: "ai", data: { overview: null, names: {}, failed: [] } }).fetchImpl))).toMatchObject({ ok: false, code: "BAD_SHAPE" });
   });
   it("a refusal of bloc (403), a rejected signature (404) and the network pass through as failures — in the words of a read", async () => {
     expect(await readBloc("overview", {}, actor, opts(fake(403, { error: "forbidden", code: "forbidden" }).fetchImpl))).toEqual({ ok: false, error: "לתפקיד שלך אין הרשאה לנתונים האלה ב-bloc.", code: "forbidden" });

@@ -174,7 +174,7 @@ export const STUDIO_ROLES: ReadonlyArray<{ key: StudioRole; label: string }> = [
 export type StudioPlan = "free" | "building" | "large" | "tower" | "company";
 export const STUDIO_PLANS: ReadonlyArray<{ key: StudioPlan; label: string }> = [
   { key: "free", label: "התנסות" }, { key: "building", label: "Core" }, { key: "large", label: "Plus" }, { key: "tower", label: "Pro" },
-  { key: "company", label: "Management Start" },
+  { key: "company", label: "Management Team" },
 ];
 
 // ── מצב ─────────────────────────────────────────────────────────────────────────

@@ -148,7 +148,7 @@ describe("variants", () => {
     const h = html("company", company409);
     expect(h).toContain("לחברה יש מנוי חי");
     expect(h).not.toContain("לבניין יש מנוי חי");
-    expect(h).toMatch(/data-live-sub-line="plan"[\s\S]*?ניהול · Start/);
+    expect(h).toMatch(/data-live-sub-line="plan"[\s\S]*?ניהול · Team/);   // PRICING-2: mgmt_start is Team
     expect(h).toMatch(/data-live-sub-line="status"[\s\S]*?פעיל/);
     expect(h).toMatch(/data-live-sub-line="recurring"[^>]*>אין הוראת קבע</);
     expect(h).toContain(">אשרו והשעו<");

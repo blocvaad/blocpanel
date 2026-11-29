@@ -9,7 +9,7 @@ import { paymentStatusLabel, paymentStatusBadge } from "@/lib/paymentStatus";
 import { planLabel } from "@/lib/plans";
 import { loadBuildingMembers } from "@/lib/people";
 import { isMissingRpc } from "@/lib/rpc";
-import { aiCreditsView, aiMonthlyFor, type AIQuotaStatus } from "@/lib/aiCredits";
+import { aiCreditsView, aiIncluded, aiIsWeekly, aiWeeklyFor, type AIQuotaStatus } from "@/lib/aiCredits";
 import AICreditsCard from "@/components/ui/AICreditsCard";
 import BuildingPlanCard from "@/components/ui/BuildingPlanCard";
 import BillingFactsCard from "@/components/ui/BillingFactsCard";
@@ -56,12 +56,14 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
     payment_provider: string | null; has_gateway: boolean; has_door_code: boolean; company_id: string | null;
   }) | null;
   const ent = billing ? buildingEntitlementView(billing) : null;
-  // AI-1 (bloc 173): הקרדיטים של החודש לפי המסלול בפועל. לפני 173 — "עוד לא זמין", לא 0.
+  // AI-1 (bloc 173) + AI-WEEK (265): הקרדיטים של השבוע לפי המסלול בפועל (Core / Plus — מכסה שבועית; Pro / חברה — תקרה, ה-AI
+  // כלול). לפני 173 — "עוד לא זמין", לא 0.
+  const aiPlan = ent?.effectivePlan ?? building.plan;
   const aiRes = await adminClient.rpc("ai_quota_status", {
-    p_building: id, p_user: null, p_staff: true, p_pool: aiMonthlyFor(ent?.effectivePlan ?? building.plan),
+    p_building: id, p_user: null, p_staff: true, p_pool: aiWeeklyFor(aiPlan), p_weekly: aiIsWeekly(aiPlan),
   });
   const aiState: "ok" | "missing" | "error" = aiRes.error ? (isMissingRpc(aiRes.error) ? "missing" : "error") : aiRes.data ? "ok" : "error";
-  const aiView = aiState === "ok" ? aiCreditsView(aiRes.data as AIQuotaStatus) : null;
+  const aiView = aiState === "ok" ? aiCreditsView(aiRes.data as AIQuotaStatus, { included: aiIncluded(aiPlan) }) : null;
 
   // מסלול בלי חיוב (PANEL-PAY א1, החלטה 363): המסלול השמור, עובדות המנוי, ומי העניק — מיומן הפאנל של הבניין.
   // כשל בקריאה — הכרטיס אומר "לא הצלחנו", לא ריק.

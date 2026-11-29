@@ -28,7 +28,7 @@ describe("no grant (free) — the grant form", () => {
     expect(h).toContain('data-plan-mode="none"');
     expect(h).toContain("ללא מסלול");
     expect(h).toContain("לבניין אין מסלול כרגע.");
-    expect(h).toContain("במקום ₪199 לחודש");
+    expect(h).toContain("במקום ₪249 לחודש");   // PRICING-2: Pro ₪249
     for (const p of ["building", "large", "tower", "company"]) expect(h).toContain(`data-plan-option="${p}"`);
     expect(h).not.toContain('data-plan-option="free"');
     expect(tag(h, 'data-plan-option="tower"')).toContain('aria-checked="true"');

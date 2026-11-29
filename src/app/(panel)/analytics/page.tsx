@@ -5,14 +5,27 @@ import { readBloc } from "@/lib/blocRead";
 import { byHeMonth } from "@/lib/months";
 import { actorOf } from "@/lib/moneyActions";
 import { ANALYTICS_FAILED_TEXT, ANALYTICS_PARTIAL_TEXT, ANALYTICS_MISSING_TEXT, ANALYTICS_EXPORT_OFF_TEXT } from "@/lib/dashboardTexts";
-export const dynamic = "force-dynamic";
+import AIUsageOverview from "@/components/ui/AIUsageOverview";
+import { aiOverviewView, type AIOverviewView } from "@/lib/aiOverview";
+import { AI_FEATURE_LABEL } from "@/lib/aiCredits";
+import type { PanelActor } from "@/lib/blocRead";
 
+/**
+ * AI-WEEK (bloc 265, החלטה 790): "שימוש ב-AI" — דרך bloc (readBloc "ai", א3-1: האנליטיקה לא נוגעת במסד): הסכומים של
+ * ai_usage_overview ושמות הבניינים הקרובים לתקרה. לפני 265 — "עוד לא זמין"; כשל — כשל (לא 0).
+ */
+async function loadAIOverview(actor: PanelActor): Promise<{ state: "ok" | "missing" | "error"; view: AIOverviewView | null }> {
+  const r = await readBloc("ai", { weeks: 8 }, actor);
+  if (!r?.ok) return { state: "error", view: null };
+  if (r.data.missing || !r.data.overview) return { state: r.data.missing ? "missing" : "error", view: null };
+  return { state: "ok", view: aiOverviewView(r.data.overview, r.data.names, AI_FEATURE_LABEL, { namesFailed: r.data.failed.includes("names") }) };
+}
 
 export default async function AnalyticsPage() {
   const session = await requirePageSession("buildings.read");
   // א3-1 (bloc, החלטה 444): הכל מסוכם ב-bloc (lib/blocRead) — לפאנל מגיעים רק המספרים. עד עכשיו הפאנל קרא כאן כל שורה של
   // תשלומים, פרופילים ותקלות (עד 20,000 מכל אחד) כדי לסכם אצלו.
-  const r = await readBloc("analytics", {}, actorOf(session));
+  const [r, ai] = await Promise.all([readBloc("analytics", {}, actorOf(session)), loadAIOverview(actorOf(session))]);
   if (!r.ok) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -120,6 +133,8 @@ export default async function AnalyticsPage() {
         totalDebt={totalDebt}
         missing={d.failed}
       />
+
+      <AIUsageOverview state={ai.state} view={ai.view} />
     </div>
   );
 }
