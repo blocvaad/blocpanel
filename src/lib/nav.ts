@@ -2,13 +2,17 @@
 import type { Permission } from "./permissions";
 
 export type NavItem = { href: string; label: string; icon: string; permission?: Permission; superadminOnly?: boolean; badge?: NavBadge };
-/** bloc COMPANY-1 (החלטה 654): מונה ליד הפריט — מה שממתין לצוות (/api/nav-counts). */
-export type NavBadge = "companies";
-export type NavCounts = { companies: number | null; links: number | null };
+/** bloc COMPANY-1 (החלטה 654): מונה ליד הפריט — מה שממתין לצוות (/api/nav-counts). LAUNCH-2 (775): משוב חדש. */
+export type NavBadge = "companies" | "feedback";
+export type NavCounts = { companies: number | null; links: number | null; feedback?: number | null };
 
-/** המספר שליד הפריט: חברות שממתינות לאישור + בקשות לבניינים בלי ועד. לא נטען (שניהם null) — null, לא 0. */
+/**
+ * המספר שליד הפריט. חברות: חברות שממתינות לאישור + בקשות לבניינים בלי ועד (לא נטען — שניהם null — null, לא 0).
+ * משוב: כמה משובים חדשים (לא נטען — null).
+ */
 export function badgeCount(badge: NavBadge | undefined, counts: NavCounts | null): number | null {
   if (!badge || !counts) return null;
+  if (badge === "feedback") return typeof counts.feedback === "number" ? counts.feedback : null;
   if (counts.companies === null && counts.links === null) return null;
   return (counts.companies ?? 0) + (counts.links ?? 0);
 }
@@ -19,9 +23,13 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/overview",  label: "סקירה כללית", icon: "LayoutDashboard" },
     { href: "/live",      label: "חי",           icon: "Radio" },
     { href: "/analytics", label: "אנליטיקה",     icon: "BarChart3" },
+    // bloc LAUNCH-2 (775): המשוב על bloc מהאפליקציה — עם מונה של החדשים
+    { href: "/feedback",  label: "משוב",          icon: "Star", permission: "feedback.read", badge: "feedback" },
   ]},
   { title: "בניינים ואנשים", items: [
     { href: "/buildings",            label: "בניינים",      icon: "Building2", permission: "buildings.read" },
+    // bloc LAUNCH-2 (774, 776): אין פיילוט סגור — כל בניין מ-30 הימים האחרונים, ההתקדמות שלו, והניסיון שנגמר בקרוב
+    { href: "/new-buildings",        label: "בניינים חדשים", icon: "Sparkles", permission: "buildings.read" },
     { href: "/tenants",              label: "דיירים וועד",  icon: "Users",     permission: "tenants.read" },
     { href: "/management-companies", label: "חברות ניהול", icon: "Briefcase", badge: "companies" },
     { href: "/suppliers",            label: "ספקים ואימות", icon: "BadgeCheck" },

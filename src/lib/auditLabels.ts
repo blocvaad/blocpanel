@@ -128,5 +128,8 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   ops_incident_opened:   { label: "תקלה חדשה ביומן", color: "#ef4444", bg: "#ef444418" },
   ops_incident_updated:  { label: "עדכון בתקלה", color: "#3b82f6", bg: "#3b82f618" },
   ops_incident_resolved: { label: "תקלה נסגרה", color: "#22c55e", bg: "#22c55e18" },
+  // bloc LAUNCH-2 (775): תיבת המשוב
+  feedback_status:       { label: "סטטוס של משוב", color: "#3b82f6", bg: "#3b82f618" },
+  feedback_note:         { label: "הערה על משוב", color: "#a855f7", bg: "#a855f718" },
   ops_drill_recorded:    { label: "תרגול שחזור נרשם", color: "#eab308", bg: "#eab30818" },
 };

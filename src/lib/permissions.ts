@@ -47,7 +47,10 @@ export type Permission =
   | "home_studio.manage"
   // bloc OPS-1 (שלב 9, החלטות 752–755): מרכז התפעול — צפייה לכולם; תקלות ותרגולי שחזור — admin וסופר-אדמין.
   | "ops.read"
-  | "ops.manage";
+  | "ops.manage"
+  // bloc LAUNCH-2 (שלב 11, החלטה 775): תיבת המשוב על bloc — קריאה לכולם (בלי מי שלח); סטטוס והערה — admin וסופר-אדמין.
+  | "feedback.read"
+  | "feedback.manage";
 
 // viewer: read-only everywhere. admin: operational writes. superadmin: all.
 const MATRIX: Record<PanelRole, Permission[]> = {
@@ -59,6 +62,7 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "stories.read",
     "home_studio.read",
     "ops.read",
+    "feedback.read",
   ],
   admin: [
     "broadcast.send",
@@ -84,6 +88,8 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "home_studio.manage",
     "ops.read",
     "ops.manage",
+    "feedback.read",
+    "feedback.manage",
   ],
   superadmin: [
     "broadcast.send",
@@ -113,6 +119,8 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "home_studio.manage",
     "ops.read",
     "ops.manage",
+    "feedback.read",
+    "feedback.manage",
   ],
 };
 

@@ -103,7 +103,9 @@ export async function callBloc(
     // bloc HOME-STUDIO-1 (החלטות 684–694): "מסך הבית" — הכרטיסים, "מה חדש ב-bloc", המתג, הספירות וכתובת להעלאת תמונה.
     | "/api/internal/home-studio"
     // bloc OPS-1 (שלב 9, החלטה 752): מצב התפעול — משימות, גיבוי, תורים, תצורה (קריאה בלבד).
-    | "/api/internal/ops",
+    | "/api/internal/ops"
+    // bloc LAUNCH-2 (שלב 11, החלטה 776): לוח הבניינים החדשים והניסיון שנגמר בקרוב (קריאה בלבד).
+    | "/api/internal/new-buildings",
   payload: Record<string, unknown>,
   opts: { config?: BlocConfig | null; fetchImpl?: FetchLike; now?: () => number; selfHosts?: string[]; timeoutMs?: number } = {},
 ): Promise<BlocResult> {

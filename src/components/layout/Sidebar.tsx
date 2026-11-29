@@ -8,7 +8,7 @@ import type { PanelAdmin } from "@/lib/auth";
 import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
   ScrollText, Settings, LogOut, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
-  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity,
+  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, Sparkles, Star,
 } from "lucide-react";
 import { NAV_GROUPS, badgeCount, type NavCounts } from "@/lib/nav";
 import { can } from "@/lib/permissions";
@@ -16,7 +16,7 @@ import { can } from "@/lib/permissions";
 const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
   Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet, BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle,
-  LayoutTemplate, Activity,
+  LayoutTemplate, Activity, Sparkles, Star,
 };
 
 interface Props { admin: PanelAdmin; isOpen: boolean; onClose: () => void; }
@@ -28,7 +28,7 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
     let alive = true;
     fetch("/api/nav-counts", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (alive && j) setCounts({ companies: typeof j.companies === "number" ? j.companies : null, links: typeof j.links === "number" ? j.links : null }); })
+      .then((j) => { if (alive && j) setCounts({ companies: typeof j.companies === "number" ? j.companies : null, links: typeof j.links === "number" ? j.links : null, feedback: typeof j.feedback === "number" ? j.feedback : null }); })
       .catch(() => { /* בלי מספר */ });
     return () => { alive = false; };
   }, [pathname]);

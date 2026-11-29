@@ -52,9 +52,9 @@ describe("the menu badge (654)", () => {
     expect(badgeCount("companies", null)).toBeNull();
     expect(badgeCount(undefined, { companies: 4, links: 0 })).toBeNull();
   });
-  it("only the management companies item carries it", () => {
+  it("only the management companies item carries it (and, since bloc LAUNCH-2, the feedback item its own count)", () => {
     const withBadge = NAV_GROUPS.flatMap((g) => g.items).filter((i) => i.badge);
-    expect(withBadge.map((i) => [i.href, i.badge])).toEqual([["/management-companies", "companies"]]);
+    expect(withBadge.map((i) => [i.href, i.badge])).toEqual([["/feedback", "feedback"], ["/management-companies", "companies"]]);
   });
 });
 

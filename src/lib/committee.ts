@@ -145,6 +145,8 @@ export function notificationLink(n: { type: string; entity_type: string | null; 
   if (n.entity_type === "management_link") return "/management-companies#links";
   // bloc OPS-1 (752): בדיקת התפעול היומית — משימה / גיבוי לא תקינים (המזהה — המפתח של הפריט) → מרכז התפעול
   if (n.entity_type === "ops") return "/ops";
+  // bloc LAUNCH-2 (775): משוב חדש על bloc (המזהה — המשוב) → תיבת המשוב
+  if (n.entity_type === "product_feedback") return "/feedback";
   return `/${n.entity_type}/${n.entity_id}`;
 }
 
