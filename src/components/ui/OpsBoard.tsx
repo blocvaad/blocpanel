@@ -205,6 +205,9 @@ export function OpsBoardView({ data, loadError, loading, now, onRefresh, onSheet
               </div>
               {snap.backup.week && <div style={{ fontSize: 12, color: "var(--text-2)" }}>7 הלילות האחרונים: {snap.backup.week.ok} הצליחו{snap.backup.week.failed ? `, ${snap.backup.week.failed} נכשלו` : ""}</div>}
               {snap.backup.failed_tables.length > 0 && <div style={{ fontSize: 12, color: "var(--red)" }} data-ops-backup-failed="">נכשלו: {snap.backup.failed_tables.join(", ")}</div>}
+              {/* SEC-BACKUP-1 (bloc, החלטה 826): הסיומת של המפתח — בתחילת כל תרגול משווים לקובץ המפתח בטלפון */}
+              {snap.backup.key_tail && <div style={{ fontSize: 12, color: "var(--text-2)" }} data-ops-backup-key={snap.backup.key_tail}>המפתח הציבורי מסתיים ב-<span dir="ltr" style={{ fontFamily: "ui-monospace, monospace", color: "var(--text)" }}>{snap.backup.key_tail}</span></div>}
+              {(snap.backup.files_pending ?? 0) > 0 && <div style={{ fontSize: 12, color: "var(--text-2)" }} data-ops-backup-pending={snap.backup.files_pending}>{snap.backup.files_pending!.toLocaleString("he-IL")} קבצים ממתינים להעתקה בלילה הבא</div>}
               <div className="card-sm" style={{ padding: "10px 12px" }} data-ops-drill-last={snap.backup.drill ? snap.backup.drill.result : "none"}>
                 <div style={{ fontSize: 12, color: "var(--text-3)" }}>תרגול השחזור האחרון</div>
                 {snap.backup.drill

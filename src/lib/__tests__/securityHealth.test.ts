@@ -65,4 +65,13 @@ describe("blocHealthRows (143 — /api/internal/health)", () => {
     expect(HEALTH_CHECKS.bloc_email.fix).toBe("RESEND_API_KEY ב-Vercel של bloc (RESEND_FROM — רשות; בלעדיו נשלח מ-bloc <alerts@blocvaad.co.il>).");
     expect(HEALTH_CHECKS.bloc_email.known).toBeFalsy();
   });
+  it("SEC-BACKUP-1 (bloc): the daily backup is required now — missing is red (not \"known\"), and the fix names the R2 and age variables", () => {
+    expect(HEALTH_CHECKS.bloc_backup.known).toBeFalsy();
+    expect(HEALTH_CHECKS.bloc_backup.title).toBe("גיבוי יומי מוצפן (R2)");
+    for (const v of ["BACKUP_AGE_RECIPIENT", "BACKUP_R2_ENDPOINT", "BACKUP_R2_BUCKET", "BACKUP_R2_ACCESS_KEY_ID", "BACKUP_R2_SECRET_ACCESS_KEY"]) {
+      expect(HEALTH_CHECKS.bloc_backup.fix).toContain(v);
+    }
+    expect(HEALTH_CHECKS.bloc_backup.fix).not.toContain("GITHUB");
+    expect(healthSummary([{ check_key: "bloc_backup", ok: false, detail: null }])).toEqual({ ok: 0, failed: 1, knownOpen: 0 });
+  });
 });

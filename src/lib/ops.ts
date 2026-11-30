@@ -25,6 +25,8 @@ export type OpsSnapshot = {
   backup: {
     level: OpsLevel; configured: boolean; last_success: string | null; tables: number | null; rows: number | null; bytes: number | null;
     failed_tables: string[]; week: { ok: number; failed: number } | null; drill: OpsDrill | null;
+    /** SEC-BACKUP-1 (bloc, החלטה 826): 8 התווים האחרונים של המפתח הציבורי של הגיבוי האחרון; קבצים שממתינים להעתקה. חסר — bloc ישן. */
+    key_tail?: string | null; files_pending?: number | null;
   };
   queues: Array<{ key: string; title: string; count: number | null; oldest: string | null; level: OpsLevel; href: string }>;
   failed: string[];

@@ -90,6 +90,20 @@ describe("the operations board", () => {
     expect(h).toContain("נכשלו: payments");
     expect(h).toContain('data-ops-drill-last="none"');
     expect(h).toContain('data-ops-drill-new=""');
+    // an older bloc (no key, no pending) — neither line
+    expect(h).not.toContain("data-ops-backup-key");
+    expect(h).not.toContain("data-ops-backup-pending");
+  });
+  it("SEC-BACKUP-1 (bloc, decision 826): the key's last 8 characters, left-to-right, and the files still waiting; 0 waiting — no line", () => {
+    const snap = (b: Partial<OpsSnapshot["backup"]>) => ({ ...DATA, snapshot: { ...DATA.snapshot!, backup: { ...DATA.snapshot!.backup, ...b } } });
+    const h = html({ data: snap({ key_tail: "m5kq7x3a", files_pending: 1240 }) });
+    expect(h).toContain('data-ops-backup-key="m5kq7x3a"');
+    expect(h).toMatch(/המפתח הציבורי מסתיים ב-<span dir="ltr"[^>]*>m5kq7x3a<\/span>/);
+    expect(h).toContain('data-ops-backup-pending="1240"');
+    expect(h).toContain("1,240 קבצים ממתינים להעתקה בלילה הבא");
+    const none = html({ data: snap({ key_tail: null, files_pending: 0 }) });
+    expect(none).not.toContain("data-ops-backup-key");
+    expect(none).not.toContain("data-ops-backup-pending");
   });
   it("queues: a count with the oldest, empty, and not loaded (never 0)", () => {
     const h = html();

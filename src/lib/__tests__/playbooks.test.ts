@@ -55,4 +55,28 @@ describe("playbooks", () => {
     expect(playbook("nope")).toBeNull();
     expect(playbook(null)).toBeNull();
   });
+  it("SEC-BACKUP-1 (bloc): the backup and the drill talk about the encrypted file in R2 and the age key — not GitHub", () => {
+    const text = (k: string) => JSON.stringify(playbook(k));
+    const lines = (k: string) => { const p = playbook(k)!; return [p.when, p.impact, ...p.first, ...p.steps, ...p.verify]; };
+    expect(text("restore-drill")).not.toMatch(/GitHub|git pull|BACKUP_GITHUB/);
+    // GitHub only in the step that deletes the old repo (decision 825: by 07.01.2027, as the privacy policy says)
+    const gh = lines("backup-failed").filter((l) => /GitHub|BACKUP_GITHUB/.test(l));
+    expect(gh).toHaveLength(1);
+    expect(gh[0]).toMatch(/^"הגיבוי הישן ב-GitHub עדיין מחובר" \(תזכורת, לא כשל\): .*למחוק.*07\.01\.2027/);
+    expect(text("backup-failed")).not.toMatch(/git pull/);
+    expect(text("backup-failed")).toContain("BACKUP_AGE_RECIPIENT");
+    expect(text("backup-failed")).toContain("daily/<היום>.tar.gz.age");
+    for (const kind of ["auth.users", "storage:<דלי>", "archive", "retention", "files:<דלי>", "truncated"]) expect(text("backup-failed")).toContain(kind);
+    // bloc decision 829: on the phone rage, never the Go age (it misreads its arguments under Termux system_linker_exec)
+    expect(text("restore-drill")).toContain("rage -d -i ~/bloc-backup-key.txt");
+    expect(text("restore-drill")).toContain("pkg install rage");
+    expect(text("restore-drill")).not.toMatch(/(^|[^r])age -d -i/);
+    // the folder exists before tar writes into it, every time (the cleanup at the end removes it)
+    expect(text("restore-drill")).toContain("rm -rf ~/restore && mkdir -p ~/restore && rage -d -i ~/bloc-backup-key.txt");
+    expect(text("restore-drill")).toContain("rm -rf ~/restore)");
+    // decision 828: at least every 21 days; the key tail is checked first
+    expect(playbook("restore-drill")!.when).toContain("21 יום");
+    expect(text("restore-drill")).not.toContain("35 יום");
+    expect(playbook("restore-drill")!.first[0]).toContain("grep 'public key' ~/bloc-backup-key.txt");
+  });
 });
