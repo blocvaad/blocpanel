@@ -1,7 +1,7 @@
 "use client";
 // ספקי הסליקה שמוצעים לוועדים (bloc PAY-M, SQL 202): מתג לכל ספק, כמה בניינים מחוברים אליו, ומה כיבוי עושה —
 // לפני שמכבים. סופר-אדמין משנה; שאר הצוות רואה. לפני SQL 202 — אומרים את זה, לא "הכול כבוי".
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, Briefcase } from "lucide-react";
 import {
@@ -28,6 +28,13 @@ function changedLine(r: ProviderRow): string | null {
   return `שונה ב-${d.toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })} · ${r.updatedBy}`;
 }
 
+/** החלון שנפתח — במרכז המסך, והפוקוס עליו (בטלפון: המקלדת נפתחת לטקסט, "לכבות" מוכן ללחיצה). */
+function bringIntoView(el: HTMLElement | null) {
+  if (!el) return;
+  try { el.scrollIntoView?.({ block: "center", behavior: "smooth" }); } catch { /* דפדפן ישן */ }
+  try { el.focus({ preventScroll: true }); } catch { /* לא קריטי */ }
+}
+
 export default function CollectionProvidersCard({ rows, state, canEdit }: {
   rows: ProviderRow[];
   /** 'missing' = SQL 202 עוד לא רץ; 'error' = הקריאה נכשלה. */
@@ -44,10 +51,18 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
   const [evidence, setEvidence] = useState("");
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // panel 42 (הבעלים 01/12): החלון והתשובה נפתחים מתחת לשורה שנלחצה — לא בסוף הכרטיס, מתחת לחמש שורות (בטלפון נראה
+  // כאילו לא קרה כלום). msgRow — השורה שהתשובה שייכת לה; המסך עובר לחלון והפוקוס עליו.
+  const [msgRow, setMsgRow] = useState<string | null>(null);
+  const gateRef = useRef<HTMLTextAreaElement | null>(null);
+  const confirmRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { bringIntoView(gateRef.current); }, [gateDialog]);
+  useEffect(() => { bringIntoView(confirmRef.current); }, [confirm]);
 
   async function save(row: ProviderRow, offered: boolean) {
     setBusy(row.id);
     setMsg(null);
+    setMsgRow(row.id);
     setConfirm(null);
     try {
       // PANEL-PAY א1: פעולת כסף — דרך bloc, עם קוד אישור (stepUpFetch פותח את החלון אם צריך ושולח שוב פעם אחת).
@@ -73,6 +88,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
   async function gateCall(row: ProviderRow, body: Record<string, unknown>, okText: string): Promise<boolean> {
     setBusy(row.id);
     setMsg(null);
+    setMsgRow(row.id);
     let ok = false;
     try {
       const res = await stepUpFetch("/api/collection-providers", {
@@ -116,6 +132,51 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
     else if (action === "turn_on") void save(row, true);
   }
 
+  function confirmBox(row: ProviderRow) {
+    return (
+      <div role="alertdialog" aria-label={`לכבות את ${row.label}?`} data-provider-confirm={row.id}
+        style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
+        <div style={{ fontSize: "15px", fontWeight: 700 }}>לכבות את {row.label}?</div>
+        <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>{turnOffLine(row)}</p>
+        <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+          <button type="button" ref={confirmRef} className="btn btn-danger" onClick={() => void save(row, false)} disabled={!!busy} data-provider-confirm-off="">
+            לכבות
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => setConfirm(null)} disabled={!!busy}>ביטול</button>
+        </div>
+      </div>
+    );
+  }
+
+  function gateBox(row: ProviderRow) {
+    return (
+      <div role="dialog" aria-label={`תיעוד סגירת השער של ${row.label}`} data-gate-dialog={row.id}
+        style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
+        <div style={{ fontSize: "15px", fontWeight: 700 }}>תיעוד סגירת השער של {row.label}</div>
+        <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>
+          כתבו איך נסגר סף ההפעלה (G14): מה נבדק, מתי ואיפה זה מתועד. השם והתאריך נרשמים אוטומטית.
+        </p>
+        <label style={{ display: "block", marginTop: "8px", fontSize: "13.5px", fontWeight: 600 }} htmlFor="gate-evidence">ראיה / הסבר</label>
+        <textarea id="gate-evidence" ref={gateRef} data-gate-evidence-input="" value={evidence} rows={3} maxLength={GATE_EVIDENCE_MAX}
+          onChange={(e) => { setEvidence(e.target.value); setEvidenceError(null); }}
+          aria-invalid={evidenceError ? true : undefined}
+          style={{ width: "100%", marginTop: "4px", padding: "8px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", font: "inherit" }} />
+        {evidenceError && <p role="alert" data-gate-evidence-error="" style={{ fontSize: "13.5px", color: "var(--red)", marginTop: "4px" }}>{evidenceError}</p>}
+        <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+          <button type="button" className="btn btn-primary" onClick={() => void submitGate()} disabled={!!busy} data-gate-submit="">תיעוד הסגירה</button>
+          <button type="button" className="btn btn-ghost" onClick={() => setGateDialog(null)} disabled={!!busy} data-gate-cancel="">ביטול</button>
+        </div>
+      </div>
+    );
+  }
+
+  function msgLine(m: { ok: boolean; text: string }) {
+    return (
+      <p role={m.ok ? "status" : "alert"} data-collection-msg={m.ok ? "ok" : "error"}
+        style={{ marginTop: "10px", fontSize: "14px", color: m.ok ? "var(--green)" : "var(--red)" }}>{m.text}</p>
+    );
+  }
+
   return (
     <div className="card" style={{ padding: "16px" }} data-collection-providers="">
       {state === "missing" && (
@@ -138,7 +199,8 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
               const changed = changedLine(r);
               return (
                 <li key={r.id} data-provider-row={r.id}
-                  style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)" }}>
+                  style={{ padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <Icon size={18} aria-hidden style={{ flexShrink: 0, color: r.offered ? "var(--blue)" : "var(--text-3)" }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: "15px", fontWeight: 700, color: "var(--text)" }}>{r.label}</div>
@@ -188,44 +250,14 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
                       right: r.offered ? "21px" : "3px", transition: "right .15s",
                     }} />
                   </button>
+                  </div>
+                  {confirm?.id === r.id && confirmBox(confirm)}
+                  {gateDialog?.id === r.id && gateBox(gateDialog)}
+                  {msg && msgRow === r.id && msgLine(msg)}
                 </li>
               );
             })}
           </ul>
-
-          {confirm && (
-            <div role="alertdialog" aria-label={`לכבות את ${confirm.label}?`} data-provider-confirm={confirm.id}
-              style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
-              <div style={{ fontSize: "15px", fontWeight: 700 }}>לכבות את {confirm.label}?</div>
-              <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>{turnOffLine(confirm)}</p>
-              <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-                <button type="button" className="btn btn-danger" onClick={() => void save(confirm, false)} disabled={!!busy} data-provider-confirm-off="">
-                  לכבות
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={() => setConfirm(null)} disabled={!!busy}>ביטול</button>
-              </div>
-            </div>
-          )}
-
-          {gateDialog && (
-            <div role="dialog" aria-label={`תיעוד סגירת השער של ${gateDialog.label}`} data-gate-dialog={gateDialog.id}
-              style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
-              <div style={{ fontSize: "15px", fontWeight: 700 }}>תיעוד סגירת השער של {gateDialog.label}</div>
-              <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>
-                כתבו איך נסגר סף ההפעלה (G14): מה נבדק, מתי ואיפה זה מתועד. השם והתאריך נרשמים אוטומטית.
-              </p>
-              <label style={{ display: "block", marginTop: "8px", fontSize: "13.5px", fontWeight: 600 }} htmlFor="gate-evidence">ראיה / הסבר</label>
-              <textarea id="gate-evidence" data-gate-evidence-input="" value={evidence} rows={3} maxLength={GATE_EVIDENCE_MAX}
-                onChange={(e) => { setEvidence(e.target.value); setEvidenceError(null); }}
-                aria-invalid={evidenceError ? true : undefined}
-                style={{ width: "100%", marginTop: "4px", padding: "8px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", font: "inherit" }} />
-              {evidenceError && <p role="alert" data-gate-evidence-error="" style={{ fontSize: "13.5px", color: "var(--red)", marginTop: "4px" }}>{evidenceError}</p>}
-              <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-                <button type="button" className="btn btn-primary" onClick={() => void submitGate()} disabled={!!busy} data-gate-submit="">תיעוד הסגירה</button>
-                <button type="button" className="btn btn-ghost" onClick={() => setGateDialog(null)} disabled={!!busy} data-gate-cancel="">ביטול</button>
-              </div>
-            </div>
-          )}
 
           {list.some((r) => !r.gate.supported) && (
             <p data-gate-missing="" style={{ marginTop: "10px", fontSize: "13.5px", color: "var(--text-3)" }}>
@@ -233,10 +265,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
             </p>
           )}
 
-          {msg && (
-            <p role={msg.ok ? "status" : "alert"} data-collection-msg={msg.ok ? "ok" : "error"}
-              style={{ marginTop: "10px", fontSize: "14px", color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.text}</p>
-          )}
+          {msg && !list.some((r) => r.id === msgRow) && msgLine(msg)}
           {!canEdit && <p style={{ marginTop: "10px", fontSize: "13.5px", color: "var(--text-3)" }}>רק סופר-אדמין משנה את הספקים.</p>}
           <p style={{ marginTop: "12px", fontSize: "13.5px", color: "var(--text-3)", lineHeight: 1.6 }}>
             הדייר רואה &quot;תשלום באשראי&quot;, בלי שם הספק. כדי להחליף ספק: מדליקים את החדש ומכבים את הישן. בניין שכבר מחובר

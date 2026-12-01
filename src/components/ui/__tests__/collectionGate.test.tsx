@@ -140,4 +140,18 @@ describe("wiring (the card's source)", () => {
     expect(src).toContain("disabled={!canEdit || !!busy || turnOnBlocked(r)}");
     expect(src).toContain("const action = switchAction(row, canEdit, !!busy);");
   });
+  // panel 42 (הבעלים 01/12): בטלפון החלון נפתח בסוף הכרטיס, מתחת לחמש שורות, ונראה כאילו לא קרה כלום.
+  it("the record dialog, the turn-off question and the answer open under the row that was tapped, in view and focused", () => {
+    expect(src).toContain("{confirm?.id === r.id && confirmBox(confirm)}");
+    expect(src).toContain("{gateDialog?.id === r.id && gateBox(gateDialog)}");
+    expect(src).toContain("{msg && msgRow === r.id && msgLine(msg)}");
+    expect(src.match(/data-gate-dialog=/g)).toHaveLength(1);
+    expect(src.match(/data-provider-confirm=/g)).toHaveLength(1);
+    expect(src.match(/setMsgRow\(row\.id\);/g)).toHaveLength(2);       // save and gateCall
+    expect(src).toContain("useEffect(() => { bringIntoView(gateRef.current); }, [gateDialog]);");
+    expect(src).toContain("useEffect(() => { bringIntoView(confirmRef.current); }, [confirm]);");
+    const ul = src.indexOf("<ul"), endUl = src.indexOf("</ul>");
+    expect(src.indexOf("confirmBox(confirm)")).toBeGreaterThan(ul);
+    expect(src.indexOf("confirmBox(confirm)")).toBeLessThan(endUl);
+  });
 });
