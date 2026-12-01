@@ -42,9 +42,11 @@ export function fitCount(shape: StudioShape, n: number): number {
 }
 
 // ── המקום במסך הבית ─────────────────────────────────────────────────────────────
+// bloc HOME-9 (הבעלים, 01/12): "שאלת היום" מתחת ל"מה קורה בבניין" — after_happening לפני after_question (אותם מפתחות, סדר אחר),
+// ו"צריכים משהו מהשכנים?" כרטיס משלו מיד מתחת ללוח הקהילתי (באותה שורה של המפה).
 export const STUDIO_SLOTS = [
   "top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market",
-  "after_weekly", "after_question", "after_happening", "after_progress", "end",
+  "after_weekly", "after_happening", "after_question", "after_progress", "end",
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
 /** השורות של מסך הבית לפי הסדר, והמקום שאחרי כל אחת (bloc app/(main)/page.tsx). "end" — שורה חדשה בסוף. */
@@ -55,10 +57,10 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot }> = [
   { row: "המלבן הכחול (הבית שלי / המשימה הבאה)", slot: "after_main" },
   { row: "האירוע הקרוב", slot: "after_event" },
   { row: "החג", slot: "after_holiday" },
-  { row: "חדש בלוח הקהילתי", slot: "after_market" },
+  { row: 'חדש בלוח הקהילתי ו"צריכים משהו מהשכנים?"', slot: "after_market" },
   { row: "השבוע שלך (שישי ושבת)", slot: "after_weekly" },
-  { row: "שאלת היום", slot: "after_question" },
   { row: "מה קורה בבניין", slot: "after_happening" },
+  { row: "שאלת היום", slot: "after_question" },
   { row: "המדד והאתגר", slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
@@ -68,10 +70,10 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_main: "אחרי המלבן הכחול",
   after_event: "אחרי האירוע הקרוב",
   after_holiday: "אחרי החג",
-  after_market: 'אחרי "חדש בלוח הקהילתי"',
+  after_market: 'אחרי "חדש בלוח הקהילתי" ו"צריכים משהו מהשכנים?"',
   after_weekly: 'אחרי "השבוע שלך"',
-  after_question: 'אחרי "שאלת היום"',
   after_happening: 'אחרי "מה קורה בבניין"',
+  after_question: 'אחרי "שאלת היום"',
   after_progress: "אחרי המדד והאתגר",
   end: "שורה חדשה בסוף",
 };

@@ -71,7 +71,7 @@ describe("the map, the list, the switch", () => {
     const s = stateFromReply(200, reply([live(), row({ id: C2, name: "בסוף", slot: "end" })].map((c) => (typeof (c as any).content === "object" ? c : c)) as never));
     const out = screen(s);
     const rows = [...out.matchAll(/data-hs-map-row="([a-z_]+)"/g)].map((m) => m[1]);
-    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_question", "after_happening", "after_progress", "end"]);
+    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_happening", "after_question", "after_progress", "end"]);
     expect(out).toMatch(new RegExp(`data-hs-zone="after_tiles"[\\s\\S]*?data-hs-zone-card="${C1}"`));
     expect(out).toMatch(new RegExp(`data-hs-zone="end"[\\s\\S]*?data-hs-zone-card="${C2}"`));
     expect(out.match(/data-hs-add="/g)).toHaveLength(12);

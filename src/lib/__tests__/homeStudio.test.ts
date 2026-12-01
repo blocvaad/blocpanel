@@ -41,7 +41,8 @@ const upd = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
 describe("the constants — the same explicit values as the bloc test", () => {
   it("shapes, slots, sources, statuses, frequencies, accents, icons, routes, limits, transitions", () => {
     expect([...STUDIO_SHAPES]).toEqual(["banner", "tile", "circles", "carousel", "list", "deck"]);
-    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_question", "after_happening", "after_progress", "end"]);
+    // bloc HOME-9: after_happening before after_question (the daily question moved under "what is happening")
+    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_happening", "after_question", "after_progress", "end"]);
     expect(HOME_MAP.map((r) => r.slot)).toEqual(STUDIO_SLOTS.slice(0, -1));
     expect([...STUDIO_SOURCES]).toEqual(["manual", "whats_new"]);
     expect([...WHATS_NEW_SHAPES]).toEqual(["deck", "list", "circles"]);
