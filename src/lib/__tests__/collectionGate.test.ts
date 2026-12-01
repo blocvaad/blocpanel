@@ -9,9 +9,9 @@ const NONE = { gate_closed_at: null, gate_closed_by: null, gate_evidence: null }
 const view = (rows: any[], g?: boolean) => Object.fromEntries(providersView(rows, null, g).map((r) => [r.id, r]));
 
 describe("providersView gate", () => {
-  it("gate only for payplus / cardcom / grow; management has none", () => {
+  it("gate only for hyp / payplus / cardcom / grow; management has none", () => {
     const v = view([{ provider: "cardcom", offered: false, ...NONE }]);
-    expect(["payplus", "cardcom", "grow"].every((id) => v[id].gate.required)).toBe(true);
+    expect(["hyp", "payplus", "cardcom", "grow"].every((id) => v[id].gate.required)).toBe(true);
     expect(v.management.gate.required).toBe(false);
     expect(isGatedProvider("management")).toBe(false);
   });

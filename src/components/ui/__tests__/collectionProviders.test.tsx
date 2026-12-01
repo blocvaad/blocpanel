@@ -16,9 +16,9 @@ const html = (o: Partial<{ state: "ok" | "missing" | "error"; canEdit: boolean }
   renderToStaticMarkup(createElement(CollectionProvidersCard, { rows, state: o.state ?? "ok", canEdit: o.canEdit ?? true }));
 
 describe("CollectionProvidersCard", () => {
-  it("a switch for each of the four, with its state and name", () => {
+  it("a switch for each provider (Hyp first), with its state and name", () => {
     const h = html();
-    for (const id of ["payplus", "cardcom", "grow", "management"]) expect(h).toContain(`data-provider-switch="${id}"`);
+    for (const id of ["hyp", "payplus", "cardcom", "grow", "management"]) expect(h).toContain(`data-provider-switch="${id}"`);
     expect(h).toMatch(/role="switch" aria-checked="true" aria-label="PayPlus — מוצע לוועדים"/);
     expect(h).toMatch(/role="switch" aria-checked="false" aria-label="Cardcom — מוצע לוועדים"/);
   });
@@ -34,7 +34,7 @@ describe("CollectionProvidersCard", () => {
   });
   it("only a superadmin changes: for the rest the switches are disabled, and it says why", () => {
     const h = html({ canEdit: false });
-    expect((h.match(/role="switch"[^>]*disabled=""/g) ?? []).length).toBe(4);
+    expect((h.match(/role="switch"[^>]*disabled=""/g) ?? []).length).toBe(5);
     expect(h).toContain("רק סופר-אדמין משנה את הספקים.");
     expect(html()).not.toContain("disabled=\"\"");
   });

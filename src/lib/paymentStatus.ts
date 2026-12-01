@@ -35,6 +35,6 @@ export const PAYMENT_FILTERS: Array<{ label: string; status: string }> = [
 
 /** שיטת תשלום לתצוגה. */
 export const METHOD_LABEL: Record<string, string> = {
-  payplus: "PayPlus", grow: "Grow", cardcom: "Cardcom", manual: "ידני (אושר ע״י הוועד)",
+  hyp: "Hyp", payplus: "PayPlus", grow: "Grow", cardcom: "Cardcom", manual: "ידני (אושר ע״י הוועד)",
   external: "חברת הניהול", bit: "ביט", bank_transfer: "העברה בנקאית", cash: "מזומן", check: "צ׳ק",
 };

@@ -13,11 +13,12 @@ const ROWS = [
 describe("providersView", () => {
   it("the fixed order; a provider without a row is off; counts from the usage (0 when absent)", () => {
     const v = providersView(ROWS, [{ provider: "payplus", buildings: 7 }, { provider: "none", buildings: 40 }]);
-    expect(v.map((r) => r.id)).toEqual(["payplus", "cardcom", "grow", "management"]);
-    expect(v.map((r) => r.offered)).toEqual([true, false, false, false]);
-    expect(v.map((r) => r.buildings)).toEqual([7, 0, 0, 0]);
-    expect(v[0]).toMatchObject({ label: "PayPlus", kind: "card", updatedBy: "tal@bloc.co.il" });
-    expect(v[3]).toMatchObject({ label: "חברת ניהול", kind: "external", updatedAt: null, updatedBy: null });
+    expect(v.map((r) => r.id)).toEqual(["hyp", "payplus", "cardcom", "grow", "management"]);
+    expect(v.map((r) => r.offered)).toEqual([false, true, false, false, false]);
+    expect(v.map((r) => r.buildings)).toEqual([0, 7, 0, 0, 0]);
+    expect(v[0]).toMatchObject({ id: "hyp", label: "Hyp", kind: "card", updatedAt: null, updatedBy: null });
+    expect(v[1]).toMatchObject({ label: "PayPlus", kind: "card", updatedBy: "tal@bloc.co.il" });
+    expect(v[4]).toMatchObject({ label: "חברת ניהול", kind: "external", updatedAt: null, updatedBy: null });
   });
   it("the count was not read — null, not 0", () => {
     expect(providersView(ROWS, null).every((r) => r.buildings === null)).toBe(true);
@@ -26,8 +27,8 @@ describe("providersView", () => {
     const v = providersView([{ provider: "grow", offered: "true" }], []);
     expect(v.find((r) => r.id === "grow")?.offered).toBe(false);
   });
-  it("the four providers of SQL 202, in that order", () => {
-    expect(COLLECTION_PROVIDERS.map((p) => p.id)).toEqual(["payplus", "cardcom", "grow", "management"]);
+  it("the four providers of SQL 202, and Hyp first (SQL 268, PAY-HYP-1)", () => {
+    expect(COLLECTION_PROVIDERS.map((p) => p.id)).toEqual(["hyp", "payplus", "cardcom", "grow", "management"]);
   });
 });
 
@@ -42,7 +43,7 @@ describe("offeredSummary", () => {
 });
 
 describe("turnOffLine", () => {
-  const row = (buildings: number | null) => ({ ...providersView([{ provider: "payplus", offered: true }], [])[0], buildings });
+  const row = (buildings: number | null) => ({ ...providersView([{ provider: "payplus", offered: true }], []).find((r) => r.id === "payplus")!, buildings });
   it("connected buildings keep collecting — said with how many", () => {
     expect(turnOffLine(row(7))).toBe("ועדים חדשים לא יראו את PayPlus. 7 בניינים שמחוברים אליו — ממשיכים לגבות דרכו, עד שינתקו.");
     expect(turnOffLine(row(1))).toBe("ועדים חדשים לא יראו את PayPlus. בניין אחד שמחובר אליו — ממשיכים לגבות דרכו, עד שינתקו.");

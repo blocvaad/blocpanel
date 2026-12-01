@@ -7,7 +7,10 @@
 //     באשראי באמצע חודש. אחרי ניתוק — הוא לא חוזר אליו.
 // הדייר רואה "תשלום באשראי" — בלי שם הספק — כך שהחלפת ספק לא משנה לו את המסך.
 
+// bloc PAY-HYP-1 (הבעלים 01/12, החלטה 830): Hyp — הספק הראשי, ראשון ברשימה. נדלק רק אחרי שהשער שלו נרשם סגור (תשלום בדיקה
+// מוצלח במסוף בדיקות של Hyp); ביום שמדליקים אותו — מכבים את PayPlus לחיבורים חדשים (בניין שכבר מחובר ממשיך).
 export const COLLECTION_PROVIDERS = [
+  { id: "hyp",        label: "Hyp",          kind: "card" },
   { id: "payplus",    label: "PayPlus",      kind: "card" },
   { id: "cardcom",    label: "Cardcom",      kind: "card" },
   { id: "grow",       label: "Grow (משולם)", kind: "card" },
@@ -18,7 +21,7 @@ export type CollectionProviderId = typeof COLLECTION_PROVIDERS[number]["id"];
 export const COLLECTION_PROVIDER_IDS = COLLECTION_PROVIDERS.map((p) => p.id) as unknown as readonly [CollectionProviderId, ...CollectionProviderId[]];
 
 /** G14 (bloc PAY-1b, SQL 225, החלטה 356): רק ספקי אשראי עוברים שער לפני שמציעים אותם לוועדים. */
-export const GATED_PROVIDER_IDS = ["payplus", "cardcom", "grow"] as const;
+export const GATED_PROVIDER_IDS = ["hyp", "payplus", "cardcom", "grow"] as const;
 export const GATE_EVIDENCE_MIN = 10;
 export const GATE_EVIDENCE_MAX = 1000;
 export const NEEDS_225 = "צריך להריץ את SQL 225 של bloc";
@@ -33,7 +36,7 @@ export const GATE_NOT_CLOSED_TEXT = "השער לא תועד כסגור, ולכן
 export type GateInfo = {
   /** העמודות של SQL 225 קיימות. false — מציגים את הכרטיס כמו קודם, בלי שער. */
   supported: boolean;
-  /** לספק הזה יש שער (payplus / cardcom / grow). */
+  /** לספק הזה יש שער (hyp / payplus / cardcom / grow). */
   required: boolean;
   closed: boolean;
   closedAt: string | null;
