@@ -25,9 +25,10 @@ export async function GET(req: NextRequest) {
   const r = await listPeople(adminClient, { tab, q: sp.get("q"), page });
   if (r.error) return NextResponse.json({ error: "לא הצלחנו לטעון את הרשימה. נסו שוב." }, { status: 500 });
 
-  const full = can(g.session.role, "tenants.modify");
+  // bloc PANEL-OPS-1 (החלטה 917): פרטי הקשר — לפי contact.read (גם תמיכה); הפעולות על אנשים — tenants.modify בלבד.
+  const full = can(g.session.role, "contact.read");
   const items = full ? r.items : r.items.map((it) => ({
     ...it, person: { ...it.person, phone: maskPhone(it.person.phone), email: maskEmail(it.person.email) },
   }));
-  return NextResponse.json({ ...r, items, canAct: full }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ...r, items, canAct: can(g.session.role, "tenants.modify") }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Pencil, Trash2, X, Check } from "lucide-react";
+import { ROLE_LABELS, isPanelRole } from "@/lib/permissions";
 
 interface Admin {
   id: string; email: string; full_name: string;
@@ -67,7 +68,7 @@ export default function AdminsManager({ admins: initial, currentId, isSuperAdmin
                   <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "1px" }}>{a.email}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{ fontSize: "11px", fontFamily: "var(--mono)", padding: "3px 8px", borderRadius: "6px", background: "var(--card)", border: "1px solid var(--border)", color: a.role === "superadmin" ? "var(--yellow)" : a.role === "admin" ? "var(--blue)" : "var(--text-3)" }}>{a.role}</span>
+                  <span style={{ fontSize: "11px", fontFamily: "var(--mono)", padding: "3px 8px", borderRadius: "6px", background: "var(--card)", border: "1px solid var(--border)", color: a.role === "superadmin" ? "var(--yellow)" : a.role === "admin" ? "var(--blue)" : a.role === "support" ? "var(--green)" : "var(--text-3)" }}>{isPanelRole(a.role) ? ROLE_LABELS[a.role] : a.role}</span>
                   <div style={{ width: "7px", height: "7px", borderRadius: "50%", background: a.is_active ? "var(--green)" : "var(--text-3)", flexShrink: 0 }} />
                   {isSuperAdmin && !isMe && (
                     <>
@@ -87,9 +88,11 @@ export default function AdminsManager({ admins: initial, currentId, isSuperAdmin
                   <div>
                     <div style={{ fontSize: "11px", color: "var(--text-3)", marginBottom: "5px", fontWeight: "600", textTransform: "uppercase", letterSpacing: ".05em" }}>תפקיד</div>
                     <select value={editForm.role ?? "admin"} onChange={e => setEditForm(p => ({ ...p, role: e.target.value }))} style={{ ...inputStyle, cursor: "pointer" }}>
-                      <option value="viewer">viewer</option>
-                      <option value="admin">admin</option>
-                      <option value="superadmin">superadmin</option>
+                      {/* bloc PANEL-OPS-1 (החלטה 917): גם תמיכה */}
+                      <option value="viewer">צפייה (viewer)</option>
+                      <option value="support">תמיכה (support)</option>
+                      <option value="admin">מנהל (admin)</option>
+                      <option value="superadmin">סופר-אדמין (superadmin)</option>
                     </select>
                   </div>
                   <div>

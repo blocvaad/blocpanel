@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { createHash } from "crypto";
 import { cookies } from "next/headers";
+import * as Sentry from "@sentry/nextjs";
 import { adminClient } from "./supabase";
 
 // ── Secret: fail closed in production (audit P0.3) ────────────────
@@ -27,7 +28,8 @@ const SESSION_DURATION = 60 * 60 * 8;
 export type AuthLevel = "pre_mfa" | "mfa";
 
 export interface PanelAdmin {
-  id: string; email: string; full_name: string; role: "superadmin"|"admin"|"viewer";
+  // bloc PANEL-OPS-1 (החלטה 917): גם support
+  id: string; email: string; full_name: string; role: "superadmin"|"admin"|"support"|"viewer";
 }
 
 export interface PanelSession extends PanelAdmin {
@@ -144,22 +146,41 @@ export function auditIp(ip?: string | null): string | null {
 }
 
 /**
- * שורת יומן לכל פעולה בפאנל. S988 (החלטה 365): כשל בכתיבה נרשם (console.error עם שם הפעולה בלבד — בלי פרטים, בלי מייל)
- * ולא מפיל את הפעולה שכבר בוצעה.
+ * שורת יומן לכל פעולה בפאנל. S988 (החלטה 365): כשל בכתיבה לא מפיל את הפעולה שכבר בוצעה.
+ * bloc PANEL-OPS-1 (החלטה 923, ביקורת הפאנל #4): עד עכשיו כשל נבלע — רק console. עכשיו: ניסיון שני, ואם גם הוא נכשל —
+ * Sentry (תגית panel_audit=failed, שם הפעולה בלבד) והתראה בפעמון של הצוות ("רישום ביומן נכשל"), כך שפעולת כסף או
+ * הרשאות לא נשארת בלי עקבות בשקט. החוזה של S988 נשאר: לא מחזיר דבר ולא זורק (הפעולה כבר בוצעה).
  */
 export async function auditLog(
   admin: PanelAdmin, action: string,
   entityType?: string, entityId?: string,
   metadata?: Record<string, unknown>, ip?: string
 ): Promise<void> {
-  try {
-    const { error } = await adminClient.from("panel_audit_logs").insert({
-      admin_id: admin.id, admin_email: admin.email, action,
-      entity_type: entityType, entity_id: entityId,
-      metadata: metadata ?? {}, ip_address: auditIp(ip),
-    });
-    if (error) console.error("[auditLog] insert failed:", action);
-  } catch {
-    console.error("[auditLog] insert failed:", action);
+  const row = {
+    admin_id: admin.id, admin_email: admin.email, action,
+    entity_type: entityType, entity_id: entityId,
+    metadata: metadata ?? {}, ip_address: auditIp(ip),
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { error } = await adminClient.from("panel_audit_logs").insert(row);
+      if (!error) return;
+    } catch { /* ניסיון נוסף */ }
   }
+  await reportAuditFailure(action, entityType);
+}
+
+/** כשל רישום — לא שקט: Sentry והפעמון. בלי מייל, בלי פרטים — רק שם הפעולה וסוג הישות. כשל כאן — לא מפיל. */
+export async function reportAuditFailure(action: string, entityType?: string): Promise<void> {
+  console.error("[auditLog] insert failed:", action);
+  try {
+    Sentry.captureMessage("panel audit log write failed", { level: "error", tags: { panel_audit: "failed", action: action.slice(0, 60) } });
+  } catch { /* Sentry לא מוגדר */ }
+  try {
+    await adminClient.from("panel_notifications").insert({
+      type: "ops", title: "תפעול: רישום ביומן הפאנל נכשל",
+      body: `הפעולה ${action.slice(0, 60)}${entityType ? ` (${entityType.slice(0, 30)})` : ""} בוצעה, אבל לא נרשמה ביומן הפעולות. בדקו את Sentry ואת החיבור ל-bloc.`,
+      is_read: false, entity_type: "ops", entity_id: "panel-audit",
+    });
+  } catch { /* הערוץ ל-bloc נפל — נשאר Sentry */ }
 }

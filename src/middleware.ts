@@ -32,10 +32,16 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/icon-") ||
     // MOD-1: הלוגו של הפאנל — גם במסך הכניסה ובלשונית לפני שיש חיבור (קובץ סטטי, בלי מידע)
     pathname === "/panel-logo.svg" ||
+    // bloc PANEL-OPS-1: "לא לסרוק" — קובץ סטטי, בלי מידע (בלעדיו מנוע החיפוש הופנה למסך הכניסה)
+    pathname === "/robots.txt" ||
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/api/auth/login") ||
-    pathname.startsWith("/login")
+    pathname.startsWith("/login") ||
+    // bloc PANEL-OPS-1 (החלטה 918): הזמנה לצוות — מי שמחזיק בקישור עוד אין לו חשבון. הדף רק קורא; הקבלה מאמתת את הקישור
+    // (256 ביט אקראי, במסד רק הטביעה) ומגבילה קצב בעצמה. התאמה מדויקת לנתיב ה-API.
+    pathname.startsWith("/invite/") ||
+    pathname === "/api/auth/invite"
   ) {
     return NextResponse.next();
   }

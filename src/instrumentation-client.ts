@@ -3,18 +3,19 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { scrubBreadcrumb, scrubEvent } from "./lib/sentryScrub";
 
 Sentry.init({
   dsn: "https://49ac0f1597a8c7e7085f0ade632d096d@o4511483593555968.ingest.de.sentry.io/4511545541722192",
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
-  // Enable logs to be sent to Sentry
-  enableLogs: true,
-
-  // Enable sending user PII (Personally Identifiable Information)
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
+  // bloc PANEL-OPS-1 (ביקורת הפאנל): בלי מידע אישי. עד עכשיו sendDefaultPii: true (IP, עוגיות, כותרות) וכל הטרנזקציות;
+  // עכשיו 20% מהטרנזקציות, בלי PII, וכל אירוע עובר ניקוי (lib/sentryScrub: מייל, טלפון, קישור הזמנה, ?q= של החיפוש).
+  tracesSampleRate: 0.2,
+  enableLogs: false,
+  sendDefaultPii: false,
+  beforeSend: scrubEvent,
+  beforeSendTransaction: scrubEvent,
+  beforeBreadcrumb: scrubBreadcrumb,
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

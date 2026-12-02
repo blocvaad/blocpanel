@@ -125,7 +125,11 @@ describe("step-up and audit plumbing", () => {
   });
   it("auditLog checks the insert error and keeps the first X-Forwarded-For address", () => {
     const a = read("lib/auth.ts");
-    expect(a).toContain('if (error) console.error("[auditLog] insert failed:", action);');
+    // bloc PANEL-OPS-1 (923, ביקורת הפאנל #4): ניסיון שני, ואז Sentry והפעמון — לא נבלע ב-console בלבד
+    expect(a).toContain('for (let attempt = 0; attempt < 2; attempt++) {');
+    expect(a).toContain("if (!error) return;");
+    expect(a).toContain("): Promise<void> {"); // S988: resolves to nothing, never throws (auditLog.test)
+    expect(a).toContain("await reportAuditFailure(action, entityType);");
     expect(a).toContain("ip_address: auditIp(ip)");
   });
   it("the staff role change reads the previous row before it writes", () => {

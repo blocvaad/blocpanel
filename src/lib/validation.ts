@@ -103,17 +103,49 @@ export type MemberAction = z.infer<typeof memberActionSchema>;
 // ── Panel admins ──
 export const adminUpdateSchema = z.object({
   full_name: z.string().min(1).max(200).optional(),
-  role: z.enum(["superadmin", "admin", "viewer"]).optional(),
+  role: z.enum(["superadmin", "admin", "support", "viewer"]).optional(),
   is_active: z.boolean().optional(),
   password: z.string().min(8).max(200).optional(),
 }).strict();
 
-export const adminCreateSchema = z.object({
-  email: z.string().email(),
-  full_name: z.string().min(1).max(200),
-  password: z.string().min(8).max(200),
-  role: z.enum(["superadmin", "admin", "viewer"]),
+// bloc PANEL-OPS-1 (החלטה 918; הבעלים 02/12: "הזמנה בקישור"): איש צוות חדש נכנס מקישור חד-פעמי ובוחר סיסמה בעצמו — במקום
+// סיסמה שהסופר-אדמין בוחר (create-admin הוסר). סופר-אדמין לא מוזמן בקישור: מקדמים איש צוות קיים.
+export const inviteCreateSchema = z.object({
+  email: z.string().trim().toLowerCase().email("כתובת מייל לא תקינה").max(200),
+  full_name: z.string().trim().min(1, "כתבו שם").max(120, "השם ארוך מדי"),
+  role: z.enum(["admin", "support", "viewer"], { errorMap: () => ({ message: "בחרו תפקיד" }) }),
 }).strict();
+export const inviteAcceptSchema = z.object({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, "הקישור לא תקין"),
+  password: z.string().min(12, "סיסמה של 12 תווים לפחות").max(200, "הסיסמה ארוכה מדי"),
+}).strict();
+
+// bloc PANEL-OPS-1 (החלטה 922): הערות צוות על בניין, אדם, חברה וספק.
+export const staffNoteCreateSchema = z.object({
+  entity_type: z.enum(["building", "person", "company", "supplier"]),
+  entity_id: z.string().uuid(),
+  body: z.string().trim().min(1, "כתבו הערה").max(1000, "עד 1,000 תווים"),
+}).strict();
+export const staffNoteDeleteSchema = z.object({ id: z.string().uuid() }).strict();
+
+// bloc PANEL-OPS-1 (החלטה 919; הבעלים 02/12: "admin ותמיכה, עד 14 יום"): הארכת ניסיון — סיבה, ימים ואימות בקוד.
+export const trialExtendSchema = z.object({
+  days: z.number().int().min(1, "לפחות יום אחד").max(14, "עד 14 ימים"),
+  reason: z.string().trim().min(5, "כתבו סיבה (5 תווים לפחות)").max(300, "הסיבה ארוכה מדי (עד 300 תווים)"),
+  expected_expires: z.string().max(40).nullable().optional(),
+}).strict();
+
+// bloc PANEL-OPS-1 (החלטה 924): באנר מערכת — פרסום (חומרה, קהל, תוקף עד 7 ימים) וסיום.
+export const bannerActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("create"),
+    message: z.string().trim().min(3, "כתבו הודעה (3 תווים לפחות)").max(200, "עד 200 תווים"),
+    severity: z.enum(["info", "warning", "critical"]),
+    audience: z.enum(["all", "residents", "committee", "companies", "suppliers"]),
+    hours: z.number().int().min(1).max(168),
+  }).strict(),
+  z.object({ action: z.literal("end"), id: z.string().uuid() }).strict(),
+]);
 
 // ── Management companies (bloc REG-2) ──
 // ההחלטה עוברת ל-bloc (/api/internal/management-companies, SQL 187): על המצב שצוות bloc ראה (expected_status),

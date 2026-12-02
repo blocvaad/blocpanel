@@ -90,3 +90,36 @@ export async function sendStepUpCode(to: string, otp: string): Promise<SendResul
   }
   return { ok: true };
 }
+
+/**
+ * bloc PANEL-OPS-1 (החלטה 918): הזמנה לפאנל בקישור חד-פעמי — טהור, נבדק ביחידה. הקישור תקף 72 שעות ומשמש פעם אחת; מי
+ * שמקבל בוחר סיסמה בעצמו (אף אחד אחר לא יודע אותה) ונכנס עם קוד במייל.
+ */
+export function inviteEmail(p: { name: string; roleLabel: string; link: string; by: string; expiresAt: string }): { subject: string; html: string; text: string } {
+  const until = new Date(p.expiresAt).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
+  return {
+    subject: "הוזמנת לפאנל הצוות של bloc",
+    html: emailLayout({
+      preheader: `הזמנה לפאנל הצוות של bloc · תקפה עד ${until}`,
+      kicker: "blocpanel · הזמנה לצוות",
+      title: `שלום ${p.name}, הוזמנת לפאנל הצוות`,
+      body: para(`${p.by} הזמין אותך לפאנל הצוות של bloc בתפקיד ${p.roleLabel}. בקישור בוחרים סיסמה, ואחר כך נכנסים עם המייל, הסיסמה וקוד שנשלח למייל.`, { muted: true })
+        + rows(null, [["תפקיד", esc(p.roleLabel)], ["הקישור תקף עד", esc(until)]])
+        + panel("<strong>לא ציפית להזמנה?</strong> אל תפתח/י את הקישור ועדכן/י את מי ששלח. הקישור משמש פעם אחת בלבד.", "warn"),
+      cta: { label: "בחירת סיסמה וכניסה", href: p.link },
+      note: "נשלח אוטומטית מ-blocpanel.",
+    }),
+    text: textVersion([`הוזמנת לפאנל הצוות של bloc בתפקיד ${p.roleLabel}.`, `לבחירת סיסמה: ${p.link}`, `הקישור תקף עד ${until} ומשמש פעם אחת.`, "לא ציפית להזמנה? אל תפתח/י את הקישור."]),
+  };
+}
+
+export async function sendInviteEmail(to: string, p: Parameters<typeof inviteEmail>[0]): Promise<SendResult> {
+  const m = inviteEmail(p);
+  try {
+    const { error } = await resend.emails.send({ from: FROM, to: [to], subject: m.subject, html: m.html, text: m.text });
+    if (error) return { ok: false, error: (error as { message?: string })?.message || "send failed" };
+    return { ok: true };
+  } catch (e: unknown) {
+    return { ok: false, error: String((e as Error)?.message ?? e).slice(0, 200) };
+  }
+}

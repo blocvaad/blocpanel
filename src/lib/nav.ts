@@ -59,10 +59,13 @@ export const NAV_GROUPS: NavGroup[] = [
   { title: "מערכת", items: [
     // bloc OPS-1 (שלב 9, החלטה 752): מרכז התפעול — משימות, גיבוי ושחזור, תורים, תקלות וספרי הפעלה
     { href: "/ops",      label: "תפעול",      icon: "Activity", permission: "ops.read" },
-    { href: "/search",   label: "חיפוש",      icon: "Search" },
+    // bloc PANEL-OPS-1 (ביקורת הפאנל #19): הרשאה מפורשת לכל פריט. החיפוש — לכולם (פרטי קשר מוסתרים למי שאין לו
+    // contact.read); היומן — מנהל ומעלה (audit.read); הארכיב — מי שרואה בניינים. באנר המערכת — צפייה לכולם, פרסום למנהל ומעלה.
+    { href: "/search",   label: "חיפוש",      icon: "Search", permission: "search.read" },
+    { href: "/system-banner", label: "באנר מערכת", icon: "Megaphone", permission: "banner.read" },
     { href: "/security", label: "אבטחה",      icon: "ShieldCheck" },
-    { href: "/logs",     label: "לוג פעולות", icon: "ScrollText" },
-    { href: "/archive",  label: "ארכיב",      icon: "Archive" },
+    { href: "/logs",     label: "לוג פעולות", icon: "ScrollText", permission: "audit.read" },
+    { href: "/archive",  label: "ארכיב",      icon: "Archive", permission: "buildings.read" },
     { href: "/settings", label: "הגדרות",     icon: "Settings" },
   ]},
 ];

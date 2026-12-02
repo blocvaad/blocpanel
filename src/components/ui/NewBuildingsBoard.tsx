@@ -15,7 +15,8 @@ import {
 
 export type BoardFilter = "all" | CardState;
 
-export default function NewBuildingsBoard() {
+/** canExtend — bloc PANEL-OPS-1 (החלטה 919): מי שרשאי להאריך ניסיון (trial.extend) מקבל קישור "הארכת ניסיון" לכרטיס בדף הבניין. */
+export default function NewBuildingsBoard({ canExtend = false }: { canExtend?: boolean } = {}) {
   const [data, setData] = useState<NewBuildingsResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +36,7 @@ export default function NewBuildingsBoard() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  return <NewBuildingsBoardView data={data} loadError={loadError} loading={loading} now={now} filter={filter} onFilter={setFilter} onRefresh={load} />;
+  return <NewBuildingsBoardView data={data} loadError={loadError} loading={loading} now={now} filter={filter} onFilter={setFilter} onRefresh={load} canExtend={canExtend} />;
 }
 
 export type NewBuildingsBoardViewProps = {
@@ -112,7 +113,7 @@ function Card({ b, now }: { b: NewBuildingCard; now: number }) {
 }
 
 /** המסך עצמו — pure (הבדיקות מציירות אותו בשרת עם הצורה ש-/api/new-buildings מחזיר). */
-export function NewBuildingsBoardView({ data, loadError, loading, now, filter, onFilter, onRefresh }: NewBuildingsBoardViewProps) {
+export function NewBuildingsBoardView({ data, loadError, loading, now, filter, onFilter, onRefresh, canExtend = false }: NewBuildingsBoardViewProps & { canExtend?: boolean }) {
   const snap = data?.snapshot ?? null;
   const list = snap?.buildings ?? null;
   const shown = list ? (filter === "all" ? list : list.filter((b) => b.state === filter)) : null;
@@ -194,6 +195,10 @@ export function NewBuildingsBoardView({ data, loadError, loading, now, filter, o
                     </Link>
                     <span className={`badge ${t.daysLeft <= 3 ? "badge-red" : "badge-yellow"}`}>{trialLabel(t)}</span>
                     {t.managed && <span className="badge badge-muted" data-nb-trial-managed="">חברת ניהול</span>}
+                    {canExtend && !t.managed && (
+                      <Link href={`/buildings/${encodeURIComponent(t.id)}#trial`} data-nb-trial-extend=""
+                        style={{ fontSize: 13.5, color: "var(--blue)", textDecoration: "none", minHeight: 44, display: "inline-flex", alignItems: "center" }}>הארכת ניסיון</Link>
+                    )}
                   </li>
                 ))}
               </ul>

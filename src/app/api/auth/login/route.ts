@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const valid = await bcrypt.compare(password, admin.password_hash);
     if (!valid) return NextResponse.json({ error: "פרטי כניסה שגויים" }, { status: 401 });
 
-    const payload = { id: admin.id, email: admin.email, full_name: admin.full_name, role: admin.role as "superadmin"|"admin"|"viewer" };
+    const payload = { id: admin.id, email: admin.email, full_name: admin.full_name, role: admin.role as "superadmin"|"admin"|"support"|"viewer" };
 
     // ── Password verified → issue a PRE-MFA token only (audit P0.2). ──
     // This session cannot reach any privileged API. It exists only so the

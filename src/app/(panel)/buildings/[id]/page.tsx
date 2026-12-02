@@ -13,6 +13,10 @@ import { aiCreditsView, aiIncluded, aiIsWeekly, aiWeeklyFor, type AIQuotaStatus 
 import AICreditsCard from "@/components/ui/AICreditsCard";
 import BuildingPlanCard from "@/components/ui/BuildingPlanCard";
 import BillingFactsCard from "@/components/ui/BillingFactsCard";
+import TrialExtendCard from "@/components/ui/TrialExtendCard";
+import StaffNotes from "@/components/ui/StaffNotes";
+import { can } from "@/lib/permissions";
+import { loadExtensions, trialState } from "@/lib/trialExtend";
 import {
   planFactsFrom, planEvents, grantOrigin, ORIGIN_ACTIONS,
   type AuditRow, type BuildingPlanInfo, type GrantOrigin, type PlanHistory,
@@ -78,6 +82,10 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
   const planEventList = planAudit.error ? null : planEvents((planAudit.data ?? []) as AuditRow[]);
   const planOrigin: GrantOrigin = planEventList ? { state: "ok", ...grantOrigin(planEventList, planInfo) } : { state: "error" };
   const planHistory: PlanHistory = planEventList ? { state: "ok", events: planEventList } : { state: "error" };
+
+  // bloc PANEL-OPS-1 (החלטה 919): הארכת ניסיון — מצב הניסיון וההארכות הקודמות (trial_extensions, SQL 276)
+  const trial = trialState(building as Parameters<typeof trialState>[0]);
+  const extensions = await loadExtensions(adminClient, id);
 
   const openTickets    = (tickets ?? []).filter(t => t.status === "פתוח" || t.status === "open");
   const urgentTickets  = (tickets ?? []).filter(t => t.priority === "high" || t.priority === "urgent");
@@ -166,8 +174,14 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
       <BuildingPlanCard buildingId={id} info={planInfo} facts={planFactsFrom(billingRes)} origin={planOrigin} history={planHistory}
         canAct={session.role === "superadmin"} />
 
+      {/* הארכת ניסיון (bloc PANEL-OPS-1) — תמיכה / מנהל פעם אחת עד 14 ימים, סופר-אדמין גם שוב; קוד אישור; דרך bloc */}
+      <TrialExtendCard buildingId={id} state={trial} extensions={extensions} role={session.role} canExtend={can(session.role, "trial.extend")} />
+
       {/* קרדיטים ל-AI (bloc AI-1) — מתנה: סופר-אדמין */}
       <AICreditsCard buildingId={id} view={aiView} state={aiState} canGrant={session.role === "superadmin"} />
+
+      {/* הערות צוות (bloc PANEL-OPS-1, החלטה 922) — תמיכה ומעלה */}
+      {can(session.role, "staff_notes.manage") && <StaffNotes entity="building" id={id.toLowerCase()} />}
 
       {/* ועד: ראש ועד, ממלא מקום, בקשה פתוחה */}
       {committeeKnown && (

@@ -35,6 +35,8 @@ export const HEALTH_CHECKS: Record<string, { title: string; fix: string; known?:
   bloc_ai:                     { title: "עוזר AI — אופציונלי", fix: "OPENAI_API_KEY — רק אם העוזר אמור לפעול.", known: true },
   // SEC-BACKUP-1 (bloc, החלטות 819–820): הגיבוי היומי — מוצפן ל-Cloudflare R2, וחובה (אין יותר GitHub)
   bloc_backup:                 { title: "גיבוי יומי מוצפן (R2)", fix: "ב-Vercel של bloc: BACKUP_AGE_RECIPIENT (המפתח הציבורי מ-age-keygen, age1…), BACKUP_R2_ENDPOINT, BACKUP_R2_BUCKET, BACKUP_R2_ACCESS_KEY_ID, BACKUP_R2_SECRET_ACCESS_KEY — ואז Redeploy (docs/RESTORE_VERIFY.md)." },
+  // bloc LEGAL-1 (החלטה 911; הבעלים 02/12: "מקום מוכן, מוסתר עד שאמלא"): תזכורת לפני ההשקה — מה שמוסתר במסמכים עד שימולא.
+  bloc_legal_details:          { title: "פרטי המפעיל, מיילים ייעודיים ורכז נגישות", fix: "למלא ב-bloc בקובץ src/lib/legal/legalInfo.ts (OPERATOR, CONTACT_DEDICATED, ACCESSIBILITY_COORDINATOR, ACCESSIBILITY_REVIEWED_ISO) ולפרוס. עד אז הם מוסתרים במסמכים." },
   bloc_arrival_code_secret:    { title: "סוד קוד ההגעה — אופציונלי", fix: "ARRIVAL_CODE_SECRET (32+ תווים) ב-Vercel של bloc — בלעדיו קוד ההגעה נחתם במפתח ה-service role.", known: true },
 };
 

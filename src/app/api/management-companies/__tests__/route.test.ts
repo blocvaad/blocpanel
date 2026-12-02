@@ -196,7 +196,8 @@ describe("GET — what is needed to decide", () => {
     expect(d.companies[0].owner.building_name).toBeNull();
     expect(selects.map((s) => s.table)).not.toContain("buildings");
     tables = { management_companies: { data: [], error: null } };
-    expect(await (await GET(getReq())).json()).toEqual({ companies: [], canGrant: false, canDecide: true });
+    // bloc PANEL-OPS-1 (922): גם canNotes — הערות הצוות על החברה (תמיכה ומעלה)
+    expect(await (await GET(getReq())).json()).toEqual({ companies: [], canGrant: false, canDecide: true, canNotes: true });
   });
 
   it("a failed read — 500 in Hebrew that points at SQL 187", async () => {

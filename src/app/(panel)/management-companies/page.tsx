@@ -25,6 +25,9 @@ export default function ManagementCompaniesPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [canGrant,  setCanGrant]  = useState(false);
   const [canDecide, setCanDecide] = useState(false);
+  // bloc PANEL-OPS-1: הערות צוות (תמיכה ומעלה), וקישור מהחיפוש — ?company=<id> פותח את הכרטיס שלה
+  const [canNotes,  setCanNotes]  = useState(false);
+  const [focusId,   setFocusId]   = useState<string | null>(null);
   const [loading,   setLoading]   = useState(true);
   const [loadError, setLoadError] = useState("");
   const [filter,    setFilter]    = useState<Filter>("pending_approval");
@@ -42,6 +45,7 @@ export default function ManagementCompaniesPage() {
       setCompanies(d.companies ?? []);
       setCanGrant(!!d.canGrant);
       setCanDecide(!!d.canDecide);
+      setCanNotes(!!d.canNotes);
     } catch {
       setLoadError("אין חיבור לשרת. בדקו את החיבור ונסו שוב.");
     } finally {
@@ -50,6 +54,10 @@ export default function ManagementCompaniesPage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("company");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) { setFocusId(id.toLowerCase()); setFilter("all"); }
+  }, []);
 
   const count = (s: CompanyStatus) => companies.filter((c) => c.status === s).length;
   const pendingCount = count("pending_approval");
@@ -128,7 +136,7 @@ export default function ManagementCompaniesPage() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {filtered.map((c) => (
-            <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load}
+            <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load} canNotes={canNotes} defaultOpen={focusId === c.id}
               onDecide={(company, action) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action }); }} />
           ))}
         </div>

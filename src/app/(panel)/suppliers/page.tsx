@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { DisputesFailedNotice } from "@/components/ui/SupplierDisputes";
 import SupplierVerifyCard, { type Supplier } from "@/components/ui/SupplierVerifyCard";
+import StaffNotes from "@/components/ui/StaffNotes";
 
 const FILTERS: Array<{ key: "" | Supplier["verification_status"]; label: string }> = [
   { key: "pending", label: "ממתינים" }, { key: "verified", label: "מאומתים" }, { key: "rejected", label: "נדחו" }, { key: "", label: "הכל" },
@@ -17,6 +18,9 @@ export default function SuppliersPage() {
   const [rows, setRows] = useState<Supplier[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [canVerify, setCanVerify] = useState(false);
+  // bloc PANEL-OPS-1: הערות צוות (תמיכה ומעלה), וקישור מהחיפוש — ?supplier=<id> מציג רק אותו (עם "כל הספקים")
+  const [canNotes, setCanNotes] = useState(false);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"" | Supplier["verification_status"]>("pending");
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
@@ -33,15 +37,20 @@ export default function SuppliersPage() {
       const r = await fetch("/api/suppliers", { credentials: "include", cache: "no-store" });
       const j = await r.json();
       if (!r.ok) setError(loadedOnce ? STALE_TEXT : (j.error ?? LOAD_FAILED_TEXT));
-      else { setRows(j.suppliers ?? []); setCounts(j.counts ?? {}); setCanVerify(!!j.canVerify); setDisputesFailed(!!j.disputes_failed); setLoadedOnce(true); }
+      else { setRows(j.suppliers ?? []); setCounts(j.counts ?? {}); setCanVerify(!!j.canVerify); setCanNotes(!!j.canNotes); setDisputesFailed(!!j.disputes_failed); setLoadedOnce(true); }
     } catch { setError(loadedOnce ? STALE_TEXT : LOAD_FAILED_TEXT); }
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("supplier");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) { setFocusId(id.toLowerCase()); setFilter(""); }
+  }, []);
 
   const shown = useMemo(() => rows.filter((s) =>
+    (!focusId || s.id === focusId) &&
     (!filter || s.verification_status === filter) &&
-    (!q || `${s.business_name} ${s.category} ${s.phone}`.toLowerCase().includes(q.toLowerCase()))), [rows, filter, q]);
+    (!q || `${s.business_name} ${s.category} ${s.phone}`.toLowerCase().includes(q.toLowerCase()))), [rows, filter, q, focusId]);
 
   return (
     <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -80,10 +89,19 @@ export default function SuppliersPage() {
       {loading && <div className="card" style={{ padding: "24px", color: "var(--text-3)" }}>טוען…</div>}
       {!loading && !error && shown.length === 0 && <div className="card" style={{ padding: "32px", textAlign: "center", color: "var(--text-3)" }}>אין ספקים ברשימה הזו</div>}
 
+      {focusId && (
+        <button type="button" onClick={() => setFocusId(null)} data-suppliers-show-all=""
+          style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "10px", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px" }}>
+          מוצג ספק אחד מהחיפוש. הצגת כל הספקים
+        </button>
+      )}
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         {shown.map((s) => (
-          <SupplierVerifyCard key={s.id} s={s} canVerify={canVerify} onRefresh={load}
-            onDone={(text) => { setDone(text); void load(); }} />
+          <div key={s.id} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <SupplierVerifyCard s={s} canVerify={canVerify} onRefresh={load}
+              onDone={(text) => { setDone(text); void load(); }} />
+            {canNotes && <StaffNotes entity="supplier" id={s.id} collapsible />}
+          </div>
         ))}
       </div>
     </div>

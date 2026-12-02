@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "lucide-react";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
+import StaffNotes from "./StaffNotes";
 import { companyLifecycle, companySummary, COMPANY_LIFECYCLE_LABEL } from "@/lib/entitlementView";
 import { MGMT_PLAN_OPTIONS } from "@/lib/plans";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
@@ -170,11 +171,13 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
   );
 }
 
-export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide, defaultOpen = false }: {
+export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide, defaultOpen = false, canNotes = false }: {
   c: Company; canGrant: boolean; canDecide: boolean
   onAction: () => void
   onDecide: (c: Company, action: CompanyAction) => void
   defaultOpen?: boolean
+  /** bloc PANEL-OPS-1 (החלטה 922): הערות צוות על החברה — תמיכה ומעלה */
+  canNotes?: boolean
 }) {
   const [expanded, setExpanded] = useState(defaultOpen);
   const [history, setHistory] = useState<HistoryItem[] | null>(null);
@@ -228,6 +231,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
         <div style={{ borderTop: "1px solid var(--border)", padding: "16px", display: "flex", flexDirection: "column", gap: "16px" }} data-company-body="">
           {edited && <Banner tone="warn">הבעלים עדכן את הבקשה אחרי שנשלחה ({whenText(c.details_updated_at)}). עברו על הפרטים לפני שמחליטים.</Banner>}
           <CompanyFacts c={c} />
+          {canNotes && <StaffNotes entity="company" id={c.id} collapsible />}
 
           {(c.coverage_areas ?? []).length > 0 && (
             <div data-company-areas="">

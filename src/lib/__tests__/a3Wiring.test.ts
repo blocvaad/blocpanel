@@ -41,7 +41,12 @@ describe("א3-1 — the dashboard reads through bloc", () => {
     expect(code("src/app/api/live/route.ts")).toContain("stats: d.stats, failed: d.failed }");
   });
   it("a viewer gets the contact details hidden on the companies and the suppliers lists (no license link signed)", () => {
-    expect(code("src/app/api/management-companies/route.ts")).toContain("return canDecide ? row : {");
+    // bloc PANEL-OPS-1 (917): ח.פ. וקוד ההזמנה — רק למי שמחליט; טלפון ומייל — לפי contact.read (גם תמיכה), אחרת מוסתרים
+    const mc = code("src/app/api/management-companies/route.ts");
+    expect(mc).toContain("if (canDecide) return row;");
+    expect(mc).toContain("const contact = canContact ? {} : {");
+    expect(mc).toContain("return { ...row, tax_id: maskId(c.tax_id), invite_code: null, ...contact };");
+    expect(code("src/app/api/suppliers/route.ts")).toContain("...(canContact ? {} : { phone: maskPhone(s.phone), email: maskEmail(s.email) }),");
     expect(code("src/app/api/suppliers/route.ts")).toContain("const signed = canVerify ? await signLicenses(");
   });
 });

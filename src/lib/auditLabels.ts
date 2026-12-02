@@ -138,4 +138,16 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   feedback_status:       { label: "סטטוס של משוב", color: "#3b82f6", bg: "#3b82f618" },
   feedback_note:         { label: "הערה על משוב", color: "#a855f7", bg: "#a855f718" },
   ops_drill_recorded:    { label: "תרגול שחזור נרשם", color: "#eab308", bg: "#eab30818" },
+  // bloc PANEL-OPS-1 (החלטות 917–924): צפייה בפרטי אדם, הערות צוות, ייצוא היומן, באנר מערכת, הארכת ניסיון והזמנות לצוות
+  PERSON_VIEWED:         { label: "צפייה בפרטי אדם", color: "#a1a1aa", bg: "#a1a1aa18" },
+  STAFF_NOTE_ADDED:      { label: "הערת צוות נוספה", color: "#3b82f6", bg: "#3b82f618" },
+  STAFF_NOTE_DELETED:    { label: "הערת צוות נמחקה", color: "#ef4444", bg: "#ef444418" },
+  LOGS_EXPORTED:         { label: "ייצוא יומן הפעולות", color: "#a855f7", bg: "#a855f718" },
+  SYSTEM_BANNER_CREATED: { label: "באנר מערכת פורסם", color: "#f59e0b", bg: "#f59e0b18" },
+  SYSTEM_BANNER_ENDED:   { label: "באנר מערכת הסתיים", color: "#3b82f6", bg: "#3b82f618" },
+  SYSTEM_BANNER_FAILED:  { label: "באנר מערכת נכשל", color: "#ef4444", bg: "#ef444418" },
+  TRIAL_EXTENDED:        { label: "הארכת ניסיון", color: "#22c55e", bg: "#22c55e18" },
+  INVITE_CREATED:        { label: "הזמנה לצוות נשלחה", color: "#eab308", bg: "#eab30818" },
+  INVITE_REVOKED:        { label: "הזמנה לצוות בוטלה", color: "#ef4444", bg: "#ef444418" },
+  INVITE_ACCEPTED:       { label: "הזמנה לצוות התקבלה", color: "#22c55e", bg: "#22c55e18" },
 };

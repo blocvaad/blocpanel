@@ -29,7 +29,9 @@ describe("open disputes are on live records only", () => {
     expect(page).toContain("<DisputesFailedNotice failed={disputesFailed} />");
     expect(page).toContain("setDisputesFailed(!!j.disputes_failed);");   // the flag of the route reaches the notice
     // PANEL-PAY א2: the supplier card moved to its own component (components/ui/SupplierVerifyCard)
-    expect(page).toContain("<SupplierVerifyCard key={s.id} s={s}");
+    // bloc PANEL-OPS-1: המפתח עבר לעוטף (הכרטיס והערות הצוות מתחתיו)
+    expect(page).toContain("<div key={s.id} style={{ display: \"flex\", flexDirection: \"column\", gap: \"6px\" }}>");
+    expect(page).toContain("<SupplierVerifyCard s={s} canVerify={canVerify} onRefresh={load}");
     expect(read("src/components/ui/SupplierVerifyCard.tsx")).toContain("<DisputesBadge count={s.open_disputes} />");
     // the money route: the list too — null, not [] (the board says the read failed)
     expect(read("src/app/api/money/route.ts")).toContain("disputes: disputes === null ? null : disputes.map((d) =>");

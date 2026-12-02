@@ -53,7 +53,10 @@ describe("no direct writes for the building lifecycle / supplier verification re
     expect(statementsOn("supplier_profiles").length).toBeGreaterThan(0);
   });
   it('bloc\'s product notifications: no .from("notifications") in src; lib/notify is gone and nobody imports it', () => {
-    expect(ALL.filter(({ src }) => src.includes('.from("notifications")')).map((x) => x.f)).toEqual([]);
+    // בלי כתיבה ישירה. bloc PANEL-OPS-1 (921): קריאה אחת בלבד — הספירות של "מצב החשבון" (מזהה, נמען, סוג, נקרא, מתי — בלי
+    // הכותרת והתוכן; המדיניות של bloc לא נותנת אחרת)
+    expect(ALL.filter(({ src }) => /\.from\("notifications"\)\s*\.(insert|update|upsert|delete)\(/.test(src)).map((x) => x.f)).toEqual([]);
+    expect(ALL.filter(({ src }) => src.includes('.from("notifications")')).map((x) => x.f)).toEqual(["lib/personStatus.ts"]);
     expect(existsSync(join(SRC, "lib", "notify.ts"))).toBe(false);
     expect(ALL.filter(({ src }) => /from\s+["']@\/lib\/notify["']|notifyUser\(/.test(src)).map((x) => x.f)).toEqual([]);
   });

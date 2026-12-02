@@ -68,7 +68,11 @@ export async function GET(req: Request) {
   }
 
   const canDecide = can(g.session.role, "management.approve");
-  if (!companies?.length) return NextResponse.json({ companies: [], canGrant: g.session.role === "superadmin", canDecide });
+  // bloc PANEL-OPS-1 (החלטה 917): פרטי הקשר (טלפון, מייל, מייל הבעלים) — לפי contact.read (גם תמיכה); ח.פ. וקוד ההזמנה —
+  // רק למי שמחליט על חברות. הערות הצוות — staff_notes.manage.
+  const canContact = can(g.session.role, "contact.read");
+  const canNotes = can(g.session.role, "staff_notes.manage");
+  if (!companies?.length) return NextResponse.json({ companies: [], canGrant: g.session.role === "superadmin", canDecide, canNotes });
 
   const ownerIds = [...new Set((companies as any[]).map((c: any) => c.owner_id).filter(Boolean))];
   const { data: profiles } = await (adminClient as any)
@@ -97,13 +101,14 @@ export async function GET(req: Request) {
   const enriched = (companies as any[]).map((c: any) => {
     const owner = profileMap[c.owner_id] ?? null;
     const row = { ...c, owner, billing: billingMap[c.id] ?? null };
-    return canDecide ? row : {
-      ...row, phone: maskPhone(c.phone), email: maskEmail(c.email), tax_id: maskId(c.tax_id), invite_code: null,
-      owner: owner ? { ...owner, email: maskEmail(owner.email) } : null,
+    if (canDecide) return row;
+    const contact = canContact ? {} : {
+      phone: maskPhone(c.phone), email: maskEmail(c.email), owner: owner ? { ...owner, email: maskEmail(owner.email) } : null,
     };
+    return { ...row, tax_id: maskId(c.tax_id), invite_code: null, ...contact };
   });
 
-  return NextResponse.json({ companies: enriched, canGrant: g.session.role === "superadmin", canDecide });
+  return NextResponse.json({ companies: enriched, canGrant: g.session.role === "superadmin", canDecide, canNotes });
 }
 
 const AUDIT: Record<string, string> = {

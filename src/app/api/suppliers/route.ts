@@ -18,6 +18,7 @@ import { parseBody, supplierVerificationSchema } from "@/lib/validation";
 import { actorOf, firstIp } from "@/lib/moneyActions";
 import { actionBadShape, actionFailureAudit, blocActionFailure, supplierRow } from "@/lib/blocActions";
 import { maskEmail, maskId, maskPhone } from "@/lib/mask";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -42,10 +43,13 @@ export async function GET() {
 
   // א3-1 (bloc): מי שרק רואה (viewer) — פרטי הקשר ומספר העוסק מוסתרים, ובלי קישור לתעודה (לא חותמים בכלל). כמו ברשימת האנשים.
   const canVerify = ["admin", "superadmin"].includes(g.session.role);
+  // bloc PANEL-OPS-1 (החלטה 917): טלפון ומייל — גם לתמיכה (contact.read); מספר העוסק והתעודה — רק למי שמאמת.
+  const canContact = can(g.session.role, "contact.read");
   const signed = canVerify ? await signLicenses((suppliers ?? []) as Array<{ user_id: string; professional_license_url: string | null }>) : new Map<string, string>();
   const rows = (suppliers ?? []).map((s) => ({
     ...s,
-    ...(canVerify ? {} : { phone: maskPhone(s.phone), email: maskEmail(s.email), business_license_number: maskId(s.business_license_number) }),
+    ...(canVerify ? {} : { business_license_number: maskId(s.business_license_number) }),
+    ...(canContact ? {} : { phone: maskPhone(s.phone), email: maskEmail(s.email) }),
     professional_license_url: canVerify ? licenseLink(s as { user_id: string; professional_license_url: string | null }, signed) : null,
     ...(canVerify ? {} : { license_hidden: !!s.professional_license_url }),
     open_disputes: disputesFailed ? null : disputes[s.id] ?? 0,
@@ -56,7 +60,7 @@ export async function GET() {
   const counts: Record<string, number> = { none: 0, pending: 0, verified: 0, rejected: 0 };
   for (const r of rows) counts[r.verification_status] = (counts[r.verification_status] ?? 0) + 1;
 
-  return NextResponse.json({ suppliers: rows, counts, canVerify, ...(disputesFailed ? { disputes_failed: true } : {}) });
+  return NextResponse.json({ suppliers: rows, counts, canVerify, canNotes: can(g.session.role, "staff_notes.manage"), ...(disputesFailed ? { disputes_failed: true } : {}) });
 }
 
 // 144 (bloc): התעודה נשמרת כ-path ב-bucket הפרטי supplier-verification

@@ -1,6 +1,7 @@
 import { requirePageSession } from "@/lib/pageAuth";
 import { adminClient } from "@/lib/supabase";
-import CreateAdminForm from "@/components/ui/CreateAdminForm";
+import InviteManager from "@/components/ui/InviteManager";
+import { ROLE_LABELS } from "@/lib/permissions";
 import AdminsManager from "@/components/ui/AdminsManager";
 export const dynamic = "force-dynamic";
 
@@ -26,11 +27,12 @@ export default async function SettingsPage() {
         <AdminsManager admins={admins ?? []} currentId={session?.id ?? ""} isSuperAdmin={session?.role === "superadmin"} />
       </div>
 
+      {/* bloc PANEL-OPS-1 (החלטה 918): הזמנה בקישור חד-פעמי במקום סיסמה שהסופר-אדמין בוחר */}
       {session?.role === "superadmin" && (
         <div className="card" style={{ padding: "20px" }}>
-          <h2 style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)", marginBottom: "4px" }}>הוסף מנהל</h2>
-          <p style={{ fontSize: "12px", color: "var(--text-3)", marginBottom: "16px" }}>רק superadmin יכול להוסיף מנהלים חדשים</p>
-          <CreateAdminForm />
+          <h2 style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)", marginBottom: "4px" }}>הזמנת איש צוות</h2>
+          <p style={{ fontSize: "13px", color: "var(--text-3)", marginBottom: "16px" }}>נשלח קישור חד-פעמי (72 שעות). מי שמוזמן בוחר סיסמה בעצמו ונכנס עם קוד במייל. דורש קוד אישור.</p>
+          <InviteManager />
         </div>
       )}
 
@@ -61,7 +63,7 @@ export default async function SettingsPage() {
           {[
             { label: "גרסה", value: "blocpanel v1.0", mono: true, color: "var(--blue)" },
             { label: "מחובר כ", value: session?.email ?? "", mono: true },
-            { label: "הרשאה", value: session?.role ?? "", mono: true, color: "var(--green)" },
+            { label: "הרשאה", value: session?.role ? ROLE_LABELS[session.role] : "", mono: false, color: "var(--green)" },
             { label: "סביבה", value: "production", mono: true },
             { label: "כל פעולה", value: "נרשמת ב-audit log" },
           ].map(item => (

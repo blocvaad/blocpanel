@@ -2,7 +2,13 @@
 // as inline `role === "viewer"` checks across routes. API handlers call
 // `can(role, permission)` — the UI hiding a button is never the gate.
 
-export type PanelRole = "superadmin" | "admin" | "viewer";
+// bloc PANEL-OPS-1 (החלטה 917; הבעלים 02/12: "תפקיד 'תמיכה'"): support — מי שעונה ללקוחות: חיפוש, מצב המשתמש, הערות צוות
+// והארכת ניסיון, ופרטי קשר מלאים (כל פתיחה של דף אדם נרשמת). בלי כסף, בלי חסימה, בלי אישור חברות / ספקים ובלי תפקידים.
+export type PanelRole = "superadmin" | "admin" | "support" | "viewer";
+export const PANEL_ROLES: readonly PanelRole[] = ["superadmin", "admin", "support", "viewer"];
+/** השם של התפקיד במסכים. */
+export const ROLE_LABELS: Record<PanelRole, string> = { superadmin: "סופר-אדמין", admin: "מנהל", support: "תמיכה", viewer: "צפייה" };
+export const isPanelRole = (v: unknown): v is PanelRole => typeof v === "string" && (PANEL_ROLES as readonly string[]).includes(v);
 
 export type Permission =
   | "broadcast.send"
@@ -54,9 +60,22 @@ export type Permission =
   // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): "מסמכים" — הקבלות שהוועדים הנפיקו והחשבוניות שעסקים נתנו. הרשימה (בלי שמות, הדירה בלבד)
   // — כולם; פתיחה של מסמך מלא / קובץ — admin וסופר-אדמין (נבדק כאן וגם ב-bloc; כל פתיחה נרשמת).
   | "documents.read"
-  | "documents.open";
+  | "documents.open"
+  // bloc PANEL-OPS-1 (החלטות 917–924): חיפוש (כולם; פרטי קשר מוסתרים למי שאין לו contact.read), פרטי קשר מלאים (תמיכה ומעלה —
+  // כל פתיחה של דף אדם נרשמת), מצב המשתמש והערות הצוות (תמיכה ומעלה), הארכת ניסיון (תמיכה ומנהל — עד 14 ימים פעם אחת;
+  // סופר-אדמין — גם שוב; נבדק גם ב-bloc), יומן הפעולות וייצוא שלו (מנהל ומעלה), באנר המערכת (צפייה — כולם; פרסום וסיום —
+  // מנהל ומעלה).
+  | "search.read"
+  | "contact.read"
+  | "user_status.read"
+  | "staff_notes.manage"
+  | "trial.extend"
+  | "audit.read"
+  | "banner.read"
+  | "banner.manage";
 
-// viewer: read-only everywhere. admin: operational writes. superadmin: all.
+// viewer: read-only everywhere. support: answers customers (no money, roles, blocks or approvals). admin: operational writes.
+// superadmin: all.
 const MATRIX: Record<PanelRole, Permission[]> = {
   viewer: [
     "buildings.read",
@@ -68,6 +87,21 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "ops.read",
     "feedback.read",
     "documents.read",
+    "search.read",
+    "banner.read",
+  ],
+  support: [
+    "buildings.read",
+    "payments.read",
+    "tenants.read",
+    "ops.read",
+    "feedback.read",
+    "search.read",
+    "contact.read",
+    "user_status.read",
+    "staff_notes.manage",
+    "trial.extend",
+    "banner.read",
   ],
   admin: [
     "broadcast.send",
@@ -97,6 +131,14 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "feedback.manage",
     "documents.read",
     "documents.open",
+    "search.read",
+    "contact.read",
+    "user_status.read",
+    "staff_notes.manage",
+    "trial.extend",
+    "audit.read",
+    "banner.read",
+    "banner.manage",
   ],
   superadmin: [
     "broadcast.send",
@@ -130,6 +172,14 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "feedback.manage",
     "documents.read",
     "documents.open",
+    "search.read",
+    "contact.read",
+    "user_status.read",
+    "staff_notes.manage",
+    "trial.extend",
+    "audit.read",
+    "banner.read",
+    "banner.manage",
   ],
 };
 

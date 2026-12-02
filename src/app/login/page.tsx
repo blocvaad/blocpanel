@@ -6,7 +6,8 @@ type Step = "password" | "otp";
 
 export default function LoginPage() {
   const [step, setStep]       = useState<Step>("password");
-  const [email, setEmail]     = useState("talyohala1@gmail.com");
+  // bloc PANEL-OPS-1: בלי מייל של איש צוות מוקלד מראש — מסך הכניסה ציבורי (הדפדפן ממלא בעצמו, autoComplete)
+  const [email, setEmail]     = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp]         = useState("");
   const [error, setError]     = useState("");
@@ -109,7 +110,7 @@ export default function LoginPage() {
             <form onSubmit={submitPassword} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
                 <label style={{ display: "block", fontSize: "11px", fontWeight: "600", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "7px" }}>אימייל</label>
-                <input className="input" type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="admin@bloc.app"
+                <input className="input" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required placeholder="admin@bloc.app"
                   onFocus={e => (e.target as HTMLInputElement).style.borderColor = "var(--blue)"}
                   onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border)"} />
               </div>
