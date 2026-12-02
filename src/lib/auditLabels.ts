@@ -112,6 +112,9 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   CONTENT_REPORT_HIDE:    { label: "תוכן הוסתר אחרי דיווחים", color: "#ef4444", bg: "#ef444418" },
   CONTENT_REPORT_RESTORE: { label: "תוכן הוחזר / דיווח נבדק", color: "#22c55e", bg: "#22c55e18" },
   CONTENT_REPORT_REFER:   { label: "דיווח על תוכן הועבר לוועד", color: "#3b82f6", bg: "#3b82f618" },
+  // bloc SUPPLIER-3 (903–904): בקשה של ספק לבדוק ביקורת
+  REVIEW_REPORT_HIDE:     { label: "ביקורת על ספק הוסתרה",    color: "#ef4444", bg: "#ef444418" },
+  REVIEW_REPORT_KEEP:     { label: "ביקורת על ספק נבדקה ונשארה", color: "#22c55e", bg: "#22c55e18" },
   // bloc HOME-STUDIO-1: "מסך הבית" — כרטיסים של bloc במסך הבית
   HOME_CARD_SAVE:      { label: "כרטיס במסך הבית נשמר",       color: "#3b82f6", bg: "#3b82f618" },
   HOME_CARD_DUPLICATE: { label: "כרטיס במסך הבית שוכפל",      color: "#3b82f6", bg: "#3b82f618" },

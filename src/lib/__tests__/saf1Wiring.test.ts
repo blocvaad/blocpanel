@@ -82,8 +82,9 @@ describe("SAFETY-1 — the bell, the log", () => {
     expect(reportRowsFilter(true, false)).toBe(WITHOUT_CONTENT_ROWS);
     expect(reportRowsFilter(false, true)).toBe(WITHOUT_DM_ROWS);
     expect(reportRowsFilter(false, false)).toBe(WITHOUT_REPORT_ROWS);
-    expect(WITHOUT_CONTENT_ROWS).toBe("entity_type.is.null,entity_type.neq.content_report");
-    expect(WITHOUT_REPORT_ROWS).toBe("entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report)");
+    // bloc SUPPLIER-3: the review check requests (review_report) go with the content reports (the same permission)
+    expect(WITHOUT_CONTENT_ROWS).toBe("entity_type.is.null,and(entity_type.neq.content_report,entity_type.neq.review_report)");
+    expect(WITHOUT_REPORT_ROWS).toBe("entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report,entity_type.neq.review_report)");
     // the roles as they are today: a viewer sees neither kind
     expect(reportRowsFilter(can("viewer", "dm_reports.read"), can("viewer", "content_reports.read"))).toBe(WITHOUT_REPORT_ROWS);
     expect(read("src/components/layout/TopBar.tsx")).toContain('content_report: "🚩"');

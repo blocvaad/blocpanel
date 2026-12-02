@@ -53,6 +53,8 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/stories",   label: "סטורי - מיתון",    icon: "Flag",      permission: "stories.read" },
     { href: "/dm-reports", label: "דיווחים על הודעות פרטיות", icon: "MessageCircle", permission: "dm_reports.read" },
     { href: "/content-reports", label: "דיווחים על תוכן", icon: "Flag", permission: "content_reports.read" },
+    // bloc SUPPLIER-3 (903–904): בקשות של ספקים לבדוק ביקורת שנכתבה עליהם
+    { href: "/review-reports", label: "ביקורות על ספקים", icon: "Star", permission: "content_reports.read" },
   ]},
   { title: "מערכת", items: [
     // bloc OPS-1 (שלב 9, החלטה 752): מרכז התפעול — משימות, גיבוי ושחזור, תורים, תקלות וספרי הפעלה

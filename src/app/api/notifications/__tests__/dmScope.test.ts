@@ -27,8 +27,9 @@ beforeEach(() => { seen.length = 0; answer = { data: [], error: null }; role = "
 
 describe("the bell and private-message reports", () => {
   it("a viewer gets no dm_report rows and cannot mark them read; admin and super admin get everything", async () => {
-    // bloc SAFETY-1: a viewer sees neither kind of report row (dm_report, content_report) — one or filter per query
-    const BOTH = "entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report)";
+    // bloc SAFETY-1: a viewer sees neither kind of report row (dm_report, content_report) — one or filter per query;
+    // bloc SUPPLIER-3: nor a supplier's review check request (review_report)
+    const BOTH = "entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report,entity_type.neq.review_report)";
     role = "viewer";
     await GET();
     expect(orOf()).toEqual([BOTH]);

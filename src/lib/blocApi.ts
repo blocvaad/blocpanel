@@ -100,6 +100,8 @@ export async function callBloc(
     | "/api/internal/dm-reports"
     // bloc SAFETY-1 (MG-S1241): הדיווחים על תוכן מהצ'אט, מהלוח ומהשוק — התור, פריט (נרשם), הסתרה / החזרה / העברה לוועד.
     | "/api/internal/content-reports"
+    // bloc SUPPLIER-3 (903–904): בקשות של ספקים לבדיקת ביקורת — התור, הסתרה / השארה (admin וסופר-אדמין; כל החלטה ביומן של bloc).
+    | "/api/internal/review-reports"
     // bloc HOME-STUDIO-1 (החלטות 684–694): "מסך הבית" — הכרטיסים, "מה חדש ב-bloc", המתג, הספירות וכתובת להעלאת תמונה.
     | "/api/internal/home-studio"
     // bloc OPS-1 (שלב 9, החלטה 752): מצב התפעול — משימות, גיבוי, תורים, תצורה (קריאה בלבד).

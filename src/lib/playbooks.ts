@@ -114,7 +114,7 @@ export const PLAYBOOKS: readonly Playbook[] = [
   },
   {
     key: "queue-moderation", title: "דיווחים מחכים לבדיקה", severity: "p2",
-    when: "דיווח על תוכן או על הודעה פרטית מחכה יותר מ-24 שעות, או שיש הרבה בתור.",
+    when: "דיווח על תוכן או על הודעה פרטית, או בקשה של ספק לבדוק ביקורת, מחכים יותר מ-24 שעות, או שיש הרבה בתור.",
     impact: "תוכן פוגעני נשאר גלוי (עד 3 דיווחים — אחר כך מוסתר לבד), ומי שדיווח לא רואה טיפול.",
     first: ["לפתוח את התור מהקישור, מהישן לחדש.", "דיווח על איום, הטרדה או קטין — קודם, ובלי להמתין."],
     steps: [
@@ -123,7 +123,8 @@ export const PLAYBOOKS: readonly Playbook[] = [
     ],
     verify: ["התור ריק או בלי דיווח שמחכה יותר מיום."],
     notify: "טל, על דיווח חמור.",
-    links: [{ label: "דיווחים על תוכן", href: "/content-reports" }, { label: "דיווחים על הודעות פרטיות", href: "/dm-reports" }],
+    // bloc SUPPLIER-3: גם בקשות של ספקים לבדוק ביקורת (הביקורת מוצגת עד ההחלטה)
+    links: [{ label: "דיווחים על תוכן", href: "/content-reports" }, { label: "דיווחים על הודעות פרטיות", href: "/dm-reports" }, { label: "ביקורות על ספקים", href: "/review-reports" }],
   },
   {
     key: "queue-suppliers", title: "ספקים מחכים לאימות", severity: "p3",

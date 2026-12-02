@@ -26,10 +26,13 @@ export const DM_LIST_MAX = 100;
  */
 export const DM_ENTITY = "dm_report";
 export const WITHOUT_DM_ROWS = "entity_type.is.null,entity_type.neq.dm_report";
-/** bloc SAFETY-1: ההתראות על דיווח על תוכן (entity_type 'content_report') — רק למי שרואה את הדיווחים (content_reports.read). */
-export const WITHOUT_CONTENT_ROWS = "entity_type.is.null,entity_type.neq.content_report";
-/** בלי שני הסוגים (מסנן אחד: or אחד לשאילתה). */
-export const WITHOUT_REPORT_ROWS = "entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report)";
+/**
+ * bloc SAFETY-1: ההתראות על דיווח על תוכן (entity_type 'content_report') — רק למי שרואה את הדיווחים (content_reports.read). bloc SUPPLIER-3:
+ * גם בקשה של ספק לבדוק ביקורת (entity_type 'review_report') — אותה הרשאה, אותו מסנן.
+ */
+export const WITHOUT_CONTENT_ROWS = "entity_type.is.null,and(entity_type.neq.content_report,entity_type.neq.review_report)";
+/** בלי כל הסוגים (מסנן אחד: or אחד לשאילתה). */
+export const WITHOUT_REPORT_ROWS = "entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report,entity_type.neq.review_report)";
 
 /** המסנן של שורות הדיווחים לתפקיד — null: רואה הכל. */
 export function reportRowsFilter(canDm: boolean, canContent: boolean): string | null {
