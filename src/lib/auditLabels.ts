@@ -123,6 +123,10 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   BLOC_UPDATE_STATUS:  { label: 'עדכון "מה חדש ב-bloc": מצב חדש', color: "#22c55e", bg: "#22c55e18" },
   HOME_STUDIO_SWITCH:  { label: "הכרטיסים במסך הבית הוסתרו / הוחזרו", color: "#f59e0b", bg: "#f59e0b18" },
   HOME_STUDIO_IMAGE:   { label: "תמונה הועלתה לכרטיס במסך הבית", color: "#a1a1aa", bg: "#a1a1aa18" },
+  // bloc HOME-12 (החלטה 947): "סרט הערב" במסך הבית — סרט לכל יום עם הטריילר הרשמי
+  HOME_MOVIE_SAVED:    { label: "סרט הערב נשמר",   color: "#3b82f6", bg: "#3b82f618" },
+  HOME_MOVIE_DELETED:  { label: "סרט הערב נמחק",   color: "#ef4444", bg: "#ef444418" },
+  HOME_MOVIE_FAILED:   { label: "סרט הערב: השמירה נכשלה", color: "#ef4444", bg: "#ef444418" },
   // פעולות קיימות שלא היה להן שם (מוצגות היו כקוד)
   TRANSFER_TENANT:   { label: "העברת דייר (לפני העדכון)", color: "#3b82f6", bg: "#3b82f618" },
   CREATE_BUILDING:   { label: "בניין חדש",           color: "#22c55e", bg: "#22c55e18" },

@@ -136,7 +136,8 @@ export function HomeMap({ cards, now, canManage, onAdd, onOpen }: { cards: Studi
           {zone(r.slot)}
         </div>
       ))}
-      {row("סוף המסך (לפני שורת החירום)", "end")}
+      {/* bloc HOME-11: שורת החירום עברה לתפריט הראשי — אחרי "סוף המסך" אין עוד שורה */}
+      {row("סוף המסך", "end")}
       {zone("end")}
     </section>
   );

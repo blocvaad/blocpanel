@@ -71,10 +71,16 @@ describe("the map, the list, the switch", () => {
     const s = stateFromReply(200, reply([live(), row({ id: C2, name: "בסוף", slot: "end" })].map((c) => (typeof (c as any).content === "object" ? c : c)) as never));
     const out = screen(s);
     const rows = [...out.matchAll(/data-hs-map-row="([a-z_]+)"/g)].map((m) => m[1]);
-    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_happening", "after_question", "after_progress", "end"]);
+    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
     expect(out).toMatch(new RegExp(`data-hs-zone="after_tiles"[\\s\\S]*?data-hs-zone-card="${C1}"`));
     expect(out).toMatch(new RegExp(`data-hs-zone="end"[\\s\\S]*?data-hs-zone-card="${C2}"`));
     expect(out.match(/data-hs-add="/g)).toHaveLength(12);
+    // bloc HOME-11: the names of the new home rows; the end of the screen is the last row (the emergency row moved to the menu)
+    expect(out).toContain("שאל את bloc");
+    expect(out).toContain("מדד הבניין");
+    expect(out).toContain("סוף המסך");
+    expect(out).not.toContain("שורת החירום");
+    expect(out).not.toContain("היום בבניין");
     const viewer = screen(s, false);
     expect(viewer).not.toContain("data-hs-add=");
     expect(viewer).not.toContain('data-hs-new=""');
@@ -105,7 +111,7 @@ describe("the map, the list, the switch", () => {
   it("the template picker: the 6 starters and an empty card; the place in the title", () => {
     const out = html(createElement(TemplatePicker, { slot: "after_market", onPick: () => {}, onClose: () => {} }));
     expect([...out.matchAll(/data-hs-template="([a-z_]+)"/g)].map((m) => m[1])).toEqual(["whats_new", "tip", "promo", "feature", "shortcuts", "stories", "blank"]);
-    expect(out).toContain('כרטיס חדש אחרי &quot;חדש בלוח הקהילתי&quot;');
+    expect(out).toContain("כרטיס חדש אחרי הלוח הקהילתי");
     expect(out).toContain("שום דבר לא מוצג עד שמפרסמים");
   });
   it("the list: the archive is not in \"all\" (it has its own filter)", () => {
@@ -135,7 +141,7 @@ describe("the editor", () => {
     expect(out).toContain("כרטיס חדש במסך הבית");
     expect(out).toMatch(/data-hs-shape="banner"[^>]*aria-checked="true"|aria-checked="true"[^>]*data-hs-shape="banner"/);
     expect(out).toContain('data-phone-slot="after_happening"');
-    expect(out).toMatch(/data-phone-row="מה קורה בבניין"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="המדד והאתגר"/);
+    expect(out).toMatch(/data-phone-row="מזג האוויר"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="הלוח הקהילתי"/);
     expect(out).toContain('data-phone-card="banner"');
     expect(out).toContain("ידעתם?");
     expect(out).toContain('data-phone-cta=""');
@@ -229,10 +235,15 @@ describe("the phone — each shape like bloc", () => {
     expect(deck).toContain("rotate(-3.5deg)");
     expect(deck).toContain('aria-label="הכרטיס הבא"');
   });
-  it("the frame: 390 / 320 wide; the card after its row; the emergency row last", () => {
+  it("the frame: 390 / 320 wide; the card after its row; \"end\" is the last row (bloc HOME-11: the emergency row moved to the menu)", () => {
     const f = html(createElement(PhoneFrame, { width: 320, slot: "end", children: createElement("i", { "data-x": "1" }) }));
     expect(f).toContain('data-phone="320"');
-    expect(f).toMatch(/data-phone-row="המדד והאתגר"[\s\S]*data-phone-slot="end"[\s\S]*שורת החירום/);
+    expect(f).toMatch(/data-phone-row="מדד הבניין"[\s\S]*data-phone-slot="end"/);
+    expect(f).not.toContain("שורת החירום");
+    // the rows of the bloc home after HOME-12, in order
+    const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
+    expect(rows).toEqual(["bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", "ארבעת הכפתורים", "החג", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")',
+      "שאלת היום", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
   });
 });
 

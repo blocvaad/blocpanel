@@ -44,37 +44,44 @@ export function fitCount(shape: StudioShape, n: number): number {
 // ── המקום במסך הבית ─────────────────────────────────────────────────────────────
 // bloc HOME-9 (הבעלים, 01/12): "שאלת היום" מתחת ל"מה קורה בבניין" — after_happening לפני after_question (אותם מפתחות, סדר אחר),
 // ו"צריכים משהו מהשכנים?" כרטיס משלו מיד מתחת ללוח הקהילתי (באותה שורה של המפה).
+// bloc HOME-11 (הבעלים, 03/12): אותם מפתחות, השמות של השורות החדשות — "שאל את bloc" במקום "היום בבניין", דופק הבניין לפני
+// המלבן הכחול ("המשימה הבאה" עברה לעוזר), "מדד הבניין" (המדד, היעד והאתגר בכרטיס אחד), ו"השבוע שלך" ירד מהבית: המקום שלו
+// נשאר כמקום נוסף אחרי הלוח. שורת החירום עברה לתפריט הראשי, ולכן אינה עוד השורה האחרונה בבית.
+// bloc HOME-12 (03/12): הסדר החדש של הבית — אותם מפתחות, סדר אחר (כמו bloc lib/homeStudio/model; SLOT_ORDER שם מדרג לפיו).
 export const STUDIO_SLOTS = [
-  "top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market",
-  "after_weekly", "after_happening", "after_question", "after_progress", "end",
+  "top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question",
+  "after_weekly", "after_happening", "after_market", "after_progress", "end",
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
 /** השורות של מסך הבית לפי הסדר, והמקום שאחרי כל אחת (bloc app/(main)/page.tsx). "end" — שורה חדשה בסוף. */
 export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot }> = [
+  // bloc HOME-12 (03/12): הסדר החדש של מסך הבית — "עכשיו" ו"עכשיו בבניין" אחרי החג, "שלי" ("לטיפול שלך" לוועד), שאלת היום, סרט הערב,
+  // מזג האוויר, הלוח הקהילתי (שתי שורות) ומדד הבניין. "דופק הבניין", "מה קורה בבניין" ו"צריכים משהו מהשכנים?" ירדו מהבית.
+  // bloc HOME-12b (03/12, החלטה 955): "שאל את bloc", "מאז שהיית פה" (היה "עכשיו") והטיפ — כרטיס אחד בראש הבית, של bloc AI.
   { row: "הכותרת", slot: "top" },
-  { row: "היום בבניין", slot: "after_insights" },
+  { row: "bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", slot: "after_insights" },
   { row: "ארבעת הכפתורים", slot: "after_tiles" },
-  { row: "המלבן הכחול (הבית שלי / המשימה הבאה)", slot: "after_main" },
-  { row: "האירוע הקרוב", slot: "after_event" },
   { row: "החג", slot: "after_holiday" },
-  { row: 'חדש בלוח הקהילתי ו"צריכים משהו מהשכנים?"', slot: "after_market" },
-  { row: "השבוע שלך (שישי ושבת)", slot: "after_weekly" },
-  { row: "מה קורה בבניין", slot: "after_happening" },
+  { row: '"עכשיו בבניין"', slot: "after_event" },
+  { row: '"שלי" (לוועד: "לטיפול שלך")', slot: "after_main" },
   { row: "שאלת היום", slot: "after_question" },
-  { row: "המדד והאתגר", slot: "after_progress" },
+  { row: '"סרט הערב" ו"מה מבשלים?"', slot: "after_weekly" },
+  { row: "מזג האוויר", slot: "after_happening" },
+  { row: "הלוח הקהילתי", slot: "after_market" },
+  { row: "מדד הבניין", slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
-  top: 'בראש המסך, לפני "היום בבניין"',
-  after_insights: 'אחרי "היום בבניין"',
+  top: "בראש המסך, לפני bloc AI",
+  after_insights: "אחרי bloc AI",
   after_tiles: "אחרי ארבעת הכפתורים",
-  after_main: "אחרי המלבן הכחול",
-  after_event: "אחרי האירוע הקרוב",
   after_holiday: "אחרי החג",
-  after_market: 'אחרי "חדש בלוח הקהילתי" ו"צריכים משהו מהשכנים?"',
-  after_weekly: 'אחרי "השבוע שלך"',
-  after_happening: 'אחרי "מה קורה בבניין"',
+  after_event: 'אחרי "עכשיו בבניין"',
+  after_main: 'אחרי "שלי" / "לטיפול שלך"',
   after_question: 'אחרי "שאלת היום"',
-  after_progress: "אחרי המדד והאתגר",
+  after_weekly: 'אחרי "סרט הערב" ו"מה מבשלים?"',
+  after_happening: "אחרי מזג האוויר",
+  after_market: "אחרי הלוח הקהילתי",
+  after_progress: "אחרי מדד הבניין",
   end: "שורה חדשה בסוף",
 };
 

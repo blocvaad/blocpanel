@@ -19,7 +19,7 @@ const o = (over: Partial<AIOverview> = {}): AIOverview => ({
     { building_id: B(5), credits: 420, pool_used: 420, pool: 3000, cost_micros: 480_000, calls: 215 }, // Pro
     { building_id: B(6), credits: 3, pool_used: 0, pool: 0, cost_micros: 3_000, calls: 1 },            // unknown pool — not in a tier
   ],
-  features: { assistant: 700, photo: 400, insight: 0, invoice_read: 60, mystery: 5 },
+  features: { assistant: 700, photo: 400, insight: 0, invoice_read: 60, mystery: 5, copilot: 30, meeting: 300 },
   models: { "gpt-4.1-mini": 800_000, "gpt-4.1": 450_000, "—": 0 },
   ...over,
 });
@@ -67,9 +67,10 @@ describe("aiOverviewView", () => {
     expect(aiOverviewView(o(), {}, AI_FEATURE_LABEL).near[0].name).toBe("בניין");
   });
   it("features and models largest first, Hebrew names (an unknown key as is); zeros dropped", () => {
+    // bloc AI-5d (SQL 277): the committee tools and the meeting summary have Hebrew names too
     expect(v.features).toEqual([
-      { label: "שאלות ובקשות לעוזר", credits: "700" }, { label: "ניתוח תמונות", credits: "400" },
-      { label: "קריאת חשבוניות מצילום", credits: "60" }, { label: "mystery", credits: "5" },
+      { label: "שאלות ובקשות לעוזר", credits: "700" }, { label: "ניתוח תמונות", credits: "400" }, { label: "סיכום ישיבות", credits: "300" },
+      { label: "קריאת חשבוניות מצילום", credits: "60" }, { label: "כלי הוועד: דוח, תרגום, הצעות ותחזית", credits: "30" }, { label: "mystery", credits: "5" },
     ]);
     expect(v.models).toEqual([{ model: "gpt-4.1-mini", cost: "$0.80 (₪3)" }, { model: "gpt-4.1", cost: "$0.45 (₪2)" }]);
   });

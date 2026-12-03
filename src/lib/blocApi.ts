@@ -110,6 +110,8 @@ export async function callBloc(
     | "/api/internal/new-buildings"
     // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): המסמכים — רשימה בלי שמות, ומסמך / קובץ מלא (admin וסופר-אדמין; כל פתיחה ביומן של bloc).
     | "/api/internal/documents"
+    // bloc HOME-12 (החלטה 947): "סרט הערב" — הרשימה (כולם), שמירה / מחיקה (admin וסופר-אדמין).
+    | "/api/internal/home-movies"
     // bloc PANEL-OPS-1 (החלטות 919, 924): הארכת ניסיון (תמיכה / מנהל / סופר-אדמין) ובאנר המערכת (צפייה — כולם; פרסום — מנהל ומעלה).
     | "/api/internal/trial-extend" | "/api/internal/system-banner",
   payload: Record<string, unknown>,

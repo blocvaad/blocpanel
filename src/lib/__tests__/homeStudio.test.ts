@@ -6,7 +6,7 @@
 //   • תוקף, ספירה ל-2, מפה, סטטיסטיקה, תבניות, כשל → משפט, וסכמת הפעולות (strict).
 import { describe, it, expect } from "vitest";
 import {
-  STUDIO_SHAPES, STUDIO_SLOTS, STUDIO_SOURCES, STUDIO_STATUSES, STUDIO_FREQUENCIES, STUDIO_ACCENTS, STUDIO_ICONS, STUDIO_ROUTES, HOME_MAP, SHAPE_INFO,
+  STUDIO_SHAPES, STUDIO_SLOTS, STUDIO_SOURCES, STUDIO_STATUSES, STUDIO_FREQUENCIES, STUDIO_ACCENTS, STUDIO_ICONS, STUDIO_ROUTES, HOME_MAP, SHAPE_INFO, SLOT_LABEL,
   LIMITS, CARD_TRANSITIONS, UPDATE_TRANSITIONS, STUDIO_PLANS, WHATS_NEW_SHAPES, STUDIO_TEMPLATES, STUDIO_CAP,
   itemCountOk, itemsRule, fitCount, safeHttpsUrl, parseLink, linkFromText, parseCard, parseUpdate, parseStudioList, parseStats, parseSwitchAnswer,
   parseCardAnswer, formFromCard, emptyForm, withShape, payloadOf, cardProblems, endedForm, validity, liveNow, liveCount, slotCards, countdownText,
@@ -41,9 +41,14 @@ const upd = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
 describe("the constants — the same explicit values as the bloc test", () => {
   it("shapes, slots, sources, statuses, frequencies, accents, icons, routes, limits, transitions", () => {
     expect([...STUDIO_SHAPES]).toEqual(["banner", "tile", "circles", "carousel", "list", "deck"]);
-    // bloc HOME-9: after_happening before after_question (the daily question moved under "what is happening")
-    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_main", "after_event", "after_holiday", "after_market", "after_weekly", "after_happening", "after_question", "after_progress", "end"]);
+    // bloc HOME-12: the order of the new home (the same keys): the holiday above "now", the movie, the weather, the board, the score
+    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
     expect(HOME_MAP.map((r) => r.slot)).toEqual(STUDIO_SLOTS.slice(0, -1));
+    // bloc HOME-12b: "שאל את bloc", "מאז שהיית פה" והטיפ — כרטיס אחד של bloc AI; "עכשיו" התאחד אליו
+    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", "ארבעת הכפתורים", "החג", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")',
+      "שאלת היום", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
+    expect(SLOT_LABEL.after_weekly).toBe('אחרי "סרט הערב" ו"מה מבשלים?"');
+    expect(SLOT_LABEL.after_market).toBe("אחרי הלוח הקהילתי");
     expect([...STUDIO_SOURCES]).toEqual(["manual", "whats_new"]);
     expect([...WHATS_NEW_SHAPES]).toEqual(["deck", "list", "circles"]);
     expect([...STUDIO_STATUSES]).toEqual(["draft", "test", "live", "paused", "archived"]);

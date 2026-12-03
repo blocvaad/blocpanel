@@ -40,6 +40,9 @@ export const AI_FEATURE_LABEL: Record<string, string> = {
   contract: "קריאת חוזים",
   handover: "סיכום לתיק חפיפה",
   invoice_read: "קריאת חשבוניות מצילום",
+  // bloc AI-5d (SQL 277): כלי הוועד וסיכום ישיבה — אותם שמות כמו במסך השימוש ב-bloc
+  copilot: "כלי הוועד: דוח, תרגום, הצעות ותחזית",
+  meeting: "סיכום ישיבות",
 };
 
 export const AI_GRANT_MAX_UNITS = 100000;

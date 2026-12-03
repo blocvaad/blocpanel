@@ -6,11 +6,13 @@ import { z } from "zod";
 import { CONNECTION_CODES } from "@/lib/moneyActions";
 import { adsOutcome } from "@/lib/adsActions";
 
-export const CR_SOURCES = ["chat", "post", "response", "market", "market_comment"] as const;
+// bloc HOME-12 (954): "recipe" — מתכון של שכן
+export const CR_SOURCES = ["chat", "post", "response", "market", "market_comment", "recipe"] as const;
 export type CrSource = typeof CR_SOURCES[number];
 /** אותן מילים כמו ב-bloc (lib/safety/view SOURCE_LABEL). */
 export const CR_SOURCE_LABEL: Record<CrSource, string> = {
   chat: "הודעה בצ'אט הבניין", post: "בקשה בלוח", response: "תגובה בלוח", market: "מודעה בשוק", market_comment: "הודעה על מודעה",
+  recipe: "מתכון של שכן",
 };
 export const CR_REASONS = ["offensive", "harassment", "threat", "spam", "private", "other"] as const;
 export type CrReason = typeof CR_REASONS[number];

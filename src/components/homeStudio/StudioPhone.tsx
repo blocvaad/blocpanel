@@ -373,8 +373,8 @@ export function PhoneFrame({ width, slot, children, note }: { width: 320 | 390; 
               {slot === r.slot && card}
             </div>
           ))}
+          {/* bloc HOME-11: שורת החירום עברה לראש התפריט הראשי — "end" היא באמת השורה האחרונה בבית */}
           {slot === "end" && card}
-          <Row label="שורת החירום (תמיד אחרונה)" />
         </div>
       </div>
     </div>
