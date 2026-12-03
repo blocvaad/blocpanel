@@ -43,6 +43,8 @@ export const AI_FEATURE_LABEL: Record<string, string> = {
   // bloc AI-5d (SQL 277): כלי הוועד וסיכום ישיבה — אותם שמות כמו במסך השימוש ב-bloc
   copilot: "כלי הוועד: דוח, תרגום, הצעות ותחזית",
   meeting: "סיכום ישיבות",
+  // bloc AI-6 (SQL 279): הקראה בקול טבעי
+  speech: "הקראה בקול",
 };
 
 export const AI_GRANT_MAX_UNITS = 100000;

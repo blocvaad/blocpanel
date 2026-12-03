@@ -41,12 +41,13 @@ const upd = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
 describe("the constants — the same explicit values as the bloc test", () => {
   it("shapes, slots, sources, statuses, frequencies, accents, icons, routes, limits, transitions", () => {
     expect([...STUDIO_SHAPES]).toEqual(["banner", "tile", "circles", "carousel", "list", "deck"]);
-    // bloc HOME-12: the order of the new home (the same keys): the holiday above "now", the movie, the weather, the board, the score
-    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
+    // bloc HOME-13 (decisions 956, 959, 973): the order of the home (the same keys): the top screen, the four buttons, now in the building,
+    // mine / to handle, the holiday under it, the daily question (for the committee above the score), the movie, the weather, the board, the score
+    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
     expect(HOME_MAP.map((r) => r.slot)).toEqual(STUDIO_SLOTS.slice(0, -1));
-    // bloc HOME-12b: "שאל את bloc", "מאז שהיית פה" והטיפ — כרטיס אחד של bloc AI; "עכשיו" התאחד אליו
-    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", "ארבעת הכפתורים", "החג", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")',
-      "שאלת היום", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
+    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "ארבעת הכפתורים", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")', "החג",
+      "שאלת היום (לוועד: מעל מדד הבניין)", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
+    expect([SLOT_LABEL.top, SLOT_LABEL.after_insights]).toEqual(["בראש המסך, לפני המסך העליון", "אחרי המסך העליון"]);
     expect(SLOT_LABEL.after_weekly).toBe('אחרי "סרט הערב" ו"מה מבשלים?"');
     expect(SLOT_LABEL.after_market).toBe("אחרי הלוח הקהילתי");
     expect([...STUDIO_SOURCES]).toEqual(["manual", "whats_new"]);

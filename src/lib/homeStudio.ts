@@ -49,7 +49,7 @@ export function fitCount(shape: StudioShape, n: number): number {
 // נשאר כמקום נוסף אחרי הלוח. שורת החירום עברה לתפריט הראשי, ולכן אינה עוד השורה האחרונה בבית.
 // bloc HOME-12 (03/12): הסדר החדש של הבית — אותם מפתחות, סדר אחר (כמו bloc lib/homeStudio/model; SLOT_ORDER שם מדרג לפיו).
 export const STUDIO_SLOTS = [
-  "top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question",
+  "top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_question",
   "after_weekly", "after_happening", "after_market", "after_progress", "end",
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
@@ -58,21 +58,22 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot }> = [
   // bloc HOME-12 (03/12): הסדר החדש של מסך הבית — "עכשיו" ו"עכשיו בבניין" אחרי החג, "שלי" ("לטיפול שלך" לוועד), שאלת היום, סרט הערב,
   // מזג האוויר, הלוח הקהילתי (שתי שורות) ומדד הבניין. "דופק הבניין", "מה קורה בבניין" ו"צריכים משהו מהשכנים?" ירדו מהבית.
   // bloc HOME-12b (03/12, החלטה 955): "שאל את bloc", "מאז שהיית פה" (היה "עכשיו") והטיפ — כרטיס אחד בראש הבית, של bloc AI.
+  // bloc HOME-13 (03/12, החלטה 956): המסך העליון במקום הכרטיס של bloc AI; החג מתחת ל"שלי"; שאלת היום של הוועד מעל מדד הבניין.
   { row: "הכותרת", slot: "top" },
-  { row: "bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", slot: "after_insights" },
+  { row: "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", slot: "after_insights" },
   { row: "ארבעת הכפתורים", slot: "after_tiles" },
-  { row: "החג", slot: "after_holiday" },
   { row: '"עכשיו בבניין"', slot: "after_event" },
   { row: '"שלי" (לוועד: "לטיפול שלך")', slot: "after_main" },
-  { row: "שאלת היום", slot: "after_question" },
+  { row: "החג", slot: "after_holiday" },
+  { row: "שאלת היום (לוועד: מעל מדד הבניין)", slot: "after_question" },
   { row: '"סרט הערב" ו"מה מבשלים?"', slot: "after_weekly" },
   { row: "מזג האוויר", slot: "after_happening" },
   { row: "הלוח הקהילתי", slot: "after_market" },
   { row: "מדד הבניין", slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
-  top: "בראש המסך, לפני bloc AI",
-  after_insights: "אחרי bloc AI",
+  top: "בראש המסך, לפני המסך העליון",
+  after_insights: "אחרי המסך העליון",
   after_tiles: "אחרי ארבעת הכפתורים",
   after_holiday: "אחרי החג",
   after_event: 'אחרי "עכשיו בבניין"',

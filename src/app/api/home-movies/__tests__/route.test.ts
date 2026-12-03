@@ -45,7 +45,8 @@ describe("GET", () => {
     blocAnswer = { ok: false, status: 503, code: "sql_missing", error: "x" };
     const r = await GET();
     expect(r.status).toBe(503);
-    expect(await r.json()).toEqual({ error: "SQL 278 עוד לא רץ ב-bloc. אחרי שהוא רץ, סרט הערב יעבוד מכאן.", code: "sql_missing" });
+    // bloc HOME-13: the screen names both migrations (278 made the table, 279 adds the automatic movie)
+    expect(await r.json()).toEqual({ error: "SQL 278 או 279 עוד לא רץ ב-bloc. אחרי שהם רצים, סרט הערב יעבוד מכאן.", code: "sql_missing" });
   });
   it("the guard refuses → its answer, bloc is not called", async () => {
     guardResult = { ok: false, response: new Response("no", { status: 403 }) };

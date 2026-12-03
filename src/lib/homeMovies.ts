@@ -21,6 +21,8 @@ export type MovieAction = z.infer<typeof movieActionSchema>;
 export interface MovieRecord {
   id: string; show_on: string; title: string; year: number | null; genre: string | null; ages: string | null; blurb: string | null;
   youtube_id: string; preview_start: number; trailer_length: string | null; updated_at?: string | null;
+  /** bloc HOME-13 (SQL 279): 'auto' — הקרון בחר מהרשימה של bloc; 'panel' / חסר — הצוות. */
+  source?: "panel" | "auto" | null;
 }
 
 export function isMovieRecord(x: unknown): x is MovieRecord {
@@ -29,7 +31,9 @@ export function isMovieRecord(x: unknown): x is MovieRecord {
     && typeof m.title === "string" && typeof m.youtube_id === "string" && YT_ID_RE.test(m.youtube_id) && typeof m.preview_start === "number";
 }
 
-export const MOVIES_SQL_MISSING_TEXT = "SQL 278 עוד לא רץ ב-bloc. אחרי שהוא רץ, סרט הערב יעבוד מכאן.";
+export const MOVIES_SQL_MISSING_TEXT = "SQL 278 או 279 עוד לא רץ ב-bloc. אחרי שהם רצים, סרט הערב יעבוד מכאן.";
+/** bloc HOME-13 (965): ההסבר בראש המסך — מה קורה לבד, ומה הצוות עושה. */
+export const MOVIES_AUTO_TEXT = "כל 3 ימים bloc בוחר לבד סרט מהרשימה שלו, עם הטריילר מהערוץ הרשמי ביוטיוב. סרט שתשמרו כאן ליום מסוים מחליף את הבחירה האוטומטית של אותו יום.";
 
 /** כשל מ-bloc → מה שהמסך אומר (עברית), סטטוס וקוד. */
 export function movieFailure(r: { status: number; error: string; code?: string }): { status: number; code: string; error: string } {

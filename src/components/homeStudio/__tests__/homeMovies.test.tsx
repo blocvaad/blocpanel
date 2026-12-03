@@ -38,7 +38,7 @@ describe("the screen", () => {
     const loading = view({ phase: "loading" });
     expect(loading).toContain("טוען את הסרטים");
     const missing = view({ phase: "missing" });
-    expect(missing).toContain("SQL 278 עוד לא רץ ב-bloc");
+    expect(missing).toContain("SQL 278 או 279 עוד לא רץ ב-bloc");
     const failed = view({ phase: "failed", error: "bloc לא ענה" });
     expect(failed).toContain("bloc לא ענה");
     expect(failed).toContain("נסו שוב");
@@ -82,6 +82,27 @@ describe("the screen", () => {
     expect(out).toContain("עולה בבית ב-19:00, מחר.");
     const text = out.replace(/<[^>]+>/g, " ");
     expect(text).not.toContain("—");
+  });
+});
+
+// bloc HOME-13 (החלטה 965): כל 3 ימים bloc בוחר לבד סרט מהרשימה שלו (source 'auto'); סרט של הצוות ליום מחליף אותו
+describe("the movie bloc picked by itself (bloc HOME-13)", () => {
+  it("the head says what happens by itself and what the staff does; an auto movie is marked, a staff movie is not", () => {
+    const auto = movie({ id: "9f000000-0000-4000-8000-000000000003", show_on: "2026-12-04", title: "סרט אוטומטי", source: "auto" });
+    const out = view({ phase: "ok", canManage: true, movies: [movie({ source: "panel" }), auto] });
+    expect(out).toContain('data-movies-auto=""');
+    expect(out).toContain("כל 3 ימים bloc בוחר לבד סרט מהרשימה שלו, עם הטריילר מהערוץ הרשמי ביוטיוב.");
+    expect(out.match(/נבחר אוטומטית/g)).toHaveLength(1);
+    expect(out).toMatch(/data-movie-day="2026-12-04"[\s\S]*?נבחר אוטומטית/);
+    expect(out).not.toMatch(/data-movie-day="2026-12-03"[\s\S]*?נבחר אוטומטית[\s\S]*?data-movie-day="2026-12-04"/);
+    // the staff can still edit or delete the auto movie (saving makes it theirs, in bloc)
+    expect(out).toContain('data-movie-edit="9f000000-0000-4000-8000-000000000003"');
+    // a movie without source (before bloc SQL 279) is the staff's
+    expect(view({ phase: "ok", canManage: true, movies: [movie()] })).not.toContain("נבחר אוטומטית");
+  });
+  it("the state keeps the source bloc sent", () => {
+    const st = moviesStateFrom(200, { movies: [movie({ source: "auto" })], canManage: false });
+    expect(st).toEqual({ phase: "ok", movies: [movie({ source: "auto" })], canManage: false });
   });
 });
 

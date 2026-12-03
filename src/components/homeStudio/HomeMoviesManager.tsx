@@ -11,7 +11,7 @@ import { Section, Modal, Banner, Tag, ghostBtn, solidBtn, fieldLabel, inputStyle
 import { readAdsAnswer, connectionFailure, type AdsResult } from "@/lib/adsUi";
 import { addDaysKey, ilTodayKey } from "@/lib/broadcasts";
 import {
-  MOVIES_SQL_MISSING_TEXT, isMovieRecord, movieBodyOf, movieCurrentDay, movieDayLabel, movieDays, movieFormFrom, movieSavedWords, youtubeIdOf,
+  MOVIES_AUTO_TEXT, MOVIES_SQL_MISSING_TEXT, isMovieRecord, movieBodyOf, movieCurrentDay, movieDayLabel, movieDays, movieFormFrom, movieSavedWords, youtubeIdOf,
   type MovieForm, type MovieRecord,
 } from "@/lib/homeMovies";
 
@@ -103,6 +103,7 @@ export function MoviesView({ state, today, current, note, onRefresh, onNew, onEd
           </button>
         </div>
         {note && <Banner tone="ok">{note}</Banner>}
+        <p style={{ fontSize: "13px", color: "var(--text-2)", lineHeight: 1.6, margin: "8px 0 0" }} data-movies-auto="">{MOVIES_AUTO_TEXT}</p>
       </Section>
 
       {state.phase === "loading" && <p style={small} role="status">טוען את הסרטים…</p>}
@@ -119,6 +120,7 @@ export function MoviesView({ state, today, current, note, onRefresh, onNew, onEd
               <div style={{ minWidth: "92px", display: "flex", flexDirection: "column", gap: "4px" }}>
                 <span style={{ fontSize: "14px", fontWeight: 700 }}>{label(day)}</span>
                 {day === current && movie && <Tag tone="info">מוצג עכשיו</Tag>}
+                {movie?.source === "auto" && <Tag tone="muted">נבחר אוטומטית</Tag>}
               </div>
               {movie ? (
                 <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>

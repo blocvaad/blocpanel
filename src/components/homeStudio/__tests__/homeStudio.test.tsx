@@ -71,12 +71,14 @@ describe("the map, the list, the switch", () => {
     const s = stateFromReply(200, reply([live(), row({ id: C2, name: "בסוף", slot: "end" })].map((c) => (typeof (c as any).content === "object" ? c : c)) as never));
     const out = screen(s);
     const rows = [...out.matchAll(/data-hs-map-row="([a-z_]+)"/g)].map((m) => m[1]);
-    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_holiday", "after_event", "after_main", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
+    expect(rows).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
     expect(out).toMatch(new RegExp(`data-hs-zone="after_tiles"[\\s\\S]*?data-hs-zone-card="${C1}"`));
     expect(out).toMatch(new RegExp(`data-hs-zone="end"[\\s\\S]*?data-hs-zone-card="${C2}"`));
     expect(out.match(/data-hs-add="/g)).toHaveLength(12);
     // bloc HOME-11: the names of the new home rows; the end of the screen is the last row (the emergency row moved to the menu)
-    expect(out).toContain("שאל את bloc");
+    // bloc HOME-13: the top screen in place of the bloc AI card ("שאל את bloc" left the home)
+    expect(out).toContain("המסך העליון");
+    expect(out).not.toContain("שאל את bloc");
     expect(out).toContain("מדד הבניין");
     expect(out).toContain("סוף המסך");
     expect(out).not.toContain("שורת החירום");
@@ -240,10 +242,10 @@ describe("the phone — each shape like bloc", () => {
     expect(f).toContain('data-phone="320"');
     expect(f).toMatch(/data-phone-row="מדד הבניין"[\s\S]*data-phone-slot="end"/);
     expect(f).not.toContain("שורת החירום");
-    // the rows of the bloc home after HOME-12, in order
+    // the rows of the bloc home after HOME-13, in order
     const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
-    expect(rows).toEqual(["bloc AI (שאל את bloc, מאז שהיית פה והטיפ)", "ארבעת הכפתורים", "החג", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")',
-      "שאלת היום", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
+    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "ארבעת הכפתורים", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")', "החג",
+      "שאלת היום (לוועד: מעל מדד הבניין)", '"סרט הערב" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
   });
 });
 
