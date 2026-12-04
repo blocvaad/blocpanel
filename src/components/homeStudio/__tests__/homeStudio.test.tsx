@@ -71,8 +71,11 @@ describe("the map, the list, the switch", () => {
     const s = stateFromReply(200, reply([live(), row({ id: C2, name: "בסוף", slot: "end" })].map((c) => (typeof (c as any).content === "object" ? c : c)) as never));
     const out = screen(s);
     const rows = [...out.matchAll(/data-hs-map-row="([a-z_]+)"/g)].map((m) => m[1]);
-    // bloc HOME-14 (982): no row for the place of the four buttons (they left the home); the place itself stays, with its cards
-    expect(rows).toEqual(["top", "after_insights", "after_event", "after_main", "after_holiday", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
+    // bloc HOME-14 (982): no row for the place of the four buttons (they left the home); the place itself stays, with its cards.
+    // bloc HOME-15b (1012): none for the places after the daily question and the weather either (both went up to two squares under mine)
+    expect(rows).toEqual(["top", "after_insights", "after_event", "after_main", "after_holiday", "after_weekly", "after_market", "after_progress", "end"]);
+    expect(out).toContain('data-hs-zone="after_question"');
+    expect(out).toContain('data-hs-zone="after_happening"');
     expect(out).toMatch(new RegExp(`data-hs-zone="after_tiles"[\\s\\S]*?data-hs-zone-card="${C1}"`));
     expect(out).not.toContain("ארבעת הכפתורים");
     expect(out).toMatch(new RegExp(`data-hs-zone="end"[\\s\\S]*?data-hs-zone-card="${C2}"`));
@@ -145,7 +148,9 @@ describe("the editor", () => {
     expect(out).toContain("כרטיס חדש במסך הבית");
     expect(out).toMatch(/data-hs-shape="banner"[^>]*aria-checked="true"|aria-checked="true"[^>]*data-hs-shape="banner"/);
     expect(out).toContain('data-phone-slot="after_happening"');
-    expect(out).toMatch(/data-phone-row="מזג האוויר"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="הלוח הקהילתי"/);
+    // bloc HOME-15b (1012): the weather went up to a square under mine — the place stays after "what's cooking", with no row of its own
+    expect(out).toMatch(/data-phone-row="&quot;סרטים מומלצים&quot; ו&quot;מה מבשלים\?&quot;"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="הלוח הקהילתי"/);
+    expect(out).not.toContain('data-phone-row="מזג האוויר"');
     expect(out).toContain('data-phone-card="banner"');
     expect(out).toContain("ידעתם?");
     expect(out).toContain('data-phone-cta=""');
@@ -244,10 +249,11 @@ describe("the phone — each shape like bloc", () => {
     expect(f).toContain('data-phone="320"');
     expect(f).toMatch(/data-phone-row="מדד הבניין"[\s\S]*data-phone-slot="end"/);
     expect(f).not.toContain("שורת החירום");
-    // the rows of the bloc home after HOME-14, in order: no row for the place of the four buttons (they left the home)
+    // the rows of the bloc home after HOME-15b, in order: no row for the place of the four buttons (they left the home), and none for the
+    // places after the daily question and the weather (both went up to two squares under mine)
     const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
-    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך")', "החג",
-      "שאלת היום (לוועד: מעל מדד הבניין)", '"סרטים מומלצים" ו"מה מבשלים?"', "מזג האוויר", "הלוח הקהילתי", "מדד הבניין"]);
+    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', "החג",
+      '"סרטים מומלצים" ו"מה מבשלים?"', "הלוח הקהילתי", "מדד הבניין"]);
     // a card in that place sits right after the top screen
     const g = html(createElement(PhoneFrame, { width: 390, slot: "after_tiles", children: createElement("i", { "data-x": "2" }) }));
     expect(g).toMatch(/data-phone-row="המסך העליון[^"]*"[\s\S]*data-x="2"[\s\S]*data-phone-row="&quot;עכשיו בבניין&quot;"/);

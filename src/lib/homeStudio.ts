@@ -65,12 +65,14 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: tr
   // bloc HOME-14 (03/12, החלטה 982): ארבעת הכפתורים ירדו מהבית — מקום נוסף מיד אחרי המסך העליון; כרטיס שכבר שובץ שם לא זז.
   { row: "מקום נוסף אחרי המסך העליון", slot: "after_tiles", ghost: true },
   { row: '"עכשיו בבניין"', slot: "after_event" },
-  { row: '"שלי" (לוועד: "לטיפול שלך")', slot: "after_main" },
+  // bloc HOME-15b (04/12, החלטה 1012): מזג האוויר ושאלת היום בשני ריבועים מתחת ל"שלי" ("לטיפול שלך" לוועד). המקומות של
+  // after_question ו-after_happening נשארו (כרטיס שכבר שובץ לא זז), בלי שורה משלהם: אחרי החג ואחרי "מה מבשלים?".
+  { row: '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', slot: "after_main" },
   { row: "החג", slot: "after_holiday" },
-  { row: "שאלת היום (לוועד: מעל מדד הבניין)", slot: "after_question" },
+  { row: "מקום נוסף אחרי החג", slot: "after_question", ghost: true },
   // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים"
   { row: '"סרטים מומלצים" ו"מה מבשלים?"', slot: "after_weekly" },
-  { row: "מזג האוויר", slot: "after_happening" },
+  { row: 'מקום נוסף אחרי "מה מבשלים?"', slot: "after_happening", ghost: true },
   { row: "הלוח הקהילתי", slot: "after_market" },
   { row: "מדד הבניין", slot: "after_progress" },
 ];
@@ -80,10 +82,10 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_tiles: "אחרי המסך העליון (מקום נוסף)",
   after_holiday: "אחרי החג",
   after_event: 'אחרי "עכשיו בבניין"',
-  after_main: 'אחרי "שלי" / "לטיפול שלך"',
-  after_question: 'אחרי "שאלת היום"',
+  after_main: 'אחרי "שלי" / "לטיפול שלך" ומזג האוויר ושאלת היום',
+  after_question: "אחרי החג (מקום נוסף)",
   after_weekly: 'אחרי "סרטים מומלצים" ו"מה מבשלים?"',
-  after_happening: "אחרי מזג האוויר",
+  after_happening: 'אחרי "מה מבשלים?" (מקום נוסף)',
   after_market: "אחרי הלוח הקהילתי",
   after_progress: "אחרי מדד הבניין",
   end: "שורה חדשה בסוף",
