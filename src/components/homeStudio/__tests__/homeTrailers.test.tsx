@@ -74,3 +74,22 @@ describe("the form and the removal", () => {
     expect(html(createElement(ClearTrailer, { movie: M({ official: false }), onClose: noop, onDone: noop }))).toContain("לסרט הזה אין ערוץ רשמי");
   });
 });
+
+// panel 49 (bloc HOME-15, החלטה 998): "חיפוש עכשיו" — רק למי שמנהל, ורק כשהרשימה נטענה; בזמן החיפוש — "מחפש…" והכפתורים נעולים.
+describe("the search now", () => {
+  const find = (state: TrailersState, o: { finding?: boolean; findError?: string | null; note?: string | null } = {}) =>
+    html(createElement(TrailersView, { state, note: o.note ?? null, onRefresh: noop, onEdit: noop, onClear: noop, onFind: noop, finding: o.finding ?? false, findError: o.findError ?? null }));
+  it("whoever manages sees it; a viewer, loading, missing and failed do not", () => {
+    expect(find({ phase: "ok", movies: LIST, canManage: true })).toMatch(/data-trailers-find=""[^>]*>[\s\S]*?חיפוש עכשיו/);
+    for (const st of [{ phase: "ok", movies: LIST, canManage: false }, { phase: "loading" }, { phase: "missing" }, { phase: "failed", error: "x" }] as TrailersState[])
+      expect(find(st)).not.toContain("data-trailers-find");
+  });
+  it("while searching: the words, busy, and refresh is locked; a failure in its own red line; the result in the green line", () => {
+    const busy = find({ phase: "ok", movies: LIST, canManage: true }, { finding: true });
+    expect(busy).toContain('data-trailers-find="busy"');
+    expect(busy).toContain("מחפש… (עד דקה)");
+    expect(busy).toMatch(/<button[^>]*disabled=""[^>]*data-trailers-refresh=""/);
+    expect(find({ phase: "ok", movies: LIST, canManage: true }, { findError: "bloc לא ענה בזמן." })).toContain("bloc לא ענה בזמן.");
+    expect(find({ phase: "ok", movies: LIST, canManage: true }, { note: "נמצאו 7 טריילרים חדשים." })).toContain("נמצאו 7 טריילרים חדשים.");
+  });
+});

@@ -4,13 +4,15 @@
 //     ב-YouTube API, של הצוות, ירד מיוטיוב, עוד לא נמצא, או אין ערוץ רשמי (להדביק כאן).
 //   • מנהל ומעלה: "להדביק טריילר" (קישור ואורך; המזהה מוצג לפני השליחה) ו"להוריד". צופה רואה בלי עריכה.
 //   • קריאה שנכשלה — במשפט עם "נסו שוב", אף פעם לא "אין סרטים"; לפני SQL 280 — אומר את זה. בלי תמונות.
+//   • panel 49 (bloc HOME-15, החלטה 998): "חיפוש עכשיו" (מנהל ומעלה) — bloc מריץ מיד את החיפוש של הקרון (עד דקה), ואז המסך אומר
+//     כמה נמצאו (ומה חסר בלי מפתח של YouTube) ומרענן את הרשימה.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Pencil, Trash2 } from "lucide-react";
+import { RefreshCw, Pencil, Trash2, Search } from "lucide-react";
 import { Section, Modal, Banner, Tag, ghostBtn, solidBtn, fieldLabel, inputStyle } from "@/components/ui/panelKit";
 import { readAdsAnswer, connectionFailure, type AdsResult } from "@/lib/adsUi";
 import { youtubeIdOf } from "@/lib/homeMovies";
 import {
-  TRAILERS_SQL_MISSING_TEXT, TRAILERS_TEXT, TRAILER_GROUP_LABEL, TRAILER_GROUP_ORDER, isTrailerMovie, trailerBodyOf, trailerStateOf,
+  TRAILERS_SQL_MISSING_TEXT, TRAILERS_TEXT, TRAILER_GROUP_LABEL, TRAILER_GROUP_ORDER, foundText, isFoundStats, isTrailerMovie, trailerBodyOf, trailerStateOf,
   type TrailerMovie,
 } from "@/lib/homeTrailers";
 
@@ -26,7 +28,7 @@ export function trailersStateFrom(status: number, body: unknown): TrailersState 
   return { phase: "ok", movies: (j.movies as unknown[]).filter(isTrailerMovie), canManage: j.canManage === true };
 }
 
-async function postTrailer(body: Record<string, unknown>): Promise<AdsResult<{ trailer?: unknown }>> {
+async function postTrailer(body: Record<string, unknown>): Promise<AdsResult<{ trailer?: unknown; found?: unknown; key?: unknown }>> {
   try {
     const r = await fetch("/api/home-trailers", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => null);
@@ -44,6 +46,8 @@ export default function HomeTrailersManager() {
   const [edit, setEdit] = useState<TrailerMovie | null>(null);
   const [clear, setClear] = useState<TrailerMovie | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [findError, setFindError] = useState<string | null>(null);
   const load = useCallback(async () => {
     setState({ phase: "loading" });
     try {
@@ -55,9 +59,17 @@ export default function HomeTrailersManager() {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  const find = async () => {
+    setNote(null); setFindError(null); setFinding(true);
+    const r = await postTrailer({ action: "find_trailers" });
+    setFinding(false);
+    if (!r.ok) { setFindError(r.error); return; }
+    setNote(isFoundStats(r.data.found) ? foundText(r.data.found, r.data.key === true) : "החיפוש הסתיים. רעננו את הדף כדי לראות מה נמצא.");
+    void load();
+  };
   return (
     <>
-      <TrailersView state={state} note={note} onRefresh={() => void load()}
+      <TrailersView state={state} note={note} onRefresh={() => void load()} finding={finding} findError={findError} onFind={() => void find()}
         onEdit={(m) => { setNote(null); setEdit(m); }} onClear={(m) => { setNote(null); setClear(m); }} />
       {edit && (
         <TrailerEditor movie={edit} onClose={() => setEdit(null)}
@@ -73,8 +85,9 @@ export default function HomeTrailersManager() {
 }
 
 /** המסך עצמו לפי המצב (בלי בקשות). */
-export function TrailersView({ state, note, onRefresh, onEdit, onClear }: {
-  state: TrailersState; note: string | null; onRefresh: () => void; onEdit: (m: TrailerMovie) => void; onClear: (m: TrailerMovie) => void
+export function TrailersView({ state, note, onRefresh, onEdit, onClear, finding = false, findError = null, onFind }: {
+  state: TrailersState; note: string | null; onRefresh: () => void; onEdit: (m: TrailerMovie) => void; onClear: (m: TrailerMovie) => void;
+  finding?: boolean; findError?: string | null; onFind?: () => void
 }) {
   const groups = useMemo(() => (state.phase === "ok"
     ? TRAILER_GROUP_ORDER.map((g) => ({ g, movies: state.movies.filter((m) => m.group === g) })).filter((x) => x.movies.length > 0)
@@ -87,12 +100,18 @@ export function TrailersView({ state, note, onRefresh, onEdit, onClear }: {
       <Section title={'טריילרים למדף "סרטים מומלצים"'} hint="המדף בבית של bloc מציג עד 10 סרטים, והטריילר מתנגן בתוך האפליקציה. סרט בלי טריילר מוצג עם ההמלצה בלבד.">
         <p style={{ fontSize: "13px", color: "var(--text-2)", lineHeight: 1.6, margin: 0 }} data-trailers-auto="">{TRAILERS_TEXT}</p>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-          <button type="button" style={ghostBtn} onClick={onRefresh} disabled={state.phase === "loading"} data-trailers-refresh="">
+          <button type="button" style={ghostBtn} onClick={onRefresh} disabled={state.phase === "loading" || finding} data-trailers-refresh="">
             <RefreshCw size={15} /> רענון
           </button>
+          {state.phase === "ok" && state.canManage && onFind && (
+            <button type="button" style={solidBtn("var(--blue)")} onClick={onFind} disabled={finding} aria-busy={finding} data-trailers-find={finding ? "busy" : ""}>
+              <Search size={15} /> {finding ? "מחפש… (עד דקה)" : "חיפוש עכשיו"}
+            </button>
+          )}
           {counts && <span style={small} data-trailers-count={`${counts.ready}/${counts.all}`}>יש טריילר ל-{counts.ready} מתוך {counts.all} סרטים.</span>}
         </div>
         {note && <Banner tone="ok">{note}</Banner>}
+        {findError && <Banner tone="error">{findError}</Banner>}
       </Section>
 
       {state.phase === "loading" && <p style={small} role="status">טוען את הטריילרים…</p>}

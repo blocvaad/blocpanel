@@ -61,10 +61,15 @@ describe("HOME-12 movies — the log and the words", () => {
     // bloc HOME-14 (980): the trailers of the shelf
     const t = code("src/app/api/home-trailers/route.ts");
     const ta = [...t.matchAll(/auditLog\(g\.session, "([A-Z_]+)"/g)].map((m) => m[1]);
-    expect([...new Set(ta)].sort()).toEqual(["HOME_TRAILER_CLEARED", "HOME_TRAILER_FAILED", "HOME_TRAILER_SET"]);
+    // panel 49 (bloc HOME-15, 998): "חיפוש עכשיו" — HOME_TRAILERS_FOUND
+    expect([...new Set(ta)].sort()).toEqual(["HOME_TRAILERS_FOUND", "HOME_TRAILER_CLEARED", "HOME_TRAILER_FAILED", "HOME_TRAILER_SET"]);
     for (const a of ta) expect([a, /[א-ת]/.test(AUDIT_LABELS[a]?.label ?? "")]).toEqual([a, true]);
     expect(t.indexOf('guard({ permission: "home_studio.read" })')).toBeLessThan(t.indexOf('callBloc("/api/internal/home-movies", { action: "trailers"'));
     expect(t.indexOf('guard({ permission: "home_studio.manage" })')).toBeLessThan(t.indexOf('callBloc("/api/internal/home-movies", { ...body'));
+    // panel 49: the search runs only for whoever manages, waits up to 55 seconds, and the route itself runs up to 60
+    expect(t.indexOf('guard({ permission: "home_studio.manage" })')).toBeLessThan(t.indexOf('callBloc("/api/internal/home-movies", { action: "find_trailers"'));
+    expect(t).toContain('{ timeoutMs: FIND_TIMEOUT_MS }');
+    expect(t).toContain("export const maxDuration = 60;");
   });
   it("no long dash in a new string the screen shows; no image upload or img tag (the card is drawn in bloc)", () => {
     for (const f of ["src/components/homeStudio/HomeMoviesManager.tsx", "src/lib/homeMovies.ts", "src/components/homeStudio/HomeTrailersManager.tsx", "src/lib/homeTrailers.ts"]) {

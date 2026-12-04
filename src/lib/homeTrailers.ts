@@ -2,6 +2,8 @@
 // bloc מוצא לבד את הטריילר הרשמי (הפיד הציבורי של הערוץ הרשמי ביוטיוב, ועם מפתח של YouTube גם סרטים ישנים) ובודק כל יום שהוא
 // עוד קיים. כאן הצוות רואה מה נמצא לכל סרט ברשימה של bloc, מדביק טריילר לסרט שאין לו (או מתקן טריילר לא נכון), או מוריד אותו.
 // הכל דרך bloc (/api/internal/home-movies, חתום: trailers / set_trailer / clear_trailer). אין כאן מסד ואין תמונות.
+// panel 49 (bloc HOME-15, החלטה 998; הבעלים 04/12 03:17: "למה אני לא רואה את הטריילרים באפליקציה עצמה"): find_trailers — "חיפוש
+// עכשיו": bloc מריץ מיד את החיפוש של הקרון היומי (עד 45 שניות; עם מפתח YouTube — הסרטים שחסרים, עד 40 בפעם: כל חיפוש עולה ממכסת היום של YouTube) ומחזיר כמה נמצאו.
 import { z } from "zod";
 import { YT_ID_RE, youtubeIdOf } from "@/lib/homeMovies";
 
@@ -14,6 +16,7 @@ export const trailerActionSchema = z.discriminatedUnion("action", [
     length: z.union([z.string().regex(LENGTH_RE), z.null()]),
   }).strict(),
   z.object({ action: z.literal("clear_trailer"), key: z.string().regex(KEY_RE) }).strict(),
+  z.object({ action: z.literal("find_trailers") }).strict(),
 ]);
 export type TrailerAction = z.infer<typeof trailerActionSchema>;
 
@@ -37,6 +40,28 @@ export function isTrailerMovie(x: unknown): x is TrailerMovie {
     && typeof m.year === "number" && GROUPS.includes(m.group) && typeof m.official === "boolean" && (m.trailer === null || isTrailerInfo(m.trailer));
 }
 
+/** "חיפוש עכשיו": מה bloc מצא בריצה (בערוץ הרשמי, ב-YouTube API, כמה נבדקו וכמה ירדו), והאם יש לו מפתח של YouTube. */
+export interface FoundStats { rss: number; api: number; gone: number; checked: number }
+const count = (x: unknown) => typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= 10_000;
+export function isFoundStats(x: unknown): x is FoundStats {
+  const f = x as FoundStats | null;
+  return !!f && typeof f === "object" && count(f.rss) && count(f.api) && count(f.gone) && count(f.checked);
+}
+/** כמה מחכים ל-bloc בחיפוש (הוא עוצר אחרי 45 שניות; הנתיב כאן רץ עד 60). */
+export const FIND_TIMEOUT_MS = 55_000;
+
+/** התוצאה של "חיפוש עכשיו", במשפט אחד או שניים. */
+export function foundText(f: FoundStats, key: boolean): string {
+  const added = f.rss + f.api;
+  const where = f.rss && f.api ? ` (${f.rss} בערוץ הרשמי, ${f.api} ב-YouTube API)` : "";
+  const head = added === 0 ? "לא נמצאו טריילרים חדשים הפעם."
+    : added === 1 ? "נמצא טריילר חדש אחד."
+    : `נמצאו ${added} טריילרים חדשים${where}.`;
+  const gone = f.gone > 0 ? ` ${f.gone === 1 ? "סרטון אחד ירד" : `${f.gone} סרטונים ירדו`} מיוטיוב ולא יוצגו.` : "";
+  const noKey = key ? "" : " בלי מפתח YouTube ב-bloc (YOUTUBE_API_KEY ב-Vercel) נמצאים רק סרטים חדשים מהערוץ הרשמי; עם המפתח נמצא גם הטריילר של סרט ישן.";
+  return `${head}${gone}${noKey}`;
+}
+
 /** הקבוצות במסך, לפי הסדר של המדף. */
 export const TRAILER_GROUP_LABEL: Record<TrailerGroup, string> = {
   new: "חדשים בקולנוע ובקרוב", hit: "להיטי השנה", israeli: "קולנוע ישראלי", classic: "קלאסיקות", family: "לכל המשפחה",
@@ -56,7 +81,7 @@ export function trailerStateOf(m: Pick<TrailerMovie, "trailer" | "official">): {
 }
 
 /** ההסבר בראש המסך. */
-export const TRAILERS_TEXT = "bloc מוצא לבד את הטריילר הרשמי של כל סרט ברשימה: סרט חדש מהערוץ הרשמי ביוטיוב, וסרט ישן רק כשיש ב-bloc מפתח של YouTube (YOUTUBE_API_KEY). כל יום נבדק שהסרטון עוד קיים. סרט שאין לו ערוץ רשמי, או טריילר שנמצא לא נכון: מדביקים כאן קישור, והקרון לא מחליף אותו.";
+export const TRAILERS_TEXT = "bloc מוצא לבד את הטריילר הרשמי של כל סרט ברשימה: סרט חדש מהערוץ הרשמי ביוטיוב, וסרט ישן רק כשיש ב-bloc מפתח של YouTube (YOUTUBE_API_KEY). כל יום נבדק שהסרטון עוד קיים, ו\"חיפוש עכשיו\" מריץ את החיפוש מיד. סרט שאין לו ערוץ רשמי, או טריילר שנמצא לא נכון: מדביקים כאן קישור, והקרון לא מחליף אותו.";
 export const TRAILERS_SQL_MISSING_TEXT = "SQL 280 עוד לא רץ ב-bloc. אחרי שהוא רץ, הטריילרים של המדף יופיעו כאן.";
 
 /** כשל מ-bloc → מה שהמסך אומר (עברית), סטטוס וקוד. */

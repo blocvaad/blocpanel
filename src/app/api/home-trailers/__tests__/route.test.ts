@@ -6,15 +6,15 @@ const ADMIN = { id: "11111111-1111-4111-8111-111111111111", email: "admin@bloc.t
 const VIEWER = { ...ADMIN, id: "33333333-3333-4333-8333-333333333333", email: "viewer@bloc.test", role: "viewer" };
 let guardArgs: any[] = [];
 let guardResult: any;
-const calls: Array<{ path: string; payload: any }> = [];
+const calls: Array<{ path: string; payload: any; opts?: any }> = [];
 const audits: any[][] = [];
 let blocAnswer: any;
 
 vi.mock("@/lib/guard", () => ({ guard: async (...a: any[]) => { guardArgs = a; return guardResult; } }));
 vi.mock("@/lib/auth", () => ({ auditLog: async (...a: any[]) => { audits.push(a); } }));
-vi.mock("@/lib/blocApi", () => ({ callBloc: async (path: string, payload: any) => { calls.push({ path, payload }); return blocAnswer; } }));
+vi.mock("@/lib/blocApi", () => ({ callBloc: async (path: string, payload: any, opts?: any) => { calls.push(opts ? { path, payload, opts } : { path, payload }); return blocAnswer; } }));
 
-import { GET, POST } from "../route";
+import { GET, POST, maxDuration } from "../route";
 const req = (body: any): any => ({ json: async () => body, headers: { get: (n: string) => (n === "x-forwarded-for" ? "5.6.7.8" : null) } });
 const T = { youtube_id: "AAAAAAAAAA1", source: "rss", length: "2:31", state: "ok", found_at: "2026-12-01T06:00:00Z", checked_at: null };
 const MOVIE = { key: "hexed", title: "הקס: עולם מכושף", year: 2026, group: "new", release: "2026-12-03", official: true, trailer: T };
@@ -84,6 +84,47 @@ describe("POST", () => {
     expect(r.status).toBe(400);
     guardResult = { ok: false, response: new Response("no", { status: 403 }) };
     expect((await POST(req({ action: "clear_trailer", key: "hexed" }))).status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+// panel 49 (bloc HOME-15, החלטה 998): "חיפוש עכשיו" — מנהל ומעלה, דרך bloc עם השחקן, מחכים עד 55 שניות; יומן לכל ריצה ולכל כשל.
+describe("POST find_trailers", () => {
+  it("home_studio.manage; bloc runs the search with the actor and a long wait; what was found and the log", async () => {
+    blocAnswer = { ok: true, status: 200, data: { ok: true, found: { rss: 2, api: 5, gone: 1, checked: 30 }, key: true } };
+    const r = await POST(req({ action: "find_trailers" }));
+    expect(guardArgs[0]).toEqual({ permission: "home_studio.manage" });
+    expect(calls).toEqual([{ path: "/api/internal/home-movies", payload: { action: "find_trailers", actor: ACTOR }, opts: { timeoutMs: 55_000 } }]);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true, found: { rss: 2, api: 5, gone: 1, checked: 30 }, key: true });
+    expect(audits).toEqual([[ADMIN, "HOME_TRAILERS_FOUND", "home_trailer", "all", { rss: 2, api: 5, gone: 1, checked: 30, key: true }, "5.6.7.8"]]);
+    expect(maxDuration).toBe(60);
+  });
+  it("no key in bloc → key false; extra fields from bloc are not passed on", async () => {
+    blocAnswer = { ok: true, status: 200, data: { ok: true, found: { rss: 1, api: 0, gone: 0, checked: 2, secret: "x" }, key: "yes" } };
+    expect(await (await POST(req({ action: "find_trailers" }))).json()).toEqual({ ok: true, found: { rss: 1, api: 0, gone: 0, checked: 2 }, key: false });
+  });
+  it("bloc failed / did not answer in time → its words and the log of the failure; a strange answer → 502 and the log", async () => {
+    blocAnswer = { ok: false, status: 504, code: "TIMEOUT", error: "bloc לא ענה בזמן. ייתכן שהפעולה בוצעה — רעננו לפני שמנסים שוב." };
+    const r = await POST(req({ action: "find_trailers" }));
+    expect(r.status).toBe(504);
+    expect(audits[0]).toEqual([ADMIN, "HOME_TRAILER_FAILED", "home_trailer", "all", { action: "find_trailers", code: "TIMEOUT", status: 504 }, "5.6.7.8"]);
+    audits.length = 0;
+    blocAnswer = { ok: false, status: 503, code: "sql_missing", error: "sql_missing" };
+    const m = await POST(req({ action: "find_trailers" }));
+    expect(m.status).toBe(503);
+    expect((await m.json()).error).toContain("SQL 280");
+    audits.length = 0;
+    blocAnswer = { ok: true, status: 200, data: { ok: true, found: { rss: -1 } } };
+    const s = await POST(req({ action: "find_trailers" }));
+    expect(s.status).toBe(502);
+    expect(audits[0]).toEqual([ADMIN, "HOME_TRAILER_FAILED", "home_trailer", "all", { action: "find_trailers", code: "bad_shape" }, "5.6.7.8"]);
+  });
+  it("a viewer: the guard refuses → bloc not called; a key in the body → 400 before bloc", async () => {
+    guardResult = { ok: false, response: new Response("no", { status: 403 }) };
+    expect((await POST(req({ action: "find_trailers" }))).status).toBe(403);
+    guardResult = { ok: true, session: ADMIN };
+    expect((await POST(req({ action: "find_trailers", key: "hexed" }))).status).toBe(400);
     expect(calls).toHaveLength(0);
   });
 });

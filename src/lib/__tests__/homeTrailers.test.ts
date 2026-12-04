@@ -1,7 +1,7 @@
 // bloc HOME-14 (החלטה 980; SQL 280) — הטריילרים של המדף "סרטים מומלצים": הסכמה של הבקשה, מה שחוזר מ-bloc, המצב במילים, הכשלים, הטופס.
 import { describe, it, expect } from "vitest";
 import {
-  TRAILERS_SQL_MISSING_TEXT, TRAILER_GROUP_LABEL, TRAILER_GROUP_ORDER, isTrailerInfo, isTrailerMovie, trailerActionSchema, trailerBodyOf, trailerFailure, trailerStateOf,
+  FIND_TIMEOUT_MS, TRAILERS_SQL_MISSING_TEXT, TRAILERS_TEXT, TRAILER_GROUP_LABEL, TRAILER_GROUP_ORDER, foundText, isFoundStats, isTrailerInfo, isTrailerMovie, trailerActionSchema, trailerBodyOf, trailerFailure, trailerStateOf,
   type TrailerMovie,
 } from "../homeTrailers";
 
@@ -67,5 +67,35 @@ describe("the form", () => {
     expect(trailerBodyOf("hexed", "youtu.be/AAAAAAAAAA1", " 2:05 ")).toEqual({ ok: true, body: { action: "set_trailer", key: "hexed", youtube: "AAAAAAAAAA1", length: "2:05" } });
     expect(trailerBodyOf("hexed", "https://vimeo.com/123", "")).toMatchObject({ ok: false, field: "youtube" });
     expect(trailerBodyOf("hexed", "AAAAAAAAAA1", "2 דקות")).toMatchObject({ ok: false, field: "length", text: "אורך הטריילר בדקות ושניות, למשל 2:31." });
+  });
+});
+
+// panel 49 (bloc HOME-15, החלטה 998; הבעלים 04/12: "למה אני לא רואה את הטריילרים באפליקציה עצמה") — "חיפוש עכשיו".
+describe("the search now", () => {
+  it("the request is the action alone (no key, no actor from the screen)", () => {
+    expect(trailerActionSchema.safeParse({ action: "find_trailers" }).success).toBe(true);
+    for (const bad of [{ action: "find_trailers", key: "hexed" }, { action: "find_trailers", actor: "x" }, { action: "find" }])
+      expect([JSON.stringify(bad), trailerActionSchema.safeParse(bad).success]).toEqual([JSON.stringify(bad), false]);
+  });
+  it("what bloc found: four whole counts, none negative or absurd", () => {
+    expect(isFoundStats({ rss: 2, api: 5, gone: 1, checked: 30 })).toBe(true);
+    expect(isFoundStats({ rss: 0, api: 0, gone: 0, checked: 0 })).toBe(true);
+    for (const bad of [null, {}, { rss: 1, api: 1, gone: 1 }, { rss: -1, api: 0, gone: 0, checked: 0 }, { rss: 1.5, api: 0, gone: 0, checked: 0 },
+      { rss: "1", api: 0, gone: 0, checked: 0 }, { rss: 0, api: 20_000, gone: 0, checked: 0 }]) expect([JSON.stringify(bad), isFoundStats(bad)]).toEqual([JSON.stringify(bad), false]);
+  });
+  it("the result in words: how many, from where, what went away, and what is missing without a YouTube key", () => {
+    expect(foundText({ rss: 2, api: 5, gone: 0, checked: 10 }, true)).toBe("נמצאו 7 טריילרים חדשים (2 בערוץ הרשמי, 5 ב-YouTube API).");
+    expect(foundText({ rss: 1, api: 0, gone: 0, checked: 3 }, true)).toBe("נמצא טריילר חדש אחד.");
+    expect(foundText({ rss: 0, api: 4, gone: 0, checked: 3 }, true)).toBe("נמצאו 4 טריילרים חדשים.");
+    expect(foundText({ rss: 0, api: 0, gone: 2, checked: 9 }, true)).toBe("לא נמצאו טריילרים חדשים הפעם. 2 סרטונים ירדו מיוטיוב ולא יוצגו.");
+    expect(foundText({ rss: 0, api: 0, gone: 1, checked: 9 }, true)).toContain("סרטון אחד ירד מיוטיוב");
+    const noKey = foundText({ rss: 3, api: 0, gone: 0, checked: 3 }, false);
+    expect(noKey).toContain("נמצאו 3 טריילרים חדשים.");
+    expect(noKey).toContain("YOUTUBE_API_KEY");
+    expect(noKey).not.toContain("—");
+  });
+  it("the screen says the search exists; bloc stops at 45 seconds and the panel waits 55", () => {
+    expect(TRAILERS_TEXT).toContain('"חיפוש עכשיו" מריץ את החיפוש מיד');
+    expect(FIND_TIMEOUT_MS).toBe(55_000);
   });
 });
