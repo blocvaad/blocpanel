@@ -45,6 +45,8 @@ export const AI_FEATURE_LABEL: Record<string, string> = {
   meeting: "סיכום ישיבות",
   // bloc AI-6 (SQL 279): הקראה בקול טבעי
   speech: "הקראה בקול",
+  // bloc AI-7 (החלטה 986, SQL 280): ציור לפי בקשה בתשובה של bloc AI
+  image: "ציורים ב-bloc AI",
 };
 
 export const AI_GRANT_MAX_UNITS = 100000;

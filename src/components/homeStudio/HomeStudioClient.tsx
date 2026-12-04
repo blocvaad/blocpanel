@@ -132,7 +132,7 @@ export function HomeMap({ cards, now, canManage, onAdd, onOpen }: { cards: Studi
       <p style={{ ...hintText, marginBottom: "4px" }}>השורות של מסך הבית לפי הסדר. כרטיס נכנס בין שתי שורות, בלי לשנות אף שורה קיימת. בירוק: מוצג עכשיו.</p>
       {HOME_MAP.map((r) => (
         <div key={r.slot} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          {row(r.row, r.slot)}
+          {!r.ghost && row(r.row, r.slot)}
           {zone(r.slot)}
         </div>
       ))}

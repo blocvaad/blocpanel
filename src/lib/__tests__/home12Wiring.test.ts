@@ -14,7 +14,8 @@ const ROOT = process.cwd();
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 const walk = (d: string): string[] => readdirSync(d).flatMap((n: string) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === "__tests__" ? [] : walk(p)) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
-const FILES = ["src/lib/homeMovies.ts", "src/app/api/home-movies/route.ts", "src/app/(panel)/home-movies/page.tsx", "src/components/homeStudio/HomeMoviesManager.tsx"];
+const FILES = ["src/lib/homeMovies.ts", "src/app/api/home-movies/route.ts", "src/app/(panel)/home-movies/page.tsx", "src/components/homeStudio/HomeMoviesManager.tsx",
+  "src/lib/homeTrailers.ts", "src/app/api/home-trailers/route.ts", "src/components/homeStudio/HomeTrailersManager.tsx"];
 
 describe("HOME-12 movies — who and where", () => {
   it("everyone reads, admin and super admin manage; the menu entry after the home studio, with the Film icon; the page title", () => {
@@ -46,7 +47,8 @@ describe("HOME-12 movies — only through the signed bloc", () => {
   });
   it("the internal path is reached only by the route (and the allowed list of callBloc)", () => {
     const reach = walk(join(ROOT, "src")).filter((f) => readFileSync(f, "utf8").includes('"/api/internal/home-movies"')).map((f) => f.slice(ROOT.length + 1)).sort();
-    expect(reach).toEqual(["src/app/api/home-movies/route.ts", "src/lib/blocApi.ts"]);
+    // bloc HOME-14 (980): the trailers of the shelf go through the same signed path
+    expect(reach).toEqual(["src/app/api/home-movies/route.ts", "src/app/api/home-trailers/route.ts", "src/lib/blocApi.ts"]);
   });
 });
 
@@ -56,15 +58,23 @@ describe("HOME-12 movies — the log and the words", () => {
     const actions = [...r.matchAll(/auditLog\(g\.session, "([A-Z_]+)"/g)].map((m) => m[1]);
     expect([...new Set(actions)].sort()).toEqual(["HOME_MOVIE_DELETED", "HOME_MOVIE_FAILED", "HOME_MOVIE_SAVED"]);
     for (const a of actions) expect([a, /[א-ת]/.test(AUDIT_LABELS[a]?.label ?? "")]).toEqual([a, true]);
+    // bloc HOME-14 (980): the trailers of the shelf
+    const t = code("src/app/api/home-trailers/route.ts");
+    const ta = [...t.matchAll(/auditLog\(g\.session, "([A-Z_]+)"/g)].map((m) => m[1]);
+    expect([...new Set(ta)].sort()).toEqual(["HOME_TRAILER_CLEARED", "HOME_TRAILER_FAILED", "HOME_TRAILER_SET"]);
+    for (const a of ta) expect([a, /[א-ת]/.test(AUDIT_LABELS[a]?.label ?? "")]).toEqual([a, true]);
+    expect(t.indexOf('guard({ permission: "home_studio.read" })')).toBeLessThan(t.indexOf('callBloc("/api/internal/home-movies", { action: "trailers"'));
+    expect(t.indexOf('guard({ permission: "home_studio.manage" })')).toBeLessThan(t.indexOf('callBloc("/api/internal/home-movies", { ...body'));
   });
   it("no long dash in a new string the screen shows; no image upload or img tag (the card is drawn in bloc)", () => {
-    for (const f of ["src/components/homeStudio/HomeMoviesManager.tsx", "src/lib/homeMovies.ts"]) {
+    for (const f of ["src/components/homeStudio/HomeMoviesManager.tsx", "src/lib/homeMovies.ts", "src/components/homeStudio/HomeTrailersManager.tsx", "src/lib/homeTrailers.ts"]) {
       const strings = [...code(f).matchAll(/"([^"\n]*[א-ת][^"\n]*)"|`([^`\n]*[א-ת][^`\n]*)`|>([^<>{}\n]*[א-ת][^<>{}\n]*)</g)].map((m) => m[1] ?? m[2] ?? m[3]);
       expect(strings.length, f).toBeGreaterThan(5);
       for (const s of strings) expect([f, s, s.includes("—")]).toEqual([f, s, false]);
     }
-    const ui = code("src/components/homeStudio/HomeMoviesManager.tsx");
-    expect(ui).not.toMatch(/<img|type="file"|uploadStudioImage|dangerouslySetInnerHTML/);
+    for (const f of ["src/components/homeStudio/HomeMoviesManager.tsx", "src/components/homeStudio/HomeTrailersManager.tsx"]) {
+      expect([f, /<img|type="file"|uploadStudioImage|dangerouslySetInnerHTML/.test(code(f))]).toEqual([f, false]);
+    }
   });
 });
 

@@ -127,6 +127,10 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   HOME_MOVIE_SAVED:    { label: "סרט הערב נשמר",   color: "#3b82f6", bg: "#3b82f618" },
   HOME_MOVIE_DELETED:  { label: "סרט הערב נמחק",   color: "#ef4444", bg: "#ef444418" },
   HOME_MOVIE_FAILED:   { label: "סרט הערב: השמירה נכשלה", color: "#ef4444", bg: "#ef444418" },
+  // bloc HOME-14 (החלטה 980): הטריילרים של המדף "סרטים מומלצים"
+  HOME_TRAILER_SET:     { label: "טריילר למדף הסרטים נשמר",  color: "#3b82f6", bg: "#3b82f618" },
+  HOME_TRAILER_CLEARED: { label: "טריילר ירד ממדף הסרטים",   color: "#ef4444", bg: "#ef444418" },
+  HOME_TRAILER_FAILED:  { label: "טריילר למדף הסרטים: הפעולה נכשלה", color: "#ef4444", bg: "#ef444418" },
   // פעולות קיימות שלא היה להן שם (מוצגות היו כקוד)
   TRANSFER_TENANT:   { label: "העברת דייר (לפני העדכון)", color: "#3b82f6", bg: "#3b82f618" },
   CREATE_BUILDING:   { label: "בניין חדש",           color: "#22c55e", bg: "#22c55e18" },

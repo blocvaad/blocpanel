@@ -369,7 +369,7 @@ export function PhoneFrame({ width, slot, children, note }: { width: 320 | 390; 
           {slot === "top" && card}
           {HOME_MAP.slice(1).map((r) => (
             <div key={r.slot} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              <Row label={r.row} />
+              {!r.ghost && <Row label={r.row} />}
               {slot === r.slot && card}
             </div>
           ))}

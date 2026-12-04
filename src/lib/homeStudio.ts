@@ -54,19 +54,22 @@ export const STUDIO_SLOTS = [
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
 /** השורות של מסך הבית לפי הסדר, והמקום שאחרי כל אחת (bloc app/(main)/page.tsx). "end" — שורה חדשה בסוף. */
-export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot }> = [
+/** ghost — מקום בלי שורה משלו (bloc HOME-14: ארבעת הכפתורים ירדו, המקום נשאר): המפה והטלפון לא מציירים שורה, רק את המקום. */
+export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: true }> = [
   // bloc HOME-12 (03/12): הסדר החדש של מסך הבית — "עכשיו" ו"עכשיו בבניין" אחרי החג, "שלי" ("לטיפול שלך" לוועד), שאלת היום, סרט הערב,
   // מזג האוויר, הלוח הקהילתי (שתי שורות) ומדד הבניין. "דופק הבניין", "מה קורה בבניין" ו"צריכים משהו מהשכנים?" ירדו מהבית.
   // bloc HOME-12b (03/12, החלטה 955): "שאל את bloc", "מאז שהיית פה" (היה "עכשיו") והטיפ — כרטיס אחד בראש הבית, של bloc AI.
   // bloc HOME-13 (03/12, החלטה 956): המסך העליון במקום הכרטיס של bloc AI; החג מתחת ל"שלי"; שאלת היום של הוועד מעל מדד הבניין.
   { row: "הכותרת", slot: "top" },
   { row: "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", slot: "after_insights" },
-  { row: "ארבעת הכפתורים", slot: "after_tiles" },
+  // bloc HOME-14 (03/12, החלטה 982): ארבעת הכפתורים ירדו מהבית — מקום נוסף מיד אחרי המסך העליון; כרטיס שכבר שובץ שם לא זז.
+  { row: "מקום נוסף אחרי המסך העליון", slot: "after_tiles", ghost: true },
   { row: '"עכשיו בבניין"', slot: "after_event" },
   { row: '"שלי" (לוועד: "לטיפול שלך")', slot: "after_main" },
   { row: "החג", slot: "after_holiday" },
   { row: "שאלת היום (לוועד: מעל מדד הבניין)", slot: "after_question" },
-  { row: '"סרט הערב" ו"מה מבשלים?"', slot: "after_weekly" },
+  // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים"
+  { row: '"סרטים מומלצים" ו"מה מבשלים?"', slot: "after_weekly" },
   { row: "מזג האוויר", slot: "after_happening" },
   { row: "הלוח הקהילתי", slot: "after_market" },
   { row: "מדד הבניין", slot: "after_progress" },
@@ -74,12 +77,12 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot }> = [
 export const SLOT_LABEL: Record<StudioSlot, string> = {
   top: "בראש המסך, לפני המסך העליון",
   after_insights: "אחרי המסך העליון",
-  after_tiles: "אחרי ארבעת הכפתורים",
+  after_tiles: "אחרי המסך העליון (מקום נוסף)",
   after_holiday: "אחרי החג",
   after_event: 'אחרי "עכשיו בבניין"',
   after_main: 'אחרי "שלי" / "לטיפול שלך"',
   after_question: 'אחרי "שאלת היום"',
-  after_weekly: 'אחרי "סרט הערב" ו"מה מבשלים?"',
+  after_weekly: 'אחרי "סרטים מומלצים" ו"מה מבשלים?"',
   after_happening: "אחרי מזג האוויר",
   after_market: "אחרי הלוח הקהילתי",
   after_progress: "אחרי מדד הבניין",
