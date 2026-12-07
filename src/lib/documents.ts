@@ -5,15 +5,28 @@
 //   • הרשימה — כל התפקידים (documents.read): בלי שמות של אנשים (הדירה בלבד), מספר עוסק מקוצר. החלטה 782, הבעלים 29/11.
 //   • פתיחה — admin וסופר-אדמין (documents.open): המסמך המלא / הקובץ (קישור ל-5 דקות). נרשמת ב-bloc לפני שהמסמך יוצא, וביומן הפאנל.
 // כאן: הצורות, הבדיקה של מה ש-bloc מחזיר, הסינון מהכתובת, הבקשות והמילים. pure.
+// bloc LAUNCH-3b (SQL 284): גם הזמנות עבודה ואישורי תשלום לספקים (והביטולים שלהם) — כל ספר במספור משלו לכל בניין; ברשימה בלי שמות.
 import { CONNECTION_CODES } from "@/lib/moneyActions";
 
 export type DocTab = "issued" | "received";
-export type IssuedKind = "receipt" | "receipt_cancel";
+export type IssuedKind = "receipt" | "receipt_cancel" | "work_order" | "work_order_cancel" | "supplier_payment" | "supplier_payment_cancel";
+export const ISSUED_KINDS: readonly IssuedKind[] = ["receipt", "receipt_cancel", "work_order", "work_order_cancel", "supplier_payment", "supplier_payment_cancel"];
+export const isIssuedKind = (v: unknown): v is IssuedKind => typeof v === "string" && (ISSUED_KINDS as readonly string[]).includes(v);
+/** ביטול (של קבלה, הזמנה או אישור) — מוצג עם מינוס. */
+export const isCancelKind = (k: IssuedKind): boolean => k.endsWith("_cancel");
 export type ReceivedSource = "supplier" | "expense";
 
-export const KIND_LABEL: Record<IssuedKind, string> = { receipt: "קבלה", receipt_cancel: "ביטול קבלה" };
+export const KIND_LABEL: Record<IssuedKind, string> = {
+  receipt: "קבלה", receipt_cancel: "ביטול קבלה", work_order: "הזמנת עבודה", work_order_cancel: "ביטול הזמנת עבודה",
+  supplier_payment: "אישור תשלום לספק", supplier_payment_cancel: "ביטול אישור תשלום",
+};
+/** לסינון — ברבים. */
+export const KIND_FILTER_LABEL: Record<IssuedKind, string> = {
+  receipt: "קבלות", receipt_cancel: "ביטולי קבלות", work_order: "הזמנות עבודה", work_order_cancel: "ביטולי הזמנות",
+  supplier_payment: "אישורי תשלום לספקים", supplier_payment_cancel: "ביטולי אישורי תשלום",
+};
 export const METHOD_LABEL: Record<string, string> = {
-  cash: "מזומן", cheque: "צ׳ק", transfer: "העברה", bit: "ביט", card: "כרטיס (מקוון)", company: "דרך חברת הניהול", manual: "סומן על ידי הוועד", other: "אחר",
+  cash: "מזומן", cheque: "צ׳ק", check: "צ׳ק", transfer: "העברה", bank_transfer: "העברה", bit: "ביט", card: "כרטיס (מקוון)", company: "דרך חברת הניהול", manual: "סומן על ידי הוועד", other: "אחר",
 };
 export const LEVEL_LABEL: Record<string, string> = {
   committee_checked: "הוועד בדק", provider_confirmed: "חברת הסליקה אישרה", company_collected: "חברת הניהול גבתה",
@@ -82,7 +95,7 @@ export function docFilterOf(sp: Record<string, string | string[] | undefined>): 
     building: id("building"), company: id("company"), supplier: id("supplier"), from: day("from"), to: day("to"),
     number: one("number") && Number.isInteger(n) && n >= 1 && n <= 999_999_999 ? n : null,
     code: VERIFY_CODE.test(code) ? code : null,
-    kind: kind === "receipt" || kind === "receipt_cancel" ? kind : null,
+    kind: isIssuedKind(kind) ? kind : null,
     status: status === "valid" || status === "cancelled" ? status : "all",
     source: source === "supplier" || source === "expense" ? source : null,
     type: Object.prototype.hasOwnProperty.call(DOC_TYPE_LABEL, type) ? type : null,
@@ -137,7 +150,7 @@ const named = (v: unknown) => { const c = obj(v); return c && str(c.id) ? { id: 
 function issuedItem(v: unknown): IssuedItem | null {
   const o = obj(v);
   const b = o ? building(o.building) : null;
-  if (!o || !b || !str(o.id) || (o.kind !== "receipt" && o.kind !== "receipt_cancel") || int(o.number) === null || int(o.amount_agorot) === null || !str(o.issued_at)) return null;
+  if (!o || !b || !str(o.id) || !isIssuedKind(o.kind) || int(o.number) === null || int(o.amount_agorot) === null || !str(o.issued_at)) return null;
   return {
     id: str(o.id)!, kind: o.kind, number: int(o.number)!, building: b, company: named(o.company), amount_agorot: int(o.amount_agorot)!,
     issued_at: str(o.issued_at)!, received_on: str(o.received_on), unit_label: str(o.unit_label), cancelled: o.cancelled === true,

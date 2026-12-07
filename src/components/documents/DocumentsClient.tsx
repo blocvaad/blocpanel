@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Eye, FileText, RefreshCw, Search, X } from "lucide-react";
 import {
-  DOC_TYPE_LABEL, KIND_LABEL, LEVEL_LABEL, METHOD_LABEL, SOURCE_LABEL, UPLOADER_LABEL, docQuery, formatCode, ilDate, normalizeCode, shekels,
+  DOC_TYPE_LABEL, ISSUED_KINDS, KIND_FILTER_LABEL, KIND_LABEL, LEVEL_LABEL, METHOD_LABEL, SOURCE_LABEL, UPLOADER_LABEL, docQuery, formatCode, ilDate,
+  isCancelKind, normalizeCode, shekels,
   type DocFilter, type IssuedItem, type ReceivedItem,
 } from "@/lib/documents";
 import type { DocListData, DocOpenData } from "@/lib/documentsServer";
@@ -81,8 +82,27 @@ function issuedRows(d: Record<string, unknown>): Row[] {
   const p = (d.payload && typeof d.payload === "object" ? d.payload : {}) as Record<string, any>;
   const rows: Row[] = [];
   const put = (k: string, v: unknown) => { const t = typeof v === "number" ? String(v) : text(v); if (t) rows.push([k, t]); };
-  put("מנפיק", p.issuer?.name);
+  // bloc 284: בבניין מנוהל — חברת הניהול מנפיקה בשם הנציגות
+  put("מנפיק", p.issuer?.by === "company" && text(p.issuer?.company) ? `${p.issuer.company}${text(p.issuer.company_tax_id) ? ` (ח.פ. ${p.issuer.company_tax_id})` : ""}, בשם ${p.issuer?.name ?? "הנציגות"}` : p.issuer?.name);
   put("כתובת", p.issuer?.address);
+  if (typeof d.kind === "string" && (d.kind.startsWith("work_order") || d.kind.startsWith("supplier_payment"))) {
+    // הזמנת עבודה / אישור תשלום לספק (bloc 284)
+    put("הספק", [text(p.supplier?.name), text(p.supplier?.tax_id) ? `ע.מ./ח.פ. ${p.supplier.tax_id}` : null].filter(Boolean).join(" · "));
+    put("העבודה", p.for);
+    put("פירוט", p.work?.description);
+    if (typeof p.replaces?.number === "number") put("מחליפה את", `הזמנה #${p.replaces.number}`);
+    if (typeof p.work_order?.number === "number") put("הזמנת עבודה", `#${p.work_order.number}`);
+    if (d.kind === "supplier_payment") {
+      put("אמצעי התשלום", own(METHOD_LABEL, p.method?.kind) ?? p.method?.kind);
+      put("אסמכתה", p.method?.reference);
+      put("שולם ב-", ilDate(text(d.received_on) ?? text(p.paid_on)));
+    }
+    if (typeof p.cancels?.number === "number") put("מבטל את", `${d.kind === "work_order_cancel" ? "הזמנה" : "אישור"} #${p.cancels.number}`);
+    put("הסיבה", p.reason);
+    if (p.late === true) put("הונפק", "באיחור (אחרי המסירה / התשלום)");
+    if (typeof d.cancelled_by_number === "number") put("בוטל", `ביטול #${d.cancelled_by_number}${d.cancelled_at ? ` · ${ilDate(String(d.cancelled_at))}` : ""}`);
+    return rows;
+  }
   put(d.kind === "receipt" ? "התקבל מאת" : "המשלם", p.payer?.name);
   put("דירה", text(d.unit_label) ?? p.payer?.unit);
   put("עבור", p.for);
@@ -163,7 +183,7 @@ function IssuedRow({ it, p }: { it: IssuedItem; p: DocumentsViewProps }) {
     <li className="card" style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }} data-doc-issued={it.id}>
       <div style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
         <strong style={{ fontSize: 15 }}>{`${KIND_LABEL[it.kind]} #${it.number}`}</strong>
-        <span style={{ fontSize: 15, fontWeight: 700 }} dir="ltr">{`${it.kind === "receipt_cancel" ? "−" : ""}${shekels(it.amount_agorot)}`}</span>
+        <span style={{ fontSize: 15, fontWeight: 700 }} dir="ltr">{`${isCancelKind(it.kind) ? "−" : ""}${shekels(it.amount_agorot)}`}</span>
         {it.cancelled && <span className="badge badge-red" data-doc-cancelled="">בוטלה</span>}
         {it.late && <span className="badge" data-doc-late="">הונפקה באיחור</span>}
         {it.cancels_number !== null && <span style={{ fontSize: 12, color: "var(--text-3)" }}>{`מבטל את #${it.cancels_number}`}</span>}
@@ -255,11 +275,12 @@ export function DocumentsView(p: DocumentsViewProps) {
             setCodeError(null);
             p.onGo({ number: num && Number.isInteger(n) && n > 0 ? n : null, code: c });
           }}>
-            <input className="input" value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="מספר קבלה" aria-label="מספר קבלה" style={{ width: 120 }} inputMode="numeric" data-docs-number="" />
+            <input className="input" value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="מספר מסמך" aria-label="מספר מסמך" style={{ width: 120 }} inputMode="numeric" data-docs-number="" />
             <input className="input" value={code} onChange={(e) => setCode(e.target.value.slice(0, 14))} placeholder="קוד אימות" aria-label="קוד אימות" dir="ltr" style={{ width: 150 }} data-docs-code="" />
             <button type="submit" className="btn btn-primary" style={{ padding: "6px 12px" }} data-docs-search=""><Search size={14} />חיפוש</button>
             <select className="input" value={f.kind ?? ""} onChange={(e) => p.onGo({ kind: (e.target.value || null) as DocFilter["kind"] })} aria-label="סוג" data-docs-kind="">
-              <option value="">כל הסוגים</option><option value="receipt">קבלות</option><option value="receipt_cancel">ביטולים</option>
+              <option value="">כל הסוגים</option>
+              {ISSUED_KINDS.map((k) => <option key={k} value={k}>{KIND_FILTER_LABEL[k]}</option>)}
             </select>
             <select className="input" value={f.status} onChange={(e) => p.onGo({ status: e.target.value as DocFilter["status"] })} aria-label="מצב" data-docs-status="">
               <option value="all">בתוקף ובוטלו</option><option value="valid">בתוקף</option><option value="cancelled">בוטלו</option>
