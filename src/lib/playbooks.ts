@@ -83,6 +83,8 @@ export const PLAYBOOKS: readonly Playbook[] = [
     steps: [
       "\"לא מוגדר\" או אסימון שפג: אסימון חדש ב-R2 (Object Read & Write, רק לדלי הזה), לעדכן ב-Vercel של bloc את BACKUP_R2_ACCESS_KEY_ID ו-BACKUP_R2_SECRET_ACCESS_KEY, ו-Redeploy. המפתח הציבורי (BACKUP_AGE_RECIPIENT) לא משתנה.",
       "\"לא מוגדר\" בגלל המפתח: BACKUP_AGE_RECIPIENT הוא המפתח הציבורי מהקובץ של טל (השורה \u2066# public key: age1…\u2069). מפתח הבדיקות מהקוד נדחה בכוונה — המפתח הפרטי שלו גלוי בריפו.",
+      // SEC-BACKUP-1b (bloc 1092): ערך במשתנה הלא נכון — ההודעה בבדיקת ההגדרות אומרת מה ואיפה
+      "\"לא תקין\" בבדיקת ההגדרות: ההודעה אומרת איזה משתנה ומה בו — מפתח age בשם הדלי, המפתח והדלי שהתחלפו, הכתובת עם שם הדלי בסוף (ב-ENDPOINT רק עד \u2066.com\u2069), או כתובת בשם הדלי. מתקנים את הערך ב-Vercel של bloc ו-Redeploy. מפתח פרטי באחד המשתנים — מוחקים אותו מ-Vercel מיד: הוא רק אצל טל.",
       "טבלה אחת נכשלת: השם שלה ב-Sentry, תחת \u2066[backup]\u2069. לתעד ולבקש תיקון — גיבוי חלקי נחשב כשל.",
       "files:<דלי> בלבד: קובץ שלא הועתק ינוסה שוב בלילה הבא; אם זה חוזר — הפירוט ב-Sentry (\u2066[backup] file copy failed\u2069).",
       "להריץ את הגיבוי ידנית מ-Vercel (\u2066Cron Jobs → backup → Run\u2069) אחרי התיקון.",
@@ -99,14 +101,15 @@ export const PLAYBOOKS: readonly Playbook[] = [
     first: [
       // SEC-BACKUP-1 (bloc): הגיבוי מוצפן; רק המפתח הפרטי של טל פותח אותו
       "לוודא שהסיומת במרכז התפעול (\"המפתח הציבורי מסתיים ב-…\") היא סוף השורה ב-\u2066grep 'public key' ~/bloc-backup-key.txt\u2069. לא אותה סיומת — המפתח ב-Vercel אינו המפתח שלך: לתקן לפני הכל.",
-      "להוריד מ-\u2066Cloudflare → R2\u2069 את הקובץ של היום (daily/<תאריך>.tar.gz.age), ולפתוח ב-Termux: \u2066rm -rf ~/restore && mkdir -p ~/restore && rage -d -i ~/bloc-backup-key.txt <קובץ> | tar -xz -C ~/restore\u2069. בטלפון rage ולא age: ה-age של Termux נכשל שם ב-\u2066too many arguments\u2069 (\u2066pkg install rage\u2069, פעם אחת).",
+      // SEC-BACKUP-1b (bloc): הדפדפן נותן לקובץ שם משלו (daily_…, " (1)") — לא מנחשים אותו, לוקחים את הגיבוי האחרון בהורדות
+      "להוריד מ-\u2066Cloudflare → R2\u2069 את הקובץ של היום (daily/<תאריך>.tar.gz.age), ולפתוח ב-Termux: \u2066F=$(ls -t ~/storage/downloads/*.tar.gz*.age* | head -1); echo \"$F\"; rm -rf ~/restore && mkdir -p ~/restore && rage -d -i ~/bloc-backup-key.txt \"$F\" | tar -xz -C ~/restore\u2069. השורה הראשונה מדפיסה את הקובץ שנפתח: הדפדפן נותן לו שם משלו (למשל daily_ בהתחלה, או (1) בסוף), ולכן הפקודה לוקחת את הגיבוי האחרון שהורד. בטלפון rage ולא age: ה-age של Termux נכשל שם ב-\u2066too many arguments\u2069 (\u2066pkg install rage\u2069, פעם אחת).",
       "בדיקה מול המניפסט, מול הפרודקשן ובלי לכתוב: node scripts/restore.mjs ~/restore --verify.",
     ],
     steps: [
       "--verify משווה לכל טבלה את מספר השורות בגיבוי למה שבמסד. הבדלים קטנים של שורות שנוצרו מאז — צפויים; טבלה ריקה בגיבוי — לא.",
       "קובץ אחד מ-Storage: לפי docs/RESTORE_VERIFY.md (\"שחזור קובץ\") — לפתוח אותו ולוודא שהוא נפתח.",
       "שחזור מלא (פעם ברבעון): לפרויקט Supabase זמני בלבד, לפי docs/RESTORE_VERIFY.md (RESTORE_CONFIRM_REF של הפרויקט הזמני).",
-      "בסוף: למחוק מהטלפון את התיקייה הפתוחה ואת הקובץ שהורד (rm -rf ~/restore), ולרשום את התרגול כאן: התאריך של הגיבוי, בדיקה או שחזור, כמה טבלאות ושורות, כמה לא תאמו, והערות.",
+      "בסוף: למחוק מהטלפון את התיקייה הפתוחה ואת כל גיבוי שהורד (\u2066rm -rf ~/restore; rm -f ~/storage/downloads/*.tar.gz*.age*\u2069), ולרשום את התרגול כאן: התאריך של הגיבוי, בדיקה או שחזור, כמה טבלאות ושורות, כמה לא תאמו, והערות.",
     ],
     verify: ["התרגול נרשם כ\"עבר\", ומרכז התפעול מראה אותו."],
     notify: "טל, אם התרגול נכשל.",

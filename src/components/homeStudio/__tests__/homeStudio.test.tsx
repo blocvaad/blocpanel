@@ -118,7 +118,7 @@ describe("the map, the list, the switch", () => {
   it("the template picker: the 6 starters and an empty card; the place in the title", () => {
     const out = html(createElement(TemplatePicker, { slot: "after_market", onPick: () => {}, onClose: () => {} }));
     expect([...out.matchAll(/data-hs-template="([a-z_]+)"/g)].map((m) => m[1])).toEqual(["whats_new", "tip", "promo", "feature", "shortcuts", "stories", "blank"]);
-    expect(out).toContain("כרטיס חדש אחרי הלוח הקהילתי");
+    expect(out).toContain("כרטיס חדש אחרי bloc Market");
     expect(out).toContain("שום דבר לא מוצג עד שמפרסמים");
   });
   it("the list: the archive is not in \"all\" (it has its own filter)", () => {
@@ -149,7 +149,7 @@ describe("the editor", () => {
     expect(out).toMatch(/data-hs-shape="banner"[^>]*aria-checked="true"|aria-checked="true"[^>]*data-hs-shape="banner"/);
     expect(out).toContain('data-phone-slot="after_happening"');
     // bloc HOME-15b (1012): the weather went up to a square under mine — the place stays after "what's cooking", with no row of its own
-    expect(out).toMatch(/data-phone-row="&quot;סרטים מומלצים&quot; ו&quot;מה מבשלים\?&quot;"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="הלוח הקהילתי"/);
+    expect(out).toMatch(/data-phone-row="&quot;סרטים מומלצים&quot; ו&quot;מה מבשלים\?&quot;"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="bloc Market"/);
     expect(out).not.toContain('data-phone-row="מזג האוויר"');
     expect(out).toContain('data-phone-card="banner"');
     expect(out).toContain("ידעתם?");
@@ -253,7 +253,7 @@ describe("the phone — each shape like bloc", () => {
     // places after the daily question and the weather (both went up to two squares under mine)
     const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
     expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', "החג",
-      '"סרטים מומלצים" ו"מה מבשלים?"', "הלוח הקהילתי", "מדד הבניין"]);
+      '"סרטים מומלצים" ו"מה מבשלים?"', "bloc Market", "מדד הבניין"]);
     // a card in that place sits right after the top screen
     const g = html(createElement(PhoneFrame, { width: 390, slot: "after_tiles", children: createElement("i", { "data-x": "2" }) }));
     expect(g).toMatch(/data-phone-row="המסך העליון[^"]*"[\s\S]*data-x="2"[\s\S]*data-phone-row="&quot;עכשיו בבניין&quot;"/);

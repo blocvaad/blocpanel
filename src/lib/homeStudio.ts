@@ -73,7 +73,7 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: tr
   // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים"
   { row: '"סרטים מומלצים" ו"מה מבשלים?"', slot: "after_weekly" },
   { row: 'מקום נוסף אחרי "מה מבשלים?"', slot: "after_happening", ghost: true },
-  { row: "הלוח הקהילתי", slot: "after_market" },
+  { row: "bloc Market", slot: "after_market" },   // bloc MARKET-1 (1091): השם החדש של הלוח
   { row: "מדד הבניין", slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
@@ -86,7 +86,7 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_question: "אחרי החג (מקום נוסף)",
   after_weekly: 'אחרי "סרטים מומלצים" ו"מה מבשלים?"',
   after_happening: 'אחרי "מה מבשלים?" (מקום נוסף)',
-  after_market: "אחרי הלוח הקהילתי",
+  after_market: "אחרי bloc Market",
   after_progress: "אחרי מדד הבניין",
   end: "שורה חדשה בסוף",
 };
@@ -126,7 +126,7 @@ export const ICON_LABEL: Record<StudioIcon, string> = {
 // ── קישור (693) ─────────────────────────────────────────────────────────────────
 export const STUDIO_ROUTES: ReadonlyArray<{ path: string; label: string }> = [
   { path: "/chat", label: "צ'אט הבניין" },
-  { path: "/marketplace", label: "הלוח הקהילתי" },
+  { path: "/marketplace", label: "bloc Market (הלוח הקהילתי)" },
   { path: "/events", label: "אירועים" },
   { path: "/announcements", label: "הודעות הוועד" },
   { path: "/votes", label: "הצבעות" },
@@ -639,7 +639,7 @@ export const STUDIO_TEMPLATES: readonly StudioTemplate[] = [
     ] }) },
   { key: "shortcuts", label: "קיצורי דרך", hint: "ארבעה ריבועים למסכים", shape: "tile",
     build: (ids) => ({ name: "קיצורי דרך", shape: "tile", slot: "after_happening", title: "קיצורי דרך", items: [
-      emptyItem(ids(), { icon: "users", accent: "green", title: "הלוח הקהילתי", link_kind: "route", route: "/marketplace" }),
+      emptyItem(ids(), { icon: "users", accent: "green", title: "bloc Market", link_kind: "route", route: "/marketplace" }),
       emptyItem(ids(), { icon: "calendar", accent: "pink", title: "אירועים", link_kind: "route", route: "/events" }),
       emptyItem(ids(), { icon: "wrench", accent: "amber", title: "תקלות", link_kind: "route", route: "/services" }),
       emptyItem(ids(), { icon: "home", accent: "brand", title: "מידע על הבניין", link_kind: "route", route: "/building-knowledge" }),

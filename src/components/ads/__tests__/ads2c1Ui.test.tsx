@@ -174,7 +174,7 @@ describe("the ad's card, the report and the places", () => {
       value: { screens: ["home"], plans: ["free"], roles: ["tenant"], cities: [], building_ids: [] }, onChange: noop, cities: [], buildings: [],
       cityQ: "", onCityQ: noop, bq: "", onBq: noop, reach: null,
     }));
-    for (const s of ["מסך הבית", "הלוח הקהילתי", "לוח האירועים", "דואר נכנס", "הודעות הוועד"]) expect(h).toContain(s);
+    for (const s of ["מסך הבית", "bloc Market", "לוח האירועים", "דואר נכנס", "הודעות הוועד"]) expect(h).toContain(s);
     expect(h).toContain(SCREENS_HINT);
     expect(explainSlots(["full", "banner", "inline"], "inbox")).toEqual(["banner", "inline"]);
     expect(explainSlots(["full", "banner", "inline"], "announcements")).toEqual(["inline"]);

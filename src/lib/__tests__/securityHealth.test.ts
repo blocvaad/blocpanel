@@ -72,6 +72,11 @@ describe("blocHealthRows (143 — /api/internal/health)", () => {
       expect(HEALTH_CHECKS.bloc_backup.fix).toContain(v);
     }
     expect(HEALTH_CHECKS.bloc_backup.fix).not.toContain("GITHUB");
+    // bloc decision 829 (rage on the phone) and SEC-BACKUP-1b (1092): which value goes where, and the private key nowhere
+    expect(HEALTH_CHECKS.bloc_backup.fix).toContain("rage-keygen");
+    expect(HEALTH_CHECKS.bloc_backup.fix).not.toMatch(/(^|[^r])age-keygen/);
+    expect(HEALTH_CHECKS.bloc_backup.fix).toContain("BACKUP_R2_BUCKET (רק שם הדלי)");
+    expect(HEALTH_CHECKS.bloc_backup.fix).toContain("המפתח הפרטי לא נכנס לשום משתנה");
     expect(healthSummary([{ check_key: "bloc_backup", ok: false, detail: null }])).toEqual({ ok: 0, failed: 1, knownOpen: 0 });
   });
 });

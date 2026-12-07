@@ -73,7 +73,15 @@ describe("playbooks", () => {
     expect(text("restore-drill")).not.toMatch(/(^|[^r])age -d -i/);
     // the folder exists before tar writes into it, every time (the cleanup at the end removes it)
     expect(text("restore-drill")).toContain("rm -rf ~/restore && mkdir -p ~/restore && rage -d -i ~/bloc-backup-key.txt");
-    expect(text("restore-drill")).toContain("rm -rf ~/restore)");
+    // bloc SEC-BACKUP-1b: the downloaded name is not guessed (the browser adds daily_ or " (1)"), and the cleanup removes every downloaded backup
+    const drill = lines("restore-drill").join("\n");
+    expect(drill).toContain('F=$(ls -t ~/storage/downloads/*.tar.gz*.age* | head -1); echo "$F"; rm -rf ~/restore && mkdir -p ~/restore && rage -d -i ~/bloc-backup-key.txt "$F" | tar -xz -C ~/restore');
+    expect(drill).not.toContain("<קובץ>");
+    expect(drill).toContain("rm -rf ~/restore; rm -f ~/storage/downloads/*.tar.gz*.age*");
+    // a value in the wrong variable: the config check says which and what; a private key goes out of Vercel at once
+    const wrong = lines("backup-failed").find((l) => l.startsWith('"לא תקין" בבדיקת ההגדרות'));
+    expect(wrong).toContain("מפתח age בשם הדלי");
+    expect(wrong).toContain("מפתח פרטי באחד המשתנים — מוחקים אותו מ-Vercel מיד");
     // decision 828: at least every 21 days; the key tail is checked first
     expect(playbook("restore-drill")!.when).toContain("21 יום");
     expect(text("restore-drill")).not.toContain("35 יום");
