@@ -56,7 +56,29 @@ export type AIRead = {
   failed: string[];
 };
 
-type Reads = { overview: OverviewRead; live: LiveRead; analytics: AnalyticsRead; ai: AIRead };
+/** bloc PAY-HYP-2b (1114): מה שהמסכים של "משלמים והחזרים" מקבלים (lib/billing/blocPayers ב-bloc). */
+export type PayerDue = {
+  dueAgorot: number | null; refundedAgorot: number; unit: "days" | "units" | "hours"; used: number | null; total: number | null
+  reason: "unknown" | "expired" | "refunded" | "ended" | "not_applied" | null;
+};
+export type PayerOwnerType = "building" | "management_company" | "user";
+export type PayerRow = {
+  ownerType: PayerOwnerType; ownerId: string; name: string | null;
+  live: { planId: string; plan: string; status: string; until: string | null; cancelRequested: boolean } | null;
+  paidAgorot: number; refundedAgorot: number; dueAgorot: number; dueUnknown: boolean;
+  orders: number; lastPaidAt: string | null;
+  kinds: Partial<Record<"subscription" | "ai_topup" | "boost", number>>;
+};
+export type PayerOrder = {
+  id: string; kind: "subscription" | "renewal" | "ai_topup" | "boost"; label: string; amountAgorot: number; paidAt: string | null;
+  tx: string | null; invoice: string | null; prorated: boolean; coversFrom: string | null; coversUntil: string | null;
+  due: PayerDue;
+  refunds: { id: string; amountAgorot: number; hypRef: string; effect: "ended" | "kept"; note: string; actor: string; at: string }[];
+};
+export type PayersRead = { payers: PayerRow[]; partial: boolean; failed: string[] };
+export type PayerRead = { payer: PayerRow | null; orders: PayerOrder[]; card: { last4: string | null; tokef: string | null } | null; failed: string[] };
+
+type Reads = { overview: OverviewRead; live: LiveRead; analytics: AnalyticsRead; ai: AIRead; bloc_payers: PayersRead; bloc_payer: PayerRead };
 export type PanelRead = keyof Reads;
 
 export type ReadResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -69,6 +91,10 @@ const SHAPE: Record<PanelRead, (d: Record<string, unknown>) => boolean> = {
     && isObj(d.names) && isObj(d.stats) && Array.isArray(d.failed),
   ai: (d) => typeof d.missing === "boolean" && (d.overview === null || (isObj(d.overview) && Array.isArray((d.overview as Record<string, unknown>).weeks)
     && Array.isArray((d.overview as Record<string, unknown>).buildings))) && isObj(d.names) && Array.isArray(d.failed),
+  bloc_payers: (d) => Array.isArray(d.payers) && typeof d.partial === "boolean" && Array.isArray(d.failed)
+    && (d.payers as unknown[]).every((p) => isObj(p) && typeof p.ownerId === "string" && typeof p.paidAgorot === "number"),
+  bloc_payer: (d) => (d.payer === null || isObj(d.payer)) && Array.isArray(d.orders) && (d.card === null || isObj(d.card)) && Array.isArray(d.failed)
+    && (d.orders as unknown[]).every((o) => isObj(o) && typeof o.id === "string" && isObj(o.due) && Array.isArray(o.refunds)),
   analytics: (d) => Array.isArray(d.topBuildings) && isObj(d.buildings) && isObj((d.buildings as Record<string, unknown>).byPlan) && isObj(d.payments)
     && isObj((d.payments as Record<string, unknown>).byStatus) && isObj(d.tickets) && Array.isArray(d.revenueByMonth) && Array.isArray(d.growthByMonth)
     && isObj(d.tenantsByStatus) && Array.isArray(d.failed),

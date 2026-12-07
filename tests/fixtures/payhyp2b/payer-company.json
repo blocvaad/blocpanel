@@ -1,0 +1,48 @@
+{
+  "payer": {
+    "ownerType": "management_company",
+    "ownerId": "c0000000-0000-4000-8000-000000000001",
+    "name": "ניהול בע\"מ",
+    "live": {
+      "planId": "mgmt_start",
+      "plan": "bloc ניהול (Team)",
+      "status": "active",
+      "until": "2027-01-05T08:00:00.000Z",
+      "cancelRequested": false
+    },
+    "paidAgorot": 84900,
+    "refundedAgorot": 0,
+    "dueAgorot": 0,
+    "dueUnknown": true,
+    "orders": 1,
+    "lastPaidAt": "2026-12-05T08:00:00.000Z",
+    "kinds": {
+      "subscription": 1
+    }
+  },
+  "orders": [
+    {
+      "id": "e0000000-0000-4000-8000-000000000004",
+      "kind": "renewal",
+      "label": "bloc ניהול (Team) · חידוש",
+      "amountAgorot": 84900,
+      "paidAt": "2026-12-05T08:00:00.000Z",
+      "tx": "0004",
+      "invoice": null,
+      "prorated": false,
+      "coversFrom": null,
+      "coversUntil": null,
+      "due": {
+        "dueAgorot": null,
+        "refundedAgorot": 0,
+        "unit": "days",
+        "used": null,
+        "total": null,
+        "reason": "unknown"
+      },
+      "refunds": []
+    }
+  ],
+  "card": null,
+  "failed": []
+}

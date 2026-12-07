@@ -1,0 +1,104 @@
+{
+  "payer": {
+    "ownerType": "building",
+    "ownerId": "b0000000-0000-4000-8000-000000000001",
+    "name": "הרצל 5",
+    "live": {
+      "planId": "large",
+      "plan": "Plus",
+      "status": "active",
+      "until": "2027-01-01T08:00:00.000Z",
+      "cancelRequested": false
+    },
+    "paidAgorot": 12639,
+    "refundedAgorot": 330,
+    "dueAgorot": 10213,
+    "dueUnknown": false,
+    "orders": 3,
+    "lastPaidAt": "2026-12-07T07:00:00.000Z",
+    "kinds": {
+      "subscription": 2,
+      "ai_topup": 1
+    }
+  },
+  "orders": [
+    {
+      "id": "e0000000-0000-4000-8000-000000000002",
+      "kind": "subscription",
+      "label": "Plus · שדרוג (ההפרש)",
+      "amountAgorot": 4839,
+      "paidAt": "2026-12-07T07:00:00.000Z",
+      "tx": "0002",
+      "invoice": null,
+      "prorated": true,
+      "coversFrom": "2026-12-07T07:00:00.000Z",
+      "coversUntil": "2027-01-01T08:00:00.000Z",
+      "due": {
+        "dueAgorot": 4645,
+        "refundedAgorot": 0,
+        "unit": "days",
+        "used": 1,
+        "total": 25,
+        "reason": null
+      },
+      "refunds": []
+    },
+    {
+      "id": "e0000000-0000-4000-8000-000000000003",
+      "kind": "ai_topup",
+      "label": "חבילת AI · 1,000 יחידות",
+      "amountAgorot": 1900,
+      "paidAt": "2026-12-02T08:00:00.000Z",
+      "tx": "0003",
+      "invoice": null,
+      "prorated": false,
+      "coversFrom": null,
+      "coversUntil": null,
+      "due": {
+        "refundedAgorot": 330,
+        "unit": "units",
+        "used": 300,
+        "total": 1000,
+        "dueAgorot": 1000,
+        "reason": null
+      },
+      "refunds": [
+        {
+          "id": "r1",
+          "amountAgorot": 330,
+          "hypRef": "R1",
+          "effect": "kept",
+          "note": "goodwill for a slow week",
+          "actor": "staff@bloc.co.il",
+          "at": "2026-12-03T08:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "e0000000-0000-4000-8000-000000000001",
+      "kind": "subscription",
+      "label": "Core",
+      "amountAgorot": 5900,
+      "paidAt": "2026-12-01T08:00:00.000Z",
+      "tx": "0001",
+      "invoice": null,
+      "prorated": false,
+      "coversFrom": "2026-12-01T08:00:00.000Z",
+      "coversUntil": "2027-01-01T08:00:00.000Z",
+      "due": {
+        "dueAgorot": 4568,
+        "refundedAgorot": 0,
+        "unit": "days",
+        "used": 7,
+        "total": 31,
+        "reason": null
+      },
+      "refunds": []
+    }
+  ],
+  "card": {
+    "last4": "1234",
+    "tokef": "2912"
+  },
+  "failed": []
+}

@@ -8,14 +8,14 @@ import type { PanelAdmin } from "@/lib/auth";
 import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
   ScrollText, Settings, LogOut, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
-  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star, Film,
+  BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star, Film, Receipt,
 } from "lucide-react";
-import { NAV_GROUPS, badgeCount, type NavCounts } from "@/lib/nav";
+import { NAV_GROUPS, activeHref, badgeCount, type NavCounts } from "@/lib/nav";
 import { can } from "@/lib/permissions";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
-  Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet, BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, Film,
+  Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet, Receipt, BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, Film,
   LayoutTemplate, Activity, FileText, Sparkles, Star,
 };
 
@@ -23,6 +23,7 @@ interface Props { admin: PanelAdmin; isOpen: boolean; onClose: () => void; }
 
 export default function Sidebar({ admin, isOpen, onClose }: Props) {
   const pathname = usePathname();
+  const activeNav = activeHref(pathname);
   const [counts, setCounts] = useState<NavCounts | null>(null);
   useEffect(() => {
     let alive = true;
@@ -84,7 +85,7 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
               </div>
               {items.map(({ href, label, icon, badge }) => {
                 const Icon = ICONS[icon] ?? LayoutDashboard;
-                const active = pathname.startsWith(href);
+                const active = href === activeNav;
                 const n = badgeCount(badge, counts);
                 return (
                   <Link key={href} href={href} style={{

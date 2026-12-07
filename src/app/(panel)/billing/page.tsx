@@ -2,6 +2,7 @@
 // חיוב ומנויים — מבט סופר-אדמין על חיוב הפלטפורמה (בניינים → bloc).
 // קריאה בלבד. אין "סמן כשולם": תשלום מאושר רק ע"י PayPlus דרך ה-webhook.
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { RefreshCw, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { anyPlanLabel } from "@/lib/plans";
 import { BillingTasks, BillingRefunds, StuckEvents, type BillingTask, type BillingRefund, type ResolveFn, type StuckEvent, type CloseStuckFn } from "@/components/ui/BillingTasks";
@@ -85,6 +86,8 @@ export default function BillingPage() {
     <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h1 style={{ fontSize: "22px", fontWeight: 800 }}>חיוב ומנויים</h1>
+        {/* bloc PAY-HYP-2b (1113–1114): מי שילם ל-bloc ב-Hyp, כמה נוצל וכמה מגיע — ורישום החזר */}
+        <Link href="/billing/payers" data-billing-payers-link="" style={{ marginInlineStart: "auto", marginInlineEnd: "8px", fontSize: "13px", fontWeight: 700 }}>משלמים והחזרים</Link>
         <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
           <RefreshCw size={14}/> רענון
         </button>

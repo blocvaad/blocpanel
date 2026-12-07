@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { NAV_GROUPS, pageTitle } from "../nav";
+import { NAV_GROUPS, pageTitle, activeHref } from "../nav";
 import { can } from "../permissions";
 
 const PAGES = join(process.cwd(), "src/app/(panel)");
@@ -17,6 +17,16 @@ describe("nav — grouped sidebar", () => {
   it("money pages require payments.read", () => {
     for (const h of ["/money", "/payments", "/debt", "/collection"]) expect(items.find((i) => i.href === h)?.permission).toBe("payments.read");
     expect(items.find((i) => i.href === "/billing")?.superadminOnly).toBe(true);
+    // bloc PAY-HYP-2b: who paid bloc, what they used, what is due — money of bloc, the same as the billing page
+    expect(items.find((i) => i.href === "/billing/payers")?.superadminOnly).toBe(true);
+    expect(pageTitle("/billing/payers")).toBe("משלמים והחזרים");
+  });
+  it("one active item: the longest href that matches (bloc PAY-HYP-2b: /billing/payers does not light /billing too)", () => {
+    expect(activeHref("/billing/payers")).toBe("/billing/payers");
+    expect(activeHref("/billing")).toBe("/billing");
+    expect(activeHref("/buildings/123/report")).toBe("/buildings");
+    expect(activeHref("/billingx")).toBeNull();
+    expect(activeHref("/")).toBeNull();
   });
   it("pageTitle uses the longest matching prefix", () => {
     expect(pageTitle("/buildings/123/report")).toBe("בניינים");

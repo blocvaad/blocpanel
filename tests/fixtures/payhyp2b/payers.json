@@ -1,0 +1,85 @@
+{
+  "payers": [
+    {
+      "ownerType": "building",
+      "ownerId": "b0000000-0000-4000-8000-000000000001",
+      "name": "הרצל 5",
+      "live": {
+        "planId": "large",
+        "plan": "Plus",
+        "status": "active",
+        "until": "2027-01-01T08:00:00.000Z",
+        "cancelRequested": false
+      },
+      "paidAgorot": 12639,
+      "refundedAgorot": 330,
+      "dueAgorot": 10213,
+      "dueUnknown": false,
+      "orders": 3,
+      "lastPaidAt": "2026-12-07T07:00:00.000Z",
+      "kinds": {
+        "subscription": 2,
+        "ai_topup": 1
+      }
+    },
+    {
+      "ownerType": "user",
+      "ownerId": "a0000000-0000-4000-8000-000000000001",
+      "name": "דנה",
+      "live": null,
+      "paidAgorot": 1500,
+      "refundedAgorot": 0,
+      "dueAgorot": 1000,
+      "dueUnknown": false,
+      "orders": 1,
+      "lastPaidAt": "2026-12-06T08:00:00.000Z",
+      "kinds": {
+        "boost": 1
+      }
+    },
+    {
+      "ownerType": "management_company",
+      "ownerId": "c0000000-0000-4000-8000-000000000001",
+      "name": "ניהול בע\"מ",
+      "live": {
+        "planId": "mgmt_start",
+        "plan": "bloc ניהול (Team)",
+        "status": "active",
+        "until": "2027-01-05T08:00:00.000Z",
+        "cancelRequested": false
+      },
+      "paidAgorot": 84900,
+      "refundedAgorot": 0,
+      "dueAgorot": 0,
+      "dueUnknown": true,
+      "orders": 1,
+      "lastPaidAt": "2026-12-05T08:00:00.000Z",
+      "kinds": {
+        "subscription": 1
+      }
+    },
+    {
+      "ownerType": "building",
+      "ownerId": "b0000000-0000-4000-8000-000000000002",
+      "name": "בן גוריון 12",
+      "live": {
+        "planId": "building",
+        "plan": "Core",
+        "status": "active",
+        "until": "2027-01-01T08:00:00.000Z",
+        "cancelRequested": false
+      },
+      "paidAgorot": 4667,
+      "refundedAgorot": 0,
+      "dueAgorot": 4667,
+      "dueUnknown": false,
+      "orders": 1,
+      "lastPaidAt": "2026-12-04T07:00:00.000Z",
+      "kinds": {
+        "subscription": 1
+      }
+    }
+  ],
+  "partial": false,
+  "failed": []
+}

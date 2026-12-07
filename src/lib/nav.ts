@@ -44,6 +44,8 @@ export const NAV_GROUPS: NavGroup[] = [
     // bloc LAUNCH-3a (שלב 11, החלטות 782, 786): הקבלות שהוועדים הנפיקו והחשבוניות שעסקים נתנו — לבירור תלונה
     { href: "/documents", label: "מסמכים",       icon: "FileText",    permission: "documents.read" },
     { href: "/billing",  label: "מנויים ל-bloc", icon: "Wallet",      superadminOnly: true },
+    // bloc PAY-HYP-2b (1113–1114): מי שילם ל-bloc ב-Hyp, כמה נוצל, כמה מגיע — ורישום החזר שנעשה בפורטל של Hyp
+    { href: "/billing/payers", label: "משלמים והחזרים", icon: "Receipt", superadminOnly: true },
   ]},
   { title: "תקשורת", items: [
     { href: "/broadcast", label: "הודעות לבניינים", icon: "Send", permission: "broadcast.send" },
@@ -73,6 +75,16 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** כותרת לסרגל העליון — הפריט עם ה-prefix הארוך ביותר שמתאים לנתיב. */
+/** הפריט הפעיל בתפריט: הכתובת הארוכה ביותר שמתאימה (בדיוק, או כתחילית של נתיב) — "/billing/payers" לא מדליק גם את "/billing". */
+export function activeHref(pathname: string): string | null {
+  let best: string | null = null;
+  for (const g of NAV_GROUPS) for (const it of g.items) {
+    const hit = pathname === it.href || pathname.startsWith(it.href + "/");
+    if (hit && (!best || it.href.length > best.length)) best = it.href;
+  }
+  return best;
+}
+
 export function pageTitle(pathname: string): string {
   let best: { href: string; label: string } | null = null;
   for (const g of NAV_GROUPS) for (const it of g.items) {

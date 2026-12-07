@@ -106,3 +106,28 @@ describe("the months", () => {
     expect(Object.values(out)).toEqual([1, 5]);
   });
 });
+
+describe("bloc PAY-HYP-2b — the payers reads (משלמים והחזרים)", () => {
+  const payer = { ownerType: "building", ownerId: "b1", name: "הרצל 5", live: null, paidAgorot: 5900, refundedAgorot: 0, dueAgorot: 4646, dueUnknown: false, orders: 1, lastPaidAt: null, kinds: {} };
+  const ord = { id: "o1", kind: "subscription", label: "Core", amountAgorot: 5900, paidAt: null, tx: null, invoice: null, prorated: false, coversFrom: null, coversUntil: null,
+    due: { dueAgorot: null, refundedAgorot: 0, unit: "days", used: null, total: null, reason: "unknown" }, refunds: [] };
+  const read = (name: "bloc_payers" | "bloc_payer", data: unknown, params: Record<string, unknown> = {}) =>
+    readBloc(name, params, actor, opts(fake(200, { ok: true, read: name, data }).fetchImpl));
+  it("the list: payers with an id and an amount, partial, failed — a cut part is a failure, not an empty list", async () => {
+    expect(await read("bloc_payers", { payers: [payer], partial: false, failed: [] })).toMatchObject({ ok: true });
+    expect(await read("bloc_payers", { payers: [], partial: true, failed: ["refunds"] })).toMatchObject({ ok: true });
+    expect(await read("bloc_payers", { payers: [payer], failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    expect(await read("bloc_payers", { payers: [{ ...payer, paidAgorot: "59" }], partial: false, failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    expect(await read("bloc_payers", { partial: false, failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+  });
+  it("one payer: the payer (or null), the payments with what is due and the refunds, the card (or null)", async () => {
+    const params = { owner_type: "building", owner_id: "b0000000-0000-4000-8000-000000000001" };
+    const f = fake(200, { ok: true, read: "bloc_payer", data: { payer, orders: [ord], card: null, failed: [] } });
+    expect(await readBloc("bloc_payer", params, actor, opts(f.fetchImpl))).toMatchObject({ ok: true });
+    expect(JSON.parse(String(f.calls[0].init.body))).toEqual({ read: "bloc_payer", actor, ...params });
+    expect(await read("bloc_payer", { payer: null, orders: [], card: null, failed: [] })).toMatchObject({ ok: true });
+    expect(await read("bloc_payer", { payer, orders: [{ ...ord, due: null }], card: null, failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    expect(await read("bloc_payer", { payer, orders: [{ ...ord, refunds: undefined }], card: null, failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+    expect(await read("bloc_payer", { payer, orders: [], failed: [] })).toMatchObject({ ok: false, code: "BAD_SHAPE" });
+  });
+});

@@ -1,0 +1,48 @@
+{
+  "payer": {
+    "ownerType": "building",
+    "ownerId": "b0000000-0000-4000-8000-000000000002",
+    "name": "בן גוריון 12",
+    "live": {
+      "planId": "building",
+      "plan": "Core",
+      "status": "active",
+      "until": "2027-01-01T08:00:00.000Z",
+      "cancelRequested": false
+    },
+    "paidAgorot": 4667,
+    "refundedAgorot": 0,
+    "dueAgorot": 4667,
+    "dueUnknown": false,
+    "orders": 1,
+    "lastPaidAt": "2026-12-04T07:00:00.000Z",
+    "kinds": {
+      "subscription": 1
+    }
+  },
+  "orders": [
+    {
+      "id": "e0000000-0000-4000-8000-000000000007",
+      "kind": "subscription",
+      "label": "Plus · שדרוג (ההפרש)",
+      "amountAgorot": 4667,
+      "paidAt": "2026-12-04T07:00:00.000Z",
+      "tx": "0007",
+      "invoice": null,
+      "prorated": true,
+      "coversFrom": "2026-12-04T07:00:00.000Z",
+      "coversUntil": "2027-01-01T08:00:00.000Z",
+      "due": {
+        "dueAgorot": 4667,
+        "refundedAgorot": 0,
+        "unit": "days",
+        "used": 0,
+        "total": null,
+        "reason": "not_applied"
+      },
+      "refunds": []
+    }
+  ],
+  "card": null,
+  "failed": []
+}

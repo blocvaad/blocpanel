@@ -1,0 +1,42 @@
+{
+  "payer": {
+    "ownerType": "user",
+    "ownerId": "a0000000-0000-4000-8000-000000000001",
+    "name": "דנה",
+    "live": null,
+    "paidAgorot": 1500,
+    "refundedAgorot": 0,
+    "dueAgorot": 1000,
+    "dueUnknown": false,
+    "orders": 1,
+    "lastPaidAt": "2026-12-06T08:00:00.000Z",
+    "kinds": {
+      "boost": 1
+    }
+  },
+  "orders": [
+    {
+      "id": "e0000000-0000-4000-8000-000000000005",
+      "kind": "boost",
+      "label": "הקפצה ל-3 ימים",
+      "amountAgorot": 1500,
+      "paidAt": "2026-12-06T08:00:00.000Z",
+      "tx": "0005",
+      "invoice": null,
+      "prorated": false,
+      "coversFrom": null,
+      "coversUntil": null,
+      "due": {
+        "dueAgorot": 1000,
+        "refundedAgorot": 0,
+        "unit": "hours",
+        "used": 24,
+        "total": 72,
+        "reason": null
+      },
+      "refunds": []
+    }
+  ],
+  "card": null,
+  "failed": []
+}
