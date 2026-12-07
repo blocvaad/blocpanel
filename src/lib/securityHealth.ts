@@ -17,8 +17,12 @@ export const HEALTH_CHECKS: Record<string, { title: string; fix: string; known?:
 
   // ── תצורת השרת של bloc (משתני סביבה ב-Vercel של bloc) — /api/internal/health ──
   bloc_reachable:              { title: "חיבור לשרת bloc", fix: "ב-Vercel של הפאנל: BLOC_APP_URL = כתובת ה-vercel.app של bloc (לא הדומיין שעובר דרך Cloudflare), ו-PANEL_ACTION_SECRET זהה לזה של bloc. כתובת מוגנת ב-Vercel: גם BLOC_PROTECTION_BYPASS." },
-  bloc_payplus_configured:     { title: "סליקת המנוי (PayPlus) מוגדרת", fix: "PAYPLUS_API_KEY, PAYPLUS_SECRET_KEY, PAYPLUS_PAYMENT_PAGE_UID ב-Vercel של bloc." },
-  bloc_payplus_live:           { title: "סליקת המנוי במצב אמיתי (לא sandbox)", fix: "להסיר PAYPLUS_SANDBOX=true ב-Vercel של bloc." },
+  // bloc PAY-HYP-2 (החלטות 1100, 1109): כל התשלומים ל-bloc (מנויים, קרדיטים ל-AI, הקפצות) במסוף של bloc ב-Hyp. PayPlus — גיבוי בלבד,
+  // כשאין Hyp (עם Hyp bloc שולח אותו ירוק). החיבור החי — חתימה על ₪1, אף כרטיס לא מחויב, פעם ב-10 דקות לכל היותר.
+  bloc_hyp_configured:         { title: "המסוף של bloc ב-Hyp מוגדר (מנויים, קרדיטים, הקפצות)", fix: "BLOC_HYP_MASOF, BLOC_HYP_KEY, BLOC_HYP_PASSP ב-Vercel של bloc (מהפורטל של Hyp, המסוף של bloc), ואז Redeploy." },
+  bloc_hyp_connection:         { title: "חיבור חי למסוף של bloc ב-Hyp", fix: "בפורטל של Hyp, במסוף של bloc: לוודא שה-KEY וה-PassP של המסוף הזה ושה-API פתוח; לעדכן ב-Vercel של bloc ולעשות Redeploy. הבדיקה חוזרת כל 10 דקות." },
+  bloc_payplus_configured:     { title: "PayPlus לתשלומים ל-bloc (גיבוי, רק בלי Hyp)", fix: "רק כשהמסוף של bloc ב-Hyp לא מוגדר: PAYPLUS_API_KEY, PAYPLUS_SECRET_KEY, PAYPLUS_PAYMENT_PAGE_UID ב-Vercel של bloc." },
+  bloc_payplus_live:           { title: "PayPlus במצב אמיתי (לא sandbox)", fix: "להסיר PAYPLUS_SANDBOX=true ב-Vercel של bloc." },
   bloc_webhook_token_secret:   { title: "סוד אימות webhooks של תשלומים", fix: "WEBHOOK_TOKEN_SECRET (32+ תווים) ב-Vercel של bloc." },
   bloc_insecure_webhooks_off:  { title: "webhooks לא מאומתים כבויים", fix: "להסיר ALLOW_INSECURE_WEBHOOKS מ-Vercel של bloc." },
   bloc_credentials_encryption: { title: "הצפנת מפתחות הסליקה של הבניינים", fix: "MESHULAM_ENCRYPTION_KEY ב-Vercel של bloc (לא להחליף ערך קיים — המפתחות השמורים מוצפנים בו)." },

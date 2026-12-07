@@ -53,6 +53,8 @@ describe("blocHealthRows (143 — /api/internal/health)", () => {
       "bloc_insecure_webhooks_off", "bloc_credentials_encryption", "bloc_cron_secret", "bloc_admin_2fa_secret",
       "bloc_rate_limit", "bloc_push", "bloc_email", "bloc_queue", "bloc_whatsapp", "bloc_ai", "bloc_backup",
       "bloc_supplier_bank_keys", "bloc_arrival_code_secret",
+      // bloc PAY-HYP-2: המסוף של bloc ב-Hyp והחיבור החי שלו
+      "bloc_hyp_configured", "bloc_hyp_connection",
     ]) expect(HEALTH_CHECKS[k]?.title, k).toBeTruthy();
   });
   it("PANEL-PAY א1: the arrival-code secret is optional (known, not a failure); bloc_email needs only RESEND_API_KEY", () => {

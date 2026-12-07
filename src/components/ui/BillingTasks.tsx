@@ -7,7 +7,8 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { anyPlanLabel } from "@/lib/plans";
 import {
-  TASK_KIND_HINT, TASK_KIND_LABELS, GENERIC_TASK_LABEL, GENERIC_TASK_HINT, RENEWAL_REASON_TEXT, STUCK_READ_FAILED_TEXT, type TaskDetail, REFUND_KIND_LABELS, REFUND_CLASS_LABELS, REFUND_OUTCOME_LABELS, REFUND_PRODUCT_LABELS,
+  TASK_KIND_HINT, TASK_KIND_LABELS, GENERIC_TASK_LABEL, RENEWAL_REASON_TEXT, STUCK_READ_FAILED_TEXT, type TaskDetail, REFUND_KIND_LABELS, REFUND_CLASS_LABELS, REFUND_OUTCOME_LABELS, REFUND_PRODUCT_LABELS,
+  taskHint, hypReasonText,
 } from "@/lib/billing";
 
 export type BillingTask = {
@@ -70,6 +71,8 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
   // BILL-1b: משימות שנסגרות רק ב"עצרתי" (עצירה ידנית; הוראה ישנה אחרי שדרוג) — לא "סגירה בלי טיפול".
   const isOldStop = t.kind === "stop_old_recurring";
   const closesWithStopped = isStop || isOldStop;
+  // bloc PAY-HYP-2: משימה מהמסוף של bloc ב-Hyp — הסיבה וההוראה של Hyp, לא של PayPlus
+  const hyp = t.detail?.provider === "hyp";
   const valid = noteOk(note);
 
   const submit = async (action: "done" | "dismiss") => {
@@ -85,6 +88,7 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
       <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ display: "flex", gap: "8px", alignItems: "center", fontWeight: 700, fontSize: "14px" }}>
           <AlertTriangle size={15} color={closesWithStopped ? "#ef4444" : "#eab308"} /> {t.kind_label || TASK_KIND_LABELS[t.kind] || GENERIC_TASK_LABEL}
+          {hyp && <span data-task-provider="hyp" style={{ fontSize: "11px", fontWeight: 700, border: "1px solid var(--border)", borderRadius: "6px", padding: "1px 6px", color: "var(--text-2)" }}>Hyp · המסוף של bloc</span>}
         </span>
         <span style={{ fontSize: "12px", color: "var(--text-3)" }}>נפתחה {when(t.created_at)}</span>
       </div>
@@ -112,17 +116,20 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
         )}
         {t.kind === "renewal_missing" && t.detail?.reason && (
           <div data-task-detail="renewal_missing" style={{ marginTop: "4px", color: "var(--text-2)" }}>
-            {RENEWAL_REASON_TEXT[t.detail.reason] ?? "סיבה: " + t.detail.reason}
+            {hyp ? hypReasonText(t.detail.reason) : RENEWAL_REASON_TEXT[t.detail.reason] ?? "סיבה: " + t.detail.reason}
           </div>
         )}
         {t.kind === "charge_not_applied" && t.detail && (
           <div data-task-detail="charge_not_applied" style={{ marginTop: "4px", color: "var(--text-2)" }}>
-            {t.detail.amount != null && <>סכום שחויב: <b>{chargedText(t.detail.amount)}</b></>}
+            {hyp && t.detail.reason && <div data-task-reason>{hypReasonText(t.detail.reason)}</div>}
+            {t.detail.amount != null && <>{hyp && t.detail.reason === "unknown_outcome" ? "סכום החיוב (ייתכן שחויב)" : "סכום שחויב"}: <b>{chargedText(t.detail.amount)}</b></>}
+            {t.detail.expected != null && t.detail.expected !== t.detail.amount ? <> · סכום ההזמנה: <b>{chargedText(t.detail.expected)}</b></> : null}
             {t.detail.tx ? <> · עסקה: <bdi dir="ltr">{t.detail.tx}</bdi></> : null}
+            {t.detail.order ? <> · הזמנה (Order ב-Hyp): <bdi dir="ltr" data-task-order>{t.detail.order}</bdi></> : null}
             {t.detail.status ? <> · סטטוס: <bdi dir="ltr">{t.detail.status}</bdi></> : null}
           </div>
         )}
-        {!closesWithStopped && <div style={{ color: "var(--text-3)" }}>{TASK_KIND_HINT[t.kind] ?? GENERIC_TASK_HINT}</div>}
+        {!closesWithStopped && <div data-task-hint style={{ color: "var(--text-3)" }}>{taskHint(t.kind, t.detail)}</div>}
       </div>
       {canManage ? (
         <div style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "8px" }}>

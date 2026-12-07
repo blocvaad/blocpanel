@@ -164,23 +164,78 @@ export const RENEWAL_REASON_TEXT: Record<string, string> = {
   deferred_first_charge_missing: "החיוב הראשון של המסלול החדש היה אמור להגיע בסוף התקופה ששולמה, ולא הגיע.",
 };
 
-/** מה שמותר לצאת מ-payload של משימה: רשימה לבנה בלבד (ב-payload יש גם uid של הוראת קבע). סכום בשקלים (cb.amount של bloc). */
-export type TaskDetail = { reason?: string; tx?: string; amount?: number; status?: string };
+/**
+ * מה שמותר לצאת מ-payload של משימה: רשימה לבנה בלבד (ב-payload יש גם uid של הוראת קבע). סכום בשקלים (cb.amount של bloc).
+ * bloc PAY-HYP-2 (החלטות 1101, 1105): משימות של המסוף של bloc ב-Hyp מסומנות provider: 'hyp', עם הסיבה (גם בחיוב שלא נרשם), מספר
+ * ההזמנה (ה-Order שמופיע בפורטל של Hyp) והסכום שציפינו לו. בלי מזהה משתמש ובלי טוקן — לא יוצאים מכאן.
+ */
+export type TaskDetail = {
+  reason?: string; tx?: string; amount?: number; status?: string
+  provider?: "hyp"; order?: string; expected?: number; product?: string
+};
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PRODUCTS = new Set(["subscription", "ai_topup", "boost", "renewal"]);
 export function taskDetail(kind: string, payload: unknown): TaskDetail | null {
   if (kind !== "renewal_missing" && kind !== "charge_not_applied") return null;
   if (!payload || typeof payload !== "object") return null;
   const p = payload as Record<string, unknown>;
   const out: TaskDetail = {};
   const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.slice(0, 120) : typeof v === "number" ? String(v) : undefined);
+  const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+  const hyp = p.provider === "hyp";
+  if (hyp) out.provider = "hyp";
+  const reason = str(p.reason);
   if (kind === "renewal_missing") {
-    const reason = str(p.reason); if (reason) out.reason = reason;
+    if (reason) out.reason = reason;
     return out;
   }
+  if (hyp && reason) out.reason = reason;
   const tx = str(p.tx); if (tx) out.tx = tx;
   const status = str(p.status); if (status) out.status = status;
-  const amount = typeof p.amount === "number" ? p.amount : typeof p.amount === "string" && p.amount.trim() !== "" ? Number(p.amount) : NaN;
+  // Hyp: בהחזרה מהדף נרשמים paid / expected; בחידוש — amount
+  const amount = num(p.amount ?? (hyp ? p.paid : undefined));
   if (Number.isFinite(amount)) out.amount = amount;
+  if (hyp) {
+    const expected = num(p.expected); if (Number.isFinite(expected)) out.expected = expected;
+    if (typeof p.order === "string" && UUID_RE.test(p.order)) out.order = p.order.toLowerCase();
+    if (typeof p.product === "string" && PRODUCTS.has(p.product)) out.product = p.product;
+  }
   return out;
+}
+
+/** bloc PAY-HYP-2: מה לעשות במשימה של המסוף של bloc ב-Hyp (במקום ההוראה של PayPlus). */
+export const HYP_TASK_HINT: Record<string, string> = {
+  renewal_missing: "החידוש החודשי במסוף של bloc ב-Hyp לא עבר — לבדוק בפורטל של Hyp (המסוף של bloc), לטפל ולסגור עם תיעוד.",
+  charge_not_applied: "Hyp חייב במסוף של bloc, והמערכת לא רשמה את החיוב — לחפש בפורטל של Hyp לפי מספר העסקה או ההזמנה, לפעול (החזר או הפעלה ידנית) ולסגור עם תיעוד.",
+};
+
+/** ההוראה למשימה: של Hyp כשהמשימה מהמסוף של bloc, אחרת של PayPlus; סוג לא מוכר — כללי. */
+export function taskHint(kind: string, detail?: TaskDetail | null): string {
+  if (detail?.provider === "hyp" && HYP_TASK_HINT[kind]) return HYP_TASK_HINT[kind];
+  return TASK_KIND_HINT[kind] ?? GENERIC_TASK_HINT;
+}
+
+/** bloc PAY-HYP-2: הסיבות של המשימות מהמסוף של bloc ב-Hyp, במשפט. */
+export const HYP_REASON_TEXT: Record<string, string> = {
+  no_card: "אין כרטיס שמור (הטוקן לא נשמר או בוטל), ולכן לא חויב. הוועד קיבל הודעה ויכול לשלם בדף; בלי תשלום — ימי חסד ואז צפייה בלבד.",
+  unknown_outcome: "Hyp לא ענה בבירור על החיוב החודשי — ייתכן שחויב. לבדוק בפורטל של Hyp לפי מספר ההזמנה; bloc לא תנסה שוב לבד לתקופה הזו.",
+  apply_failed: "החיוב החודשי עבר ב-Hyp ולא נרשם (תקלה במסד) — לרשום ידנית או להחזיר.",
+  not_applied: "החיוב עבר, אבל המנוי לא יכול לקבל אותו (בוטל או השתנה) — לבדוק ולהחזיר.",
+  stale: "החיוב עבר, אבל המנוי כבר במצב אחר — לבדוק ולהחזיר.",
+  amount_mismatch: "הסכום ששולם שונה מהסכום של ההזמנה — שום דבר לא הופעל. להחזיר או להשלים.",
+  second_payment: "שולם פעמיים על אותו דף — המנוי הופעל פעם אחת; להחזיר את התשלום השני.",
+  tx_on_another_order: "אותה עסקה כבר רשומה על הזמנה אחרת — לבדוק בפורטל של Hyp.",
+  subscription_missing: "המנוי של ההזמנה לא נמצא — לבדוק ולהחזיר.",
+};
+
+/** הסיבה של משימת Hyp במשפט; קוד שדחה Hyp, חבילת AI והקפצה — עם הפרט שלהם. */
+export function hypReasonText(reason: string): string {
+  if (HYP_REASON_TEXT[reason]) return HYP_REASON_TEXT[reason];
+  const rejected = /^hyp_rejected_(\w{1,10})$/.exec(reason);
+  if (rejected) return `Hyp דחה את בקשת החיוב (קוד ${rejected[1]}) — לבדוק את הרשאות המסוף של bloc בפורטל של Hyp (טוקן, API). bloc תנסה שוב בעוד יומיים, עד 4 פעמים לתקופה.`;
+  if (reason.startsWith("ai_topup_")) return `חבילת AI ששולמה ולא הופעלה (${reason.slice(9)}) — לבדוק ולהחזיר או להפעיל ידנית.`;
+  if (reason.startsWith("boost_")) return `הקפצה ששולמה ולא הופעלה (${reason.slice(6)}) — לבדוק ולהחזיר.`;
+  return "סיבה: " + reason;
 }
 
 /** התשובה של POST /api/billing/tasks → משפט. resumed אינו שגיאה: הלקוח חידש לפני שסומנה העצירה. */
