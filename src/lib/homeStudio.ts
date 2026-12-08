@@ -67,16 +67,19 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: tr
   { row: "מקום נוסף אחרי המסך העליון", slot: "after_tiles", ghost: true },
   { row: '"עכשיו בבניין"', slot: "after_event" },
   // bloc HOME-15b (04/12, החלטה 1012): מזג האוויר ושאלת היום בשני ריבועים מתחת ל"שלי" ("לטיפול שלך" לוועד). המקומות של
-  // after_question ו-after_happening נשארו (כרטיס שכבר שובץ לא זז), בלי שורה משלהם: אחרי החג ואחרי "מה מבשלים?".
-  { row: '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', slot: "after_main" },
+  // after_question ו-after_happening נשארו (כרטיס שכבר שובץ לא זז), בלי שורה משלהם: אחרי החג ואחרי "סרטים מומלצים".
+  // bloc HOME-17 (החלטה 1029; MG-S1466, נסגר כאן): "לטיפול שלך" של הוועד מתחת לשני הריבועים — השורה כמו ב-bloc.
+  { row: '"שלי" (דייר), מזג האוויר ושאלת היום, ו"לטיפול שלך" (ועד)', slot: "after_main" },
   // bloc HOME-19 (08/12, החלטה 1147): "בלוק מרקט" בעברית, ומעל החג (המתכונים מתחתיו); המקום שאחריו עלה איתו
   { row: "בלוק מרקט", slot: "after_market" },
   { row: "החג", slot: "after_holiday" },
   { row: "מקום נוסף אחרי החג", slot: "after_question", ghost: true },
-  // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים"
-  { row: '"סרטים מומלצים" ו"מה מבשלים?"', slot: "after_weekly" },
-  { row: 'מקום נוסף אחרי "מה מבשלים?"', slot: "after_happening", ghost: true },
-  { row: "מדד הבניין", slot: "after_progress" },
+  // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים". bloc HOME-20 (08/12, החלטה 1167): "מה מבשלים?"
+  // עלה מעל הסרטים — המקומות לא זזו, רק השמות (כמו ב-bloc lib/homeStudio/model).
+  { row: '"מה מבשלים?" ו"סרטים מומלצים"', slot: "after_weekly" },
+  { row: 'מקום נוסף אחרי "סרטים מומלצים"', slot: "after_happening", ghost: true },
+  // bloc HOME-17 (החלטה 1029; MG-S1466): "השכנים ממליצים" מעל המדד (המקום לא זז)
+  { row: '"השכנים ממליצים" ומדד הבניין', slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
   top: "בראש המסך, לפני המסך העליון",
@@ -84,12 +87,12 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_tiles: "אחרי המסך העליון (מקום נוסף)",
   after_holiday: "אחרי החג",
   after_event: 'אחרי "עכשיו בבניין"',
-  after_main: 'אחרי "שלי" / "לטיפול שלך" ומזג האוויר ושאלת היום',
+  after_main: 'אחרי "שלי", מזג האוויר ושאלת היום ו"לטיפול שלך"',
   after_question: "אחרי החג (מקום נוסף)",
-  after_weekly: 'אחרי "סרטים מומלצים" ו"מה מבשלים?"',
-  after_happening: 'אחרי "מה מבשלים?" (מקום נוסף)',
+  after_weekly: 'אחרי "מה מבשלים?" ו"סרטים מומלצים"',
+  after_happening: 'אחרי "סרטים מומלצים" (מקום נוסף)',
   after_market: "אחרי בלוק מרקט",
-  after_progress: "אחרי מדד הבניין",
+  after_progress: 'אחרי "השכנים ממליצים" ומדד הבניין',
   end: "שורה חדשה בסוף",
 };
 

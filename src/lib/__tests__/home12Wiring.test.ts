@@ -85,7 +85,16 @@ describe("HOME-12 movies — the log and the words", () => {
 
 describe("HOME-12 recipes — reports on a neighbor's recipe reach the panel (bloc SAFETY-1, source 'recipe')", () => {
   it("the source and its words, like bloc (lib/safety/view SOURCE_LABEL)", () => {
-    expect([...CR_SOURCES]).toEqual(["chat", "post", "response", "market", "market_comment", "recipe"]);
+    expect([...CR_SOURCES]).toEqual(["chat", "post", "response", "market", "market_comment", "recipe", "recipe_comment"]);
     expect(CR_SOURCE_LABEL.recipe).toBe("מתכון של שכן");
+  });
+});
+
+describe("COOK-1 recipe comments — reports on a comment reach the panel (bloc 1171, SQL 290, source 'recipe_comment')", () => {
+  it("the source, its words like bloc (lib/safety/view SOURCE_LABEL), and a filter chip of its own", () => {
+    expect(CR_SOURCE_LABEL.recipe_comment).toBe("תגובה על מתכון");
+    // the list of sources is the one the panel validates against (z.enum) — a report on a comment can be hidden, restored, referred
+    expect(code("src/lib/contentReports.ts")).toContain("const Source = z.enum(CR_SOURCES);");
+    expect(code("src/components/contentReports/ContentReportsClient.tsx")).toContain("{CR_SOURCES.map((s) => <a key={s}");
   });
 });

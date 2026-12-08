@@ -150,7 +150,8 @@ describe("the editor", () => {
     expect(out).toContain('data-phone-slot="after_happening"');
     // bloc HOME-15b (1012): the weather went up to a square under mine — the place stays after "what's cooking", with no row of its own
     // bloc HOME-19 (1147): the market is above the holiday now; the place after "what's cooking" is followed by the score
-    expect(out).toMatch(/data-phone-row="&quot;סרטים מומלצים&quot; ו&quot;מה מבשלים\?&quot;"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="מדד הבניין"/);
+    // bloc HOME-20 (1167): "what's cooking" above the movies — the place after the movies, then "neighbors recommend" and the score (MG-S1466)
+    expect(out).toMatch(/data-phone-row="&quot;מה מבשלים\?&quot; ו&quot;סרטים מומלצים&quot;"[\s\S]*data-phone-slot="after_happening"[\s\S]*data-phone-row="&quot;השכנים ממליצים&quot; ומדד הבניין"/);
     expect(out).not.toContain('data-phone-row="מזג האוויר"');
     expect(out).toContain('data-phone-card="banner"');
     expect(out).toContain("ידעתם?");
@@ -248,13 +249,13 @@ describe("the phone — each shape like bloc", () => {
   it("the frame: 390 / 320 wide; the card after its row; \"end\" is the last row (bloc HOME-11: the emergency row moved to the menu)", () => {
     const f = html(createElement(PhoneFrame, { width: 320, slot: "end", children: createElement("i", { "data-x": "1" }) }));
     expect(f).toContain('data-phone="320"');
-    expect(f).toMatch(/data-phone-row="מדד הבניין"[\s\S]*data-phone-slot="end"/);
+    expect(f).toMatch(/data-phone-row="&quot;השכנים ממליצים&quot; ומדד הבניין"[\s\S]*data-phone-slot="end"/);
     expect(f).not.toContain("שורת החירום");
     // the rows of the bloc home after HOME-15b, in order: no row for the place of the four buttons (they left the home), and none for the
     // places after the daily question and the weather (both went up to two squares under mine)
     const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
-    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', "בלוק מרקט", "החג",
-      '"סרטים מומלצים" ו"מה מבשלים?"', "מדד הבניין"]);
+    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (דייר), מזג האוויר ושאלת היום, ו"לטיפול שלך" (ועד)', "בלוק מרקט", "החג",
+      '"מה מבשלים?" ו"סרטים מומלצים"', '"השכנים ממליצים" ומדד הבניין']);
     // a card in that place sits right after the top screen
     const g = html(createElement(PhoneFrame, { width: 390, slot: "after_tiles", children: createElement("i", { "data-x": "2" }) }));
     expect(g).toMatch(/data-phone-row="המסך העליון[^"]*"[\s\S]*data-x="2"[\s\S]*data-phone-row="&quot;עכשיו בבניין&quot;"/);
