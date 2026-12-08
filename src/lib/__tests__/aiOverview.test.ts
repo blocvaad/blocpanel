@@ -74,6 +74,9 @@ describe("aiOverviewView", () => {
     ]);
     // bloc AI-6 (SQL 279): the natural read-aloud voice has a Hebrew name, like bloc (lib/ai/quota AI_FEATURE_LABEL)
     expect(aiOverviewView(o({ features: { speech: 26, assistant: 4 } }), {}, AI_FEATURE_LABEL).features).toEqual([{ label: "הקראה בקול", credits: "26" }, { label: "שאלות ובקשות לעוזר", credits: "4" }]);
+    // bloc DOCS-1 (SQL 289, decision 1141): reading documents for the archive (and nameplates) has a Hebrew name, like bloc
+    expect(AI_FEATURE_LABEL.doc_read).toBe("קריאת מסמכים לארכיון");
+    expect(aiOverviewView(o({ features: { doc_read: 15 } }), {}, AI_FEATURE_LABEL).features).toEqual([{ label: "קריאת מסמכים לארכיון", credits: "15" }]);
     // bloc AI-7 (986, SQL 280): a drawing on request
     expect(aiOverviewView(o({ features: { image: 16 } }), {}, AI_FEATURE_LABEL).features).toEqual([{ label: "ציורים ב-bloc AI", credits: "16" }]);
     expect(v.models).toEqual([{ model: "gpt-4.1-mini", cost: "$0.80 (₪3)" }, { model: "gpt-4.1", cost: "$0.45 (₪2)" }]);

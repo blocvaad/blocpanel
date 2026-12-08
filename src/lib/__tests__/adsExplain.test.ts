@@ -63,7 +63,7 @@ describe("who, and the verdict", () => {
     expect(at("weird")!.text).toBe("תשובה לא מוכרת מ-bloc.");
   });
   it("the board and the events board are named in the sentence", () => {
-    expect(view({ screen: "market" }, { verdict: "ad", campaigns: [] }).verdict!.text).toBe("יקבל פרסומת בכניסה הבאה ב-bloc Market.");
+    expect(view({ screen: "market" }, { verdict: "ad", campaigns: [] }).verdict!.text).toBe("יקבל פרסומת בכניסה הבאה בבלוק מרקט.");
     expect(view({ screen: "events" }, { verdict: "ad", campaigns: [] }).verdict!.text).toBe("יקבל פרסומת בכניסה הבאה בלוח האירועים.");
   });
 });
@@ -160,7 +160,7 @@ describe("ADS-2א — the slot", () => {
   it("inline: 3 a day, 10 minutes apart", () => {
     expect(at("inline", "capped", "2026-10-13T21:00:00Z")!.verdict!.text).toBe("כבר ראה היום 3 פרסומות ברשימה, המרבי ליום. הבאה מחר ב-00:00.");
     expect(at("inline", "gap")!.verdict!.text).toBe("ראה פרסומת ברשימה לפני פחות מ-10 דקות. הבאה בעוד כמה דקות.");
-    expect(at("inline", "ad", null, { screen: "market" })!.verdict!.text).toBe("יקבל פרסומת ברשימה בכניסה הבאה ב-bloc Market.");
+    expect(at("inline", "ad", null, { screen: "market" })!.verdict!.text).toBe("יקבל פרסומת ברשימה בכניסה הבאה בבלוק מרקט.");
     expect(at("inline", "ad", null, { blockers: ["urgent"] })!.verdict!.text).toBe("לפי הקמפיינים הייתה לו פרסומת ברשימה במסך הבית, אבל מה שלמעלה עוצר אותה.");
     expect(at("inline", "none")!.verdict!.text).toBe("אין קמפיין ברשימה שמתאים לו עכשיו במסך הבית. למטה: מה לא מתאים בכל קמפיין.");
   });

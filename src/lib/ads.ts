@@ -29,11 +29,11 @@ export const PRICING_HINT: Record<Pricing, string> = {
 };
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = { draft: "טיוטה", active: "פעיל", cancelled: "בוטל" };
 export const SCREEN_LABEL: Record<AdScreen, string> = {
-  home: "מסך הבית", market: "bloc Market", events: "לוח האירועים", inbox: "דואר נכנס", announcements: "הודעות הוועד",
+  home: "מסך הבית", market: "בלוק מרקט", events: "לוח האירועים", inbox: "דואר נכנס", announcements: "הודעות הוועד",
 };
 /** "ב…" — עם ה' הידיעה שנבלעת ("בלוח", לא "בהלוח"). */
 export const SCREEN_IN: Record<AdScreen, string> = {
-  home: "במסך הבית", market: "ב-bloc Market", events: "בלוח האירועים", inbox: "בדואר הנכנס", announcements: "בהודעות הוועד",
+  home: "במסך הבית", market: "בבלוק מרקט", events: "בלוח האירועים", inbox: "בדואר הנכנס", announcements: "בהודעות הוועד",
 };
 /**
  * ADS-2ג1 (bloc החלטה 400): אילו מקומות בכל מסך — אותו כלל כמו AD_SCREEN_SLOTS ב-bloc ו-_ad_next (SQL 233). דואר נכנס — פס וכרטיס
@@ -45,7 +45,7 @@ export const SCREEN_SLOTS: Record<AdScreen, readonly AdSlot[]> = {
 };
 export const screenHasSlot = (screen: AdScreen, slot: AdSlot): boolean => (SCREEN_SLOTS[screen] ?? []).includes(slot);
 /** מתחת לבורר המסכים: איפה מופיע כל פורמט. */
-export const SCREENS_HINT = "במסך הבית, ב-bloc Market ובלוח האירועים — כל הפורמטים. בדואר הנכנס — פס, או כרטיס בין ההתראות. בהודעות הוועד — רק כרטיס בין ההודעות, ולא ליד הודעה דחופה.";
+export const SCREENS_HINT = "במסך הבית, בבלוק מרקט ובלוח האירועים — כל הפורמטים. בדואר הנכנס — פס, או כרטיס בין ההתראות. בהודעות הוועד — רק כרטיס בין ההודעות, ולא ליד הודעה דחופה.";
 /** מה מוצג במסך שיש בו רק חלק מהמקומות (בבורר המסכים ובבדיקת משתמש). */
 export const SCREEN_NOTE: Partial<Record<AdScreen, string>> = {
   inbox: "בדואר הנכנס: פס, או כרטיס בין ההתראות (לא על כל המסך, ולא ליד התראת חירום).",

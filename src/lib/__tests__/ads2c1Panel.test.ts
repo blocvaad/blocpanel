@@ -28,8 +28,8 @@ const FORM = (o: Partial<CreativeForm> = {}): CreativeForm => ({
 describe("the places (decision 400)", () => {
   it("five screens, each with its name and its \"in …\"", () => {
     expect(SCREENS).toEqual(["home", "market", "events", "inbox", "announcements"]);
-    expect(SCREENS.map((s) => SCREEN_LABEL[s])).toEqual(["מסך הבית", "bloc Market", "לוח האירועים", "דואר נכנס", "הודעות הוועד"]);
-    expect(SCREENS.map((s) => SCREEN_IN[s])).toEqual(["במסך הבית", "ב-bloc Market", "בלוח האירועים", "בדואר הנכנס", "בהודעות הוועד"]);
+    expect(SCREENS.map((s) => SCREEN_LABEL[s])).toEqual(["מסך הבית", "בלוק מרקט", "לוח האירועים", "דואר נכנס", "הודעות הוועד"]);
+    expect(SCREENS.map((s) => SCREEN_IN[s])).toEqual(["במסך הבית", "בבלוק מרקט", "בלוח האירועים", "בדואר הנכנס", "בהודעות הוועד"]);
     expect(Object.keys(SCREEN_NOTE).sort()).toEqual(["announcements", "inbox"]);
     expect(SCREENS_HINT).toContain("בדואר הנכנס — פס, או כרטיס בין ההתראות");
     expect(SCREENS_HINT).toContain("בהודעות הוועד — רק כרטיס בין ההודעות");

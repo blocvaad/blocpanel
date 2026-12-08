@@ -493,7 +493,7 @@ export default function AdPreview(p: AdPreviewProps) {
     );
     screen = (
       <div style={{ position: "absolute", inset: 0, background: app.bg }}>
-        <AppHeader title="bloc Market" app={app} />
+        <AppHeader title="בלוק מרקט" app={app} />
         <div style={{ padding: "0 12px", display: "flex", flexDirection: "column", gap: "8px" }}>
           {/* the carousel is taller — the list is shown scrolled by one item, so its button is not under the navigation; the coupon
               block (ADS-2ב1) makes the ad taller still — one more item scrolled */}

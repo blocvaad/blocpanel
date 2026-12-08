@@ -43,17 +43,18 @@ describe("the constants — the same explicit values as the bloc test", () => {
     expect([...STUDIO_SHAPES]).toEqual(["banner", "tile", "circles", "carousel", "list", "deck"]);
     // bloc HOME-13 (decisions 956, 959, 973): the order of the home (the same keys): the top screen, (HOME-14: a second place), now in the building,
     // mine / to handle, the holiday under it, the daily question (for the committee above the score), the movie, the weather, the board, the score
-    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_question", "after_weekly", "after_happening", "after_market", "after_progress", "end"]);
+    // bloc HOME-19 (1147): the market went up above the holiday — its place with it
+    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_market", "after_holiday", "after_question", "after_weekly", "after_happening", "after_progress", "end"]);
     expect(HOME_MAP.map((r) => r.slot)).toEqual(STUDIO_SLOTS.slice(0, -1));
     // bloc HOME-14 (982, 979): the four buttons left the home (their place stays, with no row of its own); the movie row is the shelf
-    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "מקום נוסף אחרי המסך העליון", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', "החג",
-      "מקום נוסף אחרי החג", '"סרטים מומלצים" ו"מה מבשלים?"', 'מקום נוסף אחרי "מה מבשלים?"', "bloc Market", "מדד הבניין"]);
+    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "מקום נוסף אחרי המסך העליון", '"עכשיו בבניין"', '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', "בלוק מרקט", "החג",
+      "מקום נוסף אחרי החג", '"סרטים מומלצים" ו"מה מבשלים?"', 'מקום נוסף אחרי "מה מבשלים?"', "מדד הבניין"]);
     // bloc HOME-15b (1012): the weather and the daily question went up to two squares under mine — their places stay, with no row of their own
     expect(HOME_MAP.filter((r) => r.ghost).map((r) => r.slot)).toEqual(["after_tiles", "after_question", "after_happening"]);
     expect([SLOT_LABEL.after_main, SLOT_LABEL.after_question, SLOT_LABEL.after_happening]).toEqual(['אחרי "שלי" / "לטיפול שלך" ומזג האוויר ושאלת היום', "אחרי החג (מקום נוסף)", 'אחרי "מה מבשלים?" (מקום נוסף)']);
     expect([SLOT_LABEL.top, SLOT_LABEL.after_insights, SLOT_LABEL.after_tiles]).toEqual(["בראש המסך, לפני המסך העליון", "אחרי המסך העליון", "אחרי המסך העליון (מקום נוסף)"]);
     expect(SLOT_LABEL.after_weekly).toBe('אחרי "סרטים מומלצים" ו"מה מבשלים?"');
-    expect(SLOT_LABEL.after_market).toBe("אחרי bloc Market");
+    expect(SLOT_LABEL.after_market).toBe("אחרי בלוק מרקט");
     expect([...STUDIO_SOURCES]).toEqual(["manual", "whats_new"]);
     expect([...WHATS_NEW_SHAPES]).toEqual(["deck", "list", "circles"]);
     expect([...STUDIO_STATUSES]).toEqual(["draft", "test", "live", "paused", "archived"]);

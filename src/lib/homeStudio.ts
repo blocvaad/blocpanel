@@ -48,9 +48,10 @@ export function fitCount(shape: StudioShape, n: number): number {
 // המלבן הכחול ("המשימה הבאה" עברה לעוזר), "מדד הבניין" (המדד, היעד והאתגר בכרטיס אחד), ו"השבוע שלך" ירד מהבית: המקום שלו
 // נשאר כמקום נוסף אחרי הלוח. שורת החירום עברה לתפריט הראשי, ולכן אינה עוד השורה האחרונה בבית.
 // bloc HOME-12 (03/12): הסדר החדש של הבית — אותם מפתחות, סדר אחר (כמו bloc lib/homeStudio/model; SLOT_ORDER שם מדרג לפיו).
+// bloc HOME-19 (08/12, החלטה 1147): בלוק מרקט עלה מעל החג — הסדר של המקומות כסדר השורות במסך (כמו ב-bloc lib/homeStudio/model).
 export const STUDIO_SLOTS = [
-  "top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_question",
-  "after_weekly", "after_happening", "after_market", "after_progress", "end",
+  "top", "after_insights", "after_tiles", "after_event", "after_main", "after_market", "after_holiday", "after_question",
+  "after_weekly", "after_happening", "after_progress", "end",
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
 /** השורות של מסך הבית לפי הסדר, והמקום שאחרי כל אחת (bloc app/(main)/page.tsx). "end" — שורה חדשה בסוף. */
@@ -68,12 +69,13 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: tr
   // bloc HOME-15b (04/12, החלטה 1012): מזג האוויר ושאלת היום בשני ריבועים מתחת ל"שלי" ("לטיפול שלך" לוועד). המקומות של
   // after_question ו-after_happening נשארו (כרטיס שכבר שובץ לא זז), בלי שורה משלהם: אחרי החג ואחרי "מה מבשלים?".
   { row: '"שלי" (לוועד: "לטיפול שלך"), ומתחת מזג האוויר ושאלת היום', slot: "after_main" },
+  // bloc HOME-19 (08/12, החלטה 1147): "בלוק מרקט" בעברית, ומעל החג (המתכונים מתחתיו); המקום שאחריו עלה איתו
+  { row: "בלוק מרקט", slot: "after_market" },
   { row: "החג", slot: "after_holiday" },
   { row: "מקום נוסף אחרי החג", slot: "after_question", ghost: true },
   // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים"
   { row: '"סרטים מומלצים" ו"מה מבשלים?"', slot: "after_weekly" },
   { row: 'מקום נוסף אחרי "מה מבשלים?"', slot: "after_happening", ghost: true },
-  { row: "bloc Market", slot: "after_market" },   // bloc MARKET-1 (1091): השם החדש של הלוח
   { row: "מדד הבניין", slot: "after_progress" },
 ];
 export const SLOT_LABEL: Record<StudioSlot, string> = {
@@ -86,7 +88,7 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_question: "אחרי החג (מקום נוסף)",
   after_weekly: 'אחרי "סרטים מומלצים" ו"מה מבשלים?"',
   after_happening: 'אחרי "מה מבשלים?" (מקום נוסף)',
-  after_market: "אחרי bloc Market",
+  after_market: "אחרי בלוק מרקט",
   after_progress: "אחרי מדד הבניין",
   end: "שורה חדשה בסוף",
 };
@@ -126,7 +128,7 @@ export const ICON_LABEL: Record<StudioIcon, string> = {
 // ── קישור (693) ─────────────────────────────────────────────────────────────────
 export const STUDIO_ROUTES: ReadonlyArray<{ path: string; label: string }> = [
   { path: "/chat", label: "צ'אט הבניין" },
-  { path: "/marketplace", label: "bloc Market (הלוח הקהילתי)" },
+  { path: "/marketplace", label: "בלוק מרקט (הלוח הקהילתי)" },
   { path: "/events", label: "אירועים" },
   { path: "/announcements", label: "הודעות הוועד" },
   { path: "/votes", label: "הצבעות" },
@@ -639,7 +641,7 @@ export const STUDIO_TEMPLATES: readonly StudioTemplate[] = [
     ] }) },
   { key: "shortcuts", label: "קיצורי דרך", hint: "ארבעה ריבועים למסכים", shape: "tile",
     build: (ids) => ({ name: "קיצורי דרך", shape: "tile", slot: "after_happening", title: "קיצורי דרך", items: [
-      emptyItem(ids(), { icon: "users", accent: "green", title: "bloc Market", link_kind: "route", route: "/marketplace" }),
+      emptyItem(ids(), { icon: "users", accent: "green", title: "בלוק מרקט", link_kind: "route", route: "/marketplace" }),
       emptyItem(ids(), { icon: "calendar", accent: "pink", title: "אירועים", link_kind: "route", route: "/events" }),
       emptyItem(ids(), { icon: "wrench", accent: "amber", title: "תקלות", link_kind: "route", route: "/services" }),
       emptyItem(ids(), { icon: "home", accent: "brand", title: "מידע על הבניין", link_kind: "route", route: "/building-knowledge" }),

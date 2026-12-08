@@ -47,6 +47,8 @@ export const AI_FEATURE_LABEL: Record<string, string> = {
   speech: "הקראה בקול",
   // bloc AI-7 (החלטה 986, SQL 280): ציור לפי בקשה בתשובה של bloc AI
   image: "ציורים ב-bloc AI",
+  // bloc DOCS-1 (08/12, החלטה 1141): bloc AI קורא מסמך שספק שלח או שמעלים לארכיון, ולוחית יצרן (SQL 289 מוסיף את הסוג)
+  doc_read: "קריאת מסמכים לארכיון",
 };
 
 export const AI_GRANT_MAX_UNITS = 100000;

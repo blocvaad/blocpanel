@@ -166,7 +166,7 @@ describe("ADS-1b — where, when and for whom, in one sentence; and \"running no
   it("everything", () => {
     expect(audienceSummary(all)).toBe("יוצג בכל חמשת המסכים, כל הימים, כל השעות. דיירים וועד הבית, כל המסלולים.");
     // the three of before are not "all" any more — said by name
-    expect(audienceSummary({ ...all, screens: ["home", "market", "events"] })).toBe("יוצג רק במסך הבית, ב-bloc Market ובלוח האירועים, כל הימים, כל השעות. דיירים וועד הבית, כל המסלולים.");
+    expect(audienceSummary({ ...all, screens: ["home", "market", "events"] })).toBe("יוצג רק במסך הבית, בבלוק מרקט ובלוח האירועים, כל הימים, כל השעות. דיירים וועד הבית, כל המסלולים.");
     expect(audienceSummary({ ...all, screens: ["announcements", "inbox"] })).toBe("יוצג רק בדואר הנכנס ובהודעות הוועד, כל הימים, כל השעות. דיירים וועד הבית, כל המסלולים.");
   });
   it("REGRESSION (13.10): only the events board, five days, 06–24 — said exactly", () => {
@@ -176,7 +176,7 @@ describe("ADS-1b — where, when and for whom, in one sentence; and \"running no
   it("two screens with \"ו\"; the order is the screens' (not the click order); plans and the audience by name", () => {
     const c = { ...all, screens: ["events", "home"], plans: ["building", "free"], roles: ["committee"] };
     expect(audienceSummary(c)).toBe("יוצג רק במסך הבית ובלוח האירועים, כל הימים, כל השעות. ועד הבית, מסלולים: התנסות, Core.");
-    expect(SCREEN_IN.market).toBe("ב-bloc Market");
+    expect(SCREEN_IN.market).toBe("בבלוק מרקט");
   });
   it("without the home screen — a warning; with it — none", () => {
     expect(screensWarning(["events"])).toContain("רוב הדיירים לא יראו");
