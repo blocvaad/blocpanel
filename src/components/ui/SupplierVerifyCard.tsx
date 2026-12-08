@@ -12,6 +12,17 @@ import StepUpNote from "./StepUpNote";
 import { stepUpFetch } from "@/lib/stepUpClient";
 import { STEP_UP_WHAT, afterSupplierAction, type SupplierAction, type SupplierNotice } from "@/lib/blocActionsUi";
 
+/** bloc SCORE-3 (1135): מה הכוכב בכרטיס — הדירוג שבניינים רואים, לא ממוצע פשוט. */
+export const RATING_TITLE = "הדירוג שבניינים רואים: מתחיל מ-3.5 ומתקרב לממוצע ככל שיותר בניינים מדרגים";
+/** הממוצע הפשוט ליד הדירוג — רק כשהוא שונה ממנו (אחרת אין מה להוסיף). */
+export function rawText(s: Pick<Supplier, "rating" | "rating_raw" | "rating_count">): string | null {
+  if (s.rating_raw === null || s.rating_raw === undefined || (s.rating_count ?? 0) <= 0) return null;
+  const raw = Number(s.rating_raw);
+  if (!Number.isFinite(raw) || raw < 1 || raw > 5) return null;
+  if (s.rating !== null && s.rating !== undefined && Number(s.rating).toFixed(1) === raw.toFixed(1)) return null;
+  return ` · ממוצע ${raw.toFixed(1)}`;
+}
+
 /** א3-1: viewer — יש תעודה, בלי קישור (לא "לא צורפה"). */
 export const LICENSE_HIDDEN_TEXT = "צורפה תעודה מקצועית — רק מנהל יכול לפתוח";
 
@@ -21,6 +32,8 @@ export type Supplier = {
   business_license_number: string | null; professional_license_url: string | null;
   verification_rejection_reason: string | null; verified_at: string | null;
   rating: number | null; rating_count: number | null; created_at: string; open_disputes: number | null;
+  /** bloc SCORE-3 (288): הממוצע הפשוט של הכוכבים — לצוות בלבד. rating הוא הדירוג האמין שבניינים רואים. לפני 288 — חסר. */
+  rating_raw?: number | null;
   /** א3-1: יש תעודה, אבל התפקיד הזה (viewer) לא מקבל קישור אליה. */
   license_hidden?: boolean;
 };
@@ -63,7 +76,7 @@ export function SupplierVerifyCardView({ s, canVerify, mode, reason, busy, notic
           <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "3px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
             <span>{s.category}</span>
             <span style={{ fontFamily: "var(--mono)" }}>{s.phone}</span>
-            {(s.rating_count ?? 0) > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: "3px" }}><Star size={12} />{Number(s.rating).toFixed(1)} ({s.rating_count})</span>}
+            {(s.rating_count ?? 0) > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: "3px" }} title={RATING_TITLE} data-supplier-rating={Number(s.rating).toFixed(1)}><Star size={12} />{Number(s.rating).toFixed(1)} ({s.rating_count}){rawText(s) && <span style={{ color: "var(--text-3)" }} data-supplier-raw="">{rawText(s)}</span>}</span>}
             <DisputesBadge count={s.open_disputes} />
           </div>
         </div>

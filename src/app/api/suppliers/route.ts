@@ -23,14 +23,24 @@ import { can } from "@/lib/permissions";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const COLUMNS = "id, user_id, business_name, category, phone, email, verification_status, business_license_number, professional_license_url, verification_rejection_reason, verified_at, rating, rating_count, created_at";
+// bloc SCORE-3 (SQL 288, החלטות 1127, 1135): rating — הדירוג האמין שבניינים רואים (לא ממוצע פשוט: נקודת פתיחה של 3.5 שנחלשת ככל
+// שיותר בניינים מדרגים); rating_raw — הממוצע הפשוט של הכוכבים, לצוות בלבד (לראות פער). לפני 288 העמודה לא קיימת (42703) — קוראים
+// בלעדיה, והכרטיס מראה רק את הדירוג.
+const COLUMNS_BASE = "id, user_id, business_name, category, phone, email, verification_status, business_license_number, professional_license_url, verification_rejection_reason, verified_at, rating, rating_count, created_at";
+const COLUMNS = `${COLUMNS_BASE}, rating_raw`;
+const isMissingColumn = (e: unknown) => (e as { code?: string } | null)?.code === "42703";
+async function readSuppliers() {
+  const read = (cols: string) => adminClient.from("supplier_profiles").select(cols).order("created_at", { ascending: false }).limit(1000);
+  const r = await read(COLUMNS);
+  return r.error && isMissingColumn(r.error) ? read(COLUMNS_BASE) : r;
+}
 
 export async function GET() {
   const g = await guard();
   if (!g.ok) return g.response;
 
   const [{ data: suppliers, error }, disputesRes] = await Promise.all([
-    adminClient.from("supplier_profiles").select(COLUMNS).order("created_at", { ascending: false }).limit(1000),
+    readSuppliers(),
     // LEDGER-1b: רשומה שסימון התשלום שלה בוטל (bloc 214) — אין עליה מחלוקת פתוחה.
     adminClient.from("supplier_payments").select("supplier_id").eq("confirmation_status", "disputed").is("reversed_at", null).limit(2000),
   ]);
