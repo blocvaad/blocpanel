@@ -43,7 +43,11 @@ export const MGMT_PLAN_IDS = MGMT_PLAN_OPTIONS.map((p) => p.value) as [MgmtPlanI
 export const GRANTABLE_MGMT_PLAN_IDS = MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free" && !p.legacy).map((p) => p.value) as [MgmtPlanId, ...MgmtPlanId[]];
 
 /** תווית לכל מזהה מסלול — של בניין או של חברה. */
+/** bloc PAY-HYP-2c (1118): Pro לספקים — מסלול של ספק, לא של בניין (bloc: lib/billing/supplierPro, SUPPLIER_PRO_PLAN_ID). */
+export const SUPPLIER_PRO_PLAN_ID = "supplier_pro";
+
 export function anyPlanLabel(id: string | null | undefined): string {
+  if (id === SUPPLIER_PRO_PLAN_ID) return "Pro לספקים";
   const m = MGMT_PLAN_OPTIONS.find((p) => p.value === id);
   return m ? `ניהול · ${m.label}` : planLabel(id);
 }

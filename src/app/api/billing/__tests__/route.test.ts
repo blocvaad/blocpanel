@@ -86,6 +86,24 @@ describe("GET /api/billing — BILL-1a", () => {
     guardResult = { ok: false, response: new Response("no", { status: 403 }) };
     expect((await get()).status).toBe(403);
   });
+  // bloc PAY-HYP-2c (1118): Pro לספקים — המשלם ספק; השם הוא שם העסק (supplier_profiles), ונקרא רק כשיש ספק ברשימה.
+  it("bloc PAY-HYP-2c: a supplier subscription and task carry the business name; supplier_profiles is read only when a supplier is there", async () => {
+    const SP = "5a000000-0000-4000-8000-00000000005a";
+    let spq: string[] | null = null;
+    const n0 = log.filter((l) => l.table === "supplier_profiles").length;
+    await get();
+    expect(log.filter((l) => l.table === "supplier_profiles").length).toBe(n0);
+    tables.billing_subscriptions = (q) => q.ops.some((o) => o.startsWith("in:") && o.includes(S1))
+      ? { data: [{ id: S1, plan_id: "supplier_pro", amount_ils: 69, status: "past_due", provider_recurring_uid: null, provider_cancelled_at: null, current_period_end: "2026-12-15T00:00:00Z" }] }
+      : { data: [{ id: S1, owner_type: "supplier", owner_id: SP, plan_id: "supplier_pro", status: "past_due", amount_ils: 69, founding_price: false, provider_recurring_uid: null, provider_cancelled_at: null, created_at: "2026-11-15T10:00:00Z", current_period_end: "2026-12-15T00:00:00Z", provider: "hyp" }] };
+    tables.billing_tasks = { data: [{ id: "t2", kind: "renewal_missing", status: "open", subscription_id: S1, owner_type: "supplier", owner_id: SP, building_id: null, created_at: "2026-12-14T10:00:00Z", payload: { provider: "hyp", reason: "no_card" } }] };
+    tables.supplier_profiles = (q) => { spq = q.ops; return { data: [{ id: SP, business_name: "כהן חשמל" }] }; };
+    const j = await (await get()).json();
+    expect(j.subscriptions[0]).toMatchObject({ owner_type: "supplier", owner_name: "כהן חשמל" });
+    expect(j.tasks[0]).toMatchObject({ owner_type: "supplier", owner_name: "כהן חשמל", plan_id: "supplier_pro", owner_state: null });
+    expect((spq ?? []).join()).toContain(SP);
+  });
+
   it("only reads: no write operation on any table", async () => {
     await get();
     expect(log.filter((l) => ["insert", "update", "upsert", "delete"].includes(l.op))).toEqual([]);

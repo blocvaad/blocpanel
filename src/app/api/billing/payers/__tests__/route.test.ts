@@ -56,8 +56,14 @@ describe("one payer", () => {
     expect(res.status).toBe(200);
     expect(reads[0]).toMatchObject({ read: "bloc_payer", params: { owner_type: "building", owner_id: B } });
   });
+  it("bloc PAY-HYP-2c: a supplier is a payer too (Supplier Pro) — bloc_payer with owner_type supplier", async () => {
+    readAnswer = { ok: true, data: { payer: null, orders: [], card: null, failed: [] } };
+    const res = await get(`?owner_type=supplier&owner_id=${B}`);
+    expect(res.status).toBe(200);
+    expect(reads[0]).toMatchObject({ read: "bloc_payer", params: { owner_type: "supplier", owner_id: B } });
+  });
   it.each([
-    ["an unknown type", "?owner_type=supplier&owner_id=" + B],
+    ["an unknown type", "?owner_type=tenant&owner_id=" + B],
     ["not a uuid", "?owner_type=building&owner_id=123"],
     ["a type without an id", "?owner_type=user"],
     ["an id without a type", "?owner_id=" + B],

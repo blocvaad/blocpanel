@@ -61,7 +61,8 @@ export type PayerDue = {
   dueAgorot: number | null; refundedAgorot: number; unit: "days" | "units" | "hours"; used: number | null; total: number | null
   reason: "unknown" | "expired" | "refunded" | "ended" | "not_applied" | null;
 };
-export type PayerOwnerType = "building" | "management_company" | "user";
+// bloc PAY-HYP-2c (1118): גם ספק — Pro לספקים נגבה באותו מסוף של bloc ב-Hyp.
+export type PayerOwnerType = "building" | "management_company" | "supplier" | "user";
 export type PayerRow = {
   ownerType: PayerOwnerType; ownerId: string; name: string | null;
   live: { planId: string; plan: string; status: string; until: string | null; cancelRequested: boolean } | null;

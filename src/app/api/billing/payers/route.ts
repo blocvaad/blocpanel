@@ -7,9 +7,10 @@ export const dynamic = "force-dynamic";
 
 // GET /api/billing/payers — bloc PAY-HYP-2b (החלטות 1113–1114): כל מי ששילם ל-bloc במסוף של bloc ב-Hyp — מה שילם, כמה ממנו
 // נוצל, מה כבר הוחזר וכמה מגיע לו עכשיו (החישוב ב-bloc, lib/billing/proration). סופר-אדמין בלבד (billing.manage), כמו הפעולות.
-//   בלי פרמטרים — כל המשלמים; ?owner_type=building|management_company|user&owner_id=<uuid> — משלם אחד, כל תשלום שלו.
+//   בלי פרמטרים — כל המשלמים; ?owner_type=building|management_company|supplier|user&owner_id=<uuid> — משלם אחד, כל תשלום שלו
+//   (bloc PAY-HYP-2c: גם ספק — Pro לספקים).
 // קריאה בלבד. כשל בערוץ ל-bloc — 502 עם הסיבה (המסך אומר "לא נטען"), אף פעם לא רשימה ריקה.
-const OWNER_TYPES = ["building", "management_company", "user"] as const;
+const OWNER_TYPES = ["building", "management_company", "supplier", "user"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_STORE = { "Cache-Control": "no-store" };
 

@@ -8,7 +8,7 @@ export function ils(agorot: number): string {
   return `₪${Number.isInteger(v) ? v.toLocaleString("he-IL") : v.toLocaleString("he-IL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export const OWNER_LABEL: Record<PayerOwnerType, string> = { building: "בניין", management_company: "חברת ניהול", user: "משתמש (הקפצה)" };
+export const OWNER_LABEL: Record<PayerOwnerType, string> = { building: "בניין", management_company: "חברת ניהול", supplier: "ספק", user: "משתמש (הקפצה)" };
 
 export const fmtDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
