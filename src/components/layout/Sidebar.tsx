@@ -7,11 +7,12 @@ import { usePathname } from "next/navigation";
 import type { PanelAdmin } from "@/lib/auth";
 import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
-  ScrollText, Settings, LogOut, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
+  ScrollText, Settings, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
   BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star, Film, Receipt,
 } from "lucide-react";
 import { NAV_GROUPS, activeHref, badgeCount, type NavCounts } from "@/lib/nav";
 import { can } from "@/lib/permissions";
+import LogoutButton from "./LogoutButton";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
@@ -134,17 +135,8 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
             <div style={{ fontSize: "12px", color: "var(--text-3)", fontFamily: "var(--mono)" }}>{admin.role}</div>
           </div>
         </div>
-        <button onClick={handleLogout} style={{
-          display: "flex", alignItems: "center", gap: "10px", width: "100%",
-          padding: "11px 12px", borderRadius: "9px", border: "none",
-          background: "transparent", color: "var(--text-3)",
-          fontSize: "15px", cursor: "pointer", transition: "all .15s",
-        }}
-          onMouseEnter={e => { (e.currentTarget).style.color = "var(--red)"; (e.currentTarget).style.background = "#ef444412"; }}
-          onMouseLeave={e => { (e.currentTarget).style.color = "var(--text-3)"; (e.currentTarget).style.background = "transparent"; }}>
-          <LogOut size={17} strokeWidth={1.7} />
-          התנתקות
-        </button>
+        {/* bloc LAUNCH-UX (1229): כפתור ההתנתקות של bloc — כמו בהגדרות (לבן, מסגרת אדומה, האייקון והמילה באדום) */}
+        <LogoutButton onClick={handleLogout} />
       </div>
     </aside>
   );

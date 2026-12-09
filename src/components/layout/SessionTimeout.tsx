@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Clock } from "lucide-react";
+import LogoutButton from "./LogoutButton";
 
 const TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 const WARNING_MS = 5 * 60 * 1000;  // warn 5 min before
@@ -79,9 +80,8 @@ export default function SessionTimeout() {
           {String(mins).padStart(2,"0")}:{String(secs).padStart(2,"0")}
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
-          <button onClick={logout} style={{ flex: 1, padding: "12px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "14px", fontWeight: "500", cursor: "pointer" }}>
-            התנתק
-          </button>
+          {/* bloc LAUNCH-UX (1229): אותו כפתור התנתקות כמו בסרגל ובהגדרות של bloc */}
+          <LogoutButton onClick={logout} style={{ flex: 1, width: "auto" }} />
           <button onClick={reset} style={{ flex: 2, padding: "12px", borderRadius: "8px", border: "none", background: "#eab308", color: "#000", fontSize: "14px", fontWeight: "700", cursor: "pointer" }}>
             המשך סשן
           </button>
