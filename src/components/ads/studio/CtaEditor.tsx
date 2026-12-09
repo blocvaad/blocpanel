@@ -3,7 +3,9 @@
 // לאן (קישור / מספר / מספר והודעה מוכנה / כתובת או קישור ניווט), ואיך הוא נקרא (כל שם, 2 עד 24 תווים; שמות מוכנים לכל סוג).
 // במודעה נשמרת כתובת אחת (cta_url — withCta); מה שהוקלד בכל סוג נשאר כשעוברים בין הסוגים. מה חסר — contentChecks (השדה
 // cta_url / cta_label, כמו תמיד: מסומן אחרי שעזבו את השדה או ש"מה חסר" שלח אליו). מה הדייר יקבל — במשפט (אתר — עם תגי ה-utm).
-import { Globe, MessageCircle, Navigation, Phone } from "lucide-react";
+import type { ComponentType } from "react";
+import { Globe, Navigation } from "lucide-react";
+import { PhoneGlyph, WhatsAppGlyph } from "@/components/ui/contactGlyphs";
 import { inputStyle } from "@/components/ui/panelKit";
 import { Field } from "../adsKit";
 import {
@@ -12,7 +14,8 @@ import {
 import { ctaDraftOf, finalLink, withCta, type CreativeForm } from "@/lib/adsStudio";
 import type { Check as Missing, CheckField } from "@/lib/adsWizard";
 
-export const CTA_ICON: Record<CtaKind, typeof Globe> = { link: Globe, call: Phone, whatsapp: MessageCircle, navigate: Navigation };
+// bloc SUP-DIR (1179): שיחה ווואטסאפ — הציור של bloc (contactGlyphs), כמו על הכפתור שהדייר רואה.
+export const CTA_ICON: Record<CtaKind, ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" | "false" }>> = { link: Globe, call: PhoneGlyph, whatsapp: WhatsAppGlyph, navigate: Navigation };
 export const CTA_CSS = `
 .cta-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 420px) { .cta-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

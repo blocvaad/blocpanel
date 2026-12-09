@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "lucide-react";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
 import StaffNotes from "./StaffNotes";
+import { ContactSquare } from "./contactGlyphs";
 import { companyLifecycle, companySummary, COMPANY_LIFECYCLE_LABEL } from "@/lib/entitlementView";
 import { MGMT_PLAN_OPTIONS } from "@/lib/plans";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
@@ -61,7 +62,7 @@ export function CompanyFacts({ c }: { c: Company }) {
       </Fact>
       <Fact k="phone" label="טלפון">
         {isMasked(c.phone) ? <span dir="ltr">{c.phone}</span>
-          : c.phone ? <a href={`tel:${c.phone}`} dir="ltr" style={{ color: "var(--text)", textDecoration: "none" }}>{c.phone}</a> : "לא נמסר"}
+          : c.phone ? <a href={`tel:${c.phone}`} style={{ color: "var(--text)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}><ContactSquare kind="call" size={28} /><bdi dir="ltr">{c.phone}</bdi></a> : "לא נמסר"}
       </Fact>
       <Fact k="email" label="מייל החברה">
         {isMasked(c.email) ? <span dir="ltr">{c.email}</span>

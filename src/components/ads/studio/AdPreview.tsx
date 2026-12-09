@@ -17,7 +17,8 @@
 //     (בפס: עד 132px, והכותרת מתקצרת קודם). בקרוסלה — כרטיס עם קישור משלו הוא אתר.
 // תצוגה בלבד; הבחירה בתמונה של סטורי / קרוסלה — frame + onFrame מבחוץ.
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Navigation, Phone } from "lucide-react";
+import { Navigation } from "lucide-react";
+import { PhoneGlyph, WhatsAppGlyph } from "@/components/ui/contactGlyphs";
 import { ctaKindOf, type CtaKind } from "@/lib/adsCta";
 import {
   FORMAT_INFO, sizeText, objectPosition, ctaTextColor, BLOC_ACCENT, isHexColor,
@@ -52,7 +53,8 @@ const BORDER = 10, IH = 720, SAFE = 28;
 const FONT = "Heebo, Arial, sans-serif";
 const clamp = (n: number): React.CSSProperties => ({ display: "-webkit-box", WebkitLineClamp: n, WebkitBoxOrient: "vertical", overflow: "hidden" });
 const oneLine: React.CSSProperties = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
-const CTA_GLYPH = { call: Phone, whatsapp: MessageCircle, navigate: Navigation } as const;
+// bloc SUP-DIR (1179): שיחה ווואטסאפ — אותו ציור כמו בכפתור של המודעה ב-bloc (components/ui/contactGlyphs).
+const CTA_GLYPH = { call: PhoneGlyph, whatsapp: WhatsAppGlyph, navigate: Navigation } as const;
 /** ADS-2ג1: האייקון והשם על הכפתור — כמו CtaIcon ב-bloc; השם לא נחתך אף פעם (בלי הגבלת שורות — סבב הבדיקה, שורה 1). */
 function CtaFace({ label, kind, size = 15 }: { label: string; kind?: CtaKind; size?: number }) {
   const Icon = kind && kind !== "link" ? CTA_GLYPH[kind] : null;

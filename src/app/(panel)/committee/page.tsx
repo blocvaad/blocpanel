@@ -2,7 +2,8 @@
 // המשכיות ועד — בקשות "ראש הוועד לא יכול להמשיך", בניינים בהעברה, בניינים בסיכון.
 // הפעולות נשלחות ל-bloc (חתום) דרך /api/committee — הפאנל לא כותב ישירות ל-DB.
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, AlertTriangle, Clock, X, Mail, Phone, Users, Info, CheckCircle2, ShieldX, Calendar } from "lucide-react";
+import { RefreshCw, AlertTriangle, Clock, X, Mail, Users, Info, CheckCircle2, ShieldX, Calendar } from "lucide-react";
+import { ContactSquare } from "@/components/ui/contactGlyphs";
 import {
   countdown, ilDate, ilDateTime, extendOptions, RISK_LABEL, CANCEL_KIND_LABEL, EXEC_MODE_LABEL, REASON_LABEL,
   type RiskLevel, type SuccessionReason,
@@ -438,7 +439,7 @@ function PersonLine({ label, p, withContact }: { label: string; p: Person | null
       <b>{p?.name ?? "—"}</b>
       {p?.apartment && <span style={{ color: "var(--text-3)" }}>דירה {p.apartment}</span>}
       {withContact && p?.email && <a href={`mailto:${p.email}`} style={contact}><Mail size={12} />{p.email}</a>}
-      {withContact && p?.phone && <a href={`tel:${p.phone}`} style={contact}><Phone size={12} /><span dir="ltr">{p.phone}</span></a>}
+      {withContact && p?.phone && <a href={`tel:${p.phone}`} style={contact}><ContactSquare kind="call" size={22} /><span dir="ltr">{p.phone}</span></a>}
     </div>
   );
 }

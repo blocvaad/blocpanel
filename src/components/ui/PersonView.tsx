@@ -5,7 +5,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Phone, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown } from "lucide-react";
+import { ArrowRight, Building2, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown } from "lucide-react";
+import { ContactSquare } from "./contactGlyphs";
 import { Section, Banner, ghostBtn, Tag, postMember } from "./panelKit";
 import { RejectModal, RemoveModal, RoleModal, ApartmentModal, TransferModal, BlockModal, UnblockModal, type Who, type Where } from "./memberModals";
 import { ilDate, ilDateTime, ilTime } from "@/lib/committee";
@@ -100,7 +101,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
         <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "14.5px", color: "var(--text)" }}>
           {p.phone && (
             <a href={canAct ? `tel:${p.phone}` : undefined} style={{ display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "36px", color: "var(--text)", textDecoration: "none" }}>
-              <Phone size={15} color="var(--text-2)" /><bdi dir="ltr">{p.phone}</bdi>
+              <ContactSquare kind="call" size={30} /><bdi dir="ltr">{p.phone}</bdi>
             </a>
           )}
           {p.email && (
