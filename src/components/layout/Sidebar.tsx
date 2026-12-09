@@ -30,7 +30,7 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
     let alive = true;
     fetch("/api/nav-counts", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (alive && j) setCounts({ companies: typeof j.companies === "number" ? j.companies : null, links: typeof j.links === "number" ? j.links : null, feedback: typeof j.feedback === "number" ? j.feedback : null }); })
+      .then((j) => { if (alive && j) setCounts({ companies: typeof j.companies === "number" ? j.companies : null, links: typeof j.links === "number" ? j.links : null, feedback: typeof j.feedback === "number" ? j.feedback : null, leads: typeof j.leads === "number" ? j.leads : null }); })
       .catch(() => { /* בלי מספר */ });
     return () => { alive = false; };
   }, [pathname]);

@@ -3,16 +3,25 @@
 // עצמה — דרך bloc, על המצב שעל המסך, עם סיבה לחברה בדחייה ובהשעיה. אחרי החלטה — הודעה במילים, והרשימה נטענת
 // מחדש. viewer רואה את התור ואת הכרטיסים ולא מחליט; פרטי הקשר, ה-ח.פ. וקוד ההזמנה מוסתרים לו בשרת (א3-1).
 // bloc COMPANY-1 (D5): בראש המסך — הבקשות של חברות לנהל בניין שאין בו ועד (LinkRequestsPanel).
+// bloc MGMT-TRUST (שלב 11, החלטות 1231, 1235, 1236): חברה נפתחת רק בהזמנה — "הזמנות ופניות" (CompanyInvitesPanel) בראש המסך;
+// אישור עם רשימת הבדיקה; חברה פעילה בלי אימות בתוקף — "לא מאומתות", ו"אימות" בכרטיס (CompanyVerifyModal).
 import { useCallback, useEffect, useState } from "react";
 import { Building2, Check, X, AlertTriangle, Clock, RefreshCw } from "lucide-react";
 import CompanyCard from "@/components/ui/CompanyCard";
 import CompanyDecisionModal, { type DecisionDone } from "@/components/ui/CompanyDecisionModal";
 import LinkRequestsPanel from "@/components/ui/LinkRequestsPanel";
+import CompanyInvitesPanel from "@/components/ui/CompanyInvitesPanel";
+import CompanyVerifyModal from "@/components/ui/CompanyVerifyModal";
+import { verifyDoneText } from "@/components/ui/CompanyVerification";
+import { verifyStatus } from "@/lib/companyTrust";
 import { Banner } from "@/components/ui/panelKit";
 import { StopTaskFailedNotice, stopTaskNote } from "@/components/ui/LiveSubscriptionDialog";
 import { STATUS_LABEL, deliveredAll, doneText, sortCompanies, type Company, type CompanyAction, type CompanyStatus } from "@/lib/companies";
 
-type Filter = "all" | CompanyStatus;
+type Filter = "all" | CompanyStatus | "unverified";
+
+/** פעילה, ו-294 רץ (השדות קיימים), והאימות לא בתוקף. */
+const unverified = (c: Company) => c.status === "active" && "verified_at" in c && verifyStatus(c) !== "verified";
 
 const STATUS_CARD: { key: CompanyStatus; color: string; Icon: typeof Clock }[] = [
   { key: "pending_approval", color: "#f59e0b", Icon: Clock },
@@ -32,6 +41,7 @@ export default function ManagementCompaniesPage() {
   const [loadError, setLoadError] = useState("");
   const [filter,    setFilter]    = useState<Filter>("pending_approval");
   const [deciding,  setDeciding]  = useState<{ c: Company; action: CompanyAction } | null>(null);
+  const [verifying, setVerifying] = useState<Company | null>(null);
   const [done,      setDone]      = useState<{ text: string; warn: boolean } | null>(null);
   const [stopFailed, setStopFailed] = useState(false);
   const [stopNote,   setStopNote]   = useState<string | null>(null);
@@ -61,11 +71,13 @@ export default function ManagementCompaniesPage() {
 
   const count = (s: CompanyStatus) => companies.filter((c) => c.status === s).length;
   const pendingCount = count("pending_approval");
-  const filtered = sortCompanies(filter === "all" ? companies : companies.filter((c) => c.status === filter));
+  const unverifiedCount = companies.filter(unverified).length;
+  const filtered = sortCompanies(filter === "all" ? companies : filter === "unverified" ? companies.filter(unverified) : companies.filter((c) => c.status === filter));
 
   const FILTERS: { key: Filter; label: string }[] = [
     { key: "pending_approval", label: `ממתינות (${pendingCount})` },
     { key: "active",           label: "פעילות" },
+    ...(unverifiedCount > 0 ? [{ key: "unverified" as const, label: `לא מאומתות (${unverifiedCount})` }] : []),
     { key: "suspended",        label: "מושעות" },
     { key: "rejected",         label: "נדחו" },
     { key: "all",              label: "הכל" },
@@ -75,7 +87,7 @@ export default function ManagementCompaniesPage() {
     setDeciding(null);
     setStopFailed(d.stop_task === "failed");
     setStopNote(stopTaskNote(d.stop_task));
-    setDone({ text: doneText(d.action, d), warn: !deliveredAll(d) });
+    setDone({ text: [doneText(d.action, d), d.verify?.text].filter(Boolean).join(" "), warn: !deliveredAll(d) || d.verify?.ok === false });
     load();
   };
 
@@ -99,6 +111,8 @@ export default function ManagementCompaniesPage() {
       {done && <Banner tone={done.warn ? "warn" : "ok"}>{done.text}</Banner>}
       {done && stopNote && <Banner tone="info">{stopNote}</Banner>}
       {loadError && <Banner tone="error">{loadError}</Banner>}
+
+      <CompanyInvitesPanel />
 
       <LinkRequestsPanel />
 
@@ -131,15 +145,21 @@ export default function ManagementCompaniesPage() {
       ) : filtered.length === 0 ? (
         <div className="card" style={{ padding: "48px 20px", textAlign: "center" }}>
           <Building2 size={32} color="var(--text-3)" strokeWidth={1.3} style={{ margin: "0 auto 12px" }} />
-          <p style={{ fontSize: "14px", color: "var(--text-3)" }}>{filter === "pending_approval" ? "אין בקשות שממתינות לאישור." : "אין חברות להצגה."}</p>
+          <p style={{ fontSize: "14px", color: "var(--text-3)" }}>{filter === "pending_approval" ? "אין בקשות שממתינות לאישור." : filter === "unverified" ? "כל החברות הפעילות מאומתות." : "אין חברות להצגה."}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {filtered.map((c) => (
             <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load} canNotes={canNotes} defaultOpen={focusId === c.id}
-              onDecide={(company, action) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action }); }} />
+              onDecide={(company, action) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action }); }}
+              onVerify={(company) => { setDone(null); setStopFailed(false); setStopNote(null); setVerifying(company); }} />
           ))}
         </div>
+      )}
+
+      {verifying && (
+        <CompanyVerifyModal company={verifying} onClose={() => setVerifying(null)}
+          onDone={(d) => { setVerifying(null); setDone({ text: verifyDoneText(d), warn: false }); load(); }} />
       )}
 
       {deciding && (

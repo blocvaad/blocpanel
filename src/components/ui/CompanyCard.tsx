@@ -3,6 +3,8 @@
 // המשרד, היקף התיק, הערים, התיאור, הבעלים והבניין שלו, מתי נשלחה ואם עודכנה אחרי כן, הסיבה של ההחלטה האחרונה,
 // ומה קרה עם הבקשה עד עכשיו (היסטוריה, נטענת כשהכרטיס נפתח). ההחלטות — רק מה שאפשר מהמצב הנוכחי, ורק למי
 // שרשאי (canDecide); החלון עצמו — CompanyDecisionModal. המסלול והענקתו (125) — כמו קודם.
+// bloc MGMT-TRUST (1235): חברה פעילה — התג "מאומתת ע״י bloc" (או "האימות פג" / "לא אומתה"), שורת האימות בעובדות, וכפתור
+// "אימות" (CompanyVerifyModal) למי שמחליט.
 import { useEffect, useState } from "react";
 import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "lucide-react";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
@@ -16,6 +18,7 @@ import {
   type Company, type CompanyAction, type CompanyStatus, type HistoryItem,
 } from "@/lib/companies";
 import { isMasked, MASKED_NOTE } from "@/lib/mask";
+import { VERIFIED_LABEL, verifyLine, verifyStatus } from "@/lib/companyTrust";
 
 const STATUS_TONE: Record<CompanyStatus, "wait" | "ok" | "danger" | "muted"> = {
   pending_approval: "wait", active: "ok", rejected: "danger", suspended: "muted",
@@ -85,6 +88,8 @@ export function CompanyFacts({ c }: { c: Company }) {
         {edited && <span style={{ display: "block", fontSize: "13px", color: "var(--yellow)" }} data-fact-edited="">עודכנה {whenText(c.details_updated_at)}</span>}
       </Fact>
       {c.decided_at && <Fact k="decided" label="ההחלטה האחרונה"><span title={fullWhen(c.decided_at)}>{whenText(c.decided_at)}</span></Fact>}
+      {/* MGMT-TRUST: בלי 294 (השדות חסרים) — בלי השורה; אחרת — עד מתי, פג, או עוד לא */}
+      {"verified_at" in c && c.status === "active" && <Fact k="verify" label="אימות ע״י bloc">{verifyLine(c)}</Fact>}
     </dl>
   );
 }
@@ -172,10 +177,19 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
   );
 }
 
-export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide, defaultOpen = false, canNotes = false }: {
+/** התג בכותרת — לחברה פעילה בלבד (בקשה ממתינה מאומתת באישור עצמו). בלי 294 — בלי תג. */
+export function verifyTag(c: Company, now: Date = new Date()): { tone: "ok" | "wait" | "muted"; text: string } | null {
+  if (c.status !== "active" || !("verified_at" in c)) return null;
+  const v = verifyStatus(c, now);
+  return v === "verified" ? { tone: "ok", text: VERIFIED_LABEL } : v === "expired" ? { tone: "wait", text: "האימות פג" } : { tone: "muted", text: "לא אומתה" };
+}
+
+export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide, onVerify, defaultOpen = false, canNotes = false }: {
   c: Company; canGrant: boolean; canDecide: boolean
   onAction: () => void
   onDecide: (c: Company, action: CompanyAction) => void
+  /** MGMT-TRUST: אימות של חברה פעילה (רק למי שמחליט). */
+  onVerify?: (c: Company) => void
   defaultOpen?: boolean
   /** bloc PANEL-OPS-1 (החלטה 922): הערות צוות על החברה — תמיכה ומעלה */
   canNotes?: boolean
@@ -185,6 +199,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
   const [historyError, setHistoryError] = useState(false);
   const lcCfg = c.billing ? COMPANY_LIFECYCLE_LABEL[companyLifecycle(c.billing)] : null;
   const actions = canDecide ? actionsFor(c.status) : [];
+  const vTag = verifyTag(c);
+  const canVerify = canDecide && !!onVerify && !!vTag;
   const edited = c.status === "pending_approval" && editedAfterSend(c);
   const reason = (c.status === "rejected" || (c.status === "suspended" && c.decided_at)) ? c.reject_reason?.trim() || null : null;
 
@@ -212,6 +228,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
             <span style={{ fontSize: "15.5px", fontWeight: 700 }}>{c.name}</span>
             <Tag tone={STATUS_TONE[c.status] ?? "muted"}>{STATUS_LABEL[c.status] ?? c.status}</Tag>
             {edited && <Tag tone="info">עודכנה אחרי השליחה</Tag>}
+            {vTag && <span data-verify-tag={verifyStatus(c)}><Tag tone={vTag.tone}>{vTag.text}</Tag></span>}
             {c.billing && lcCfg && (
               <span style={{ fontSize: "12px", fontWeight: 600, padding: "2px 10px", borderRadius: "99px", background: TONE_COLOR[lcCfg.tone].bg, color: TONE_COLOR[lcCfg.tone].color }}>
                 {companySummary(c.billing)}
@@ -273,8 +290,14 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
               : <HistoryList items={history} />}
           </div>
 
-          {actions.length > 0 && (
+          {(actions.length > 0 || canVerify) && (
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingTop: "12px", borderTop: "1px solid var(--border)" }} data-company-actions="">
+              {canVerify && (
+                <button type="button" onClick={() => onVerify!(c)} data-company-verify={verifyStatus(c)}
+                  style={{ ...(verifyStatus(c) === "verified" ? { ...ghostBtn, minHeight: "48px" } : solidBtn("var(--blue)")), flex: 1 }}>
+                  {verifyStatus(c) === "none" ? "אימות החברה" : "אימות מחדש"}
+                </button>
+              )}
               {actions.map((a) => {
                 const positive = a === "approve" || a === "reactivate";
                 return (

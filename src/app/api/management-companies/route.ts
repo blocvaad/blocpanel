@@ -9,6 +9,10 @@
 //         באפליקציה, Push ומייל. עד עכשיו הפאנל קרא בעצמו ל-admin_set_management_status (126) ושלח הודעה משלו —
 //         בלי לבדוק מה המצב, עם אימוג'י, ובלי מייל.
 //
+// bloc MGMT-TRUST (שלב 11, החלטה 1235): אישור — עם רשימת הבדיקה (ארבע חובה, שתיים רשות; bloc עוצר אישור בלי אחת מהחובה,
+//         ורושם את האימות לשנה); verify — אימות של חברה פעילה (חברה מלפני 294, או שהאימות שלה פג), בלי שינוי מצב.
+//         GET מחזיר גם verified_at / verification_due_at (בלי 294 — בלי השדות, הרשימה לא נשברת).
+//
 // הרשאה: management.approve (admin, superadmin). כל החלטה נרשמת גם ביומן הפאנל (MANAGEMENT_*).
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/guard";
@@ -29,6 +33,9 @@ const COMPANY_COLUMNS = [
   "id, name, invite_code, phone, email, description, tax_id, coverage_areas, status, created_at, owner_id",
   "office_address, portfolio_size, submitted_at, reject_reason, details_updated_at, decided_at",
 ].join(", ");
+// MGMT-TRUST (294): מתי אומתה ועד מתי. עמודה שעוד לא קיימת (294 לא רץ) — הקריאה חוזרת בלעדיהן.
+const VERIFY_COLUMNS = "verified_at, verification_due_at";
+const missingColumn = (e: unknown) => ["42703", "PGRST204"].includes(String((e as { code?: string } | null)?.code ?? ""));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -57,10 +64,16 @@ export async function GET(req: Request) {
     return history(historyOf);
   }
 
-  const { data: companies, error } = await (adminClient as any)
+  let { data: companies, error } = await (adminClient as any)
     .from("management_companies")
-    .select(COMPANY_COLUMNS)
+    .select(`${COMPANY_COLUMNS}, ${VERIFY_COLUMNS}`)
     .order("created_at", { ascending: false });
+  if (error && missingColumn(error)) {
+    ({ data: companies, error } = await (adminClient as any)
+      .from("management_companies")
+      .select(COMPANY_COLUMNS)
+      .order("created_at", { ascending: false }));
+  }
 
   if (error) {
     console.error("[management-companies GET]", error);
@@ -113,6 +126,19 @@ export async function GET(req: Request) {
 
 const AUDIT: Record<string, string> = {
   approve: "MANAGEMENT_APPROVE", reject: "MANAGEMENT_REJECT", suspend: "MANAGEMENT_SUSPEND", reactivate: "MANAGEMENT_REACTIVATE",
+  verify: "MANAGEMENT_VERIFY",
+};
+
+/** מה סומן ברשימת הבדיקה (ליומן הפאנל — שמות הבדיקות בלבד). */
+const checkedKeys = (v: unknown): string[] => {
+  const c = (v as { checks?: Record<string, unknown> } | null)?.checks;
+  return c && typeof c === "object" ? Object.entries(c).filter(([, on]) => on === true).map(([k]) => k) : [];
+};
+/** האימות שבתשובה של bloc (אישור / אימות): נשמר ועד מתי, או שלא. */
+const verifyOutcome = (data: Record<string, unknown>): { verified: boolean; due_at: string | null } | null => {
+  const v = data.verification as Record<string, unknown> | undefined;
+  if (!v || typeof v !== "object") return null;
+  return { verified: v.ok === true, due_at: typeof v.due_at === "string" ? v.due_at : null };
 };
 
 const firstIp = (h: string | null) => (h ? h.split(",")[0]?.trim() || undefined : undefined);
@@ -125,8 +151,9 @@ export async function PATCH(req: Request) {
   const p = await parseBody(req, managementActionSchema);
   if (!p.ok) return p.response;
   // confirm_live_subscription שייך לפאנל: לא עובר ל-bloc של ההחלטה (הסכמה שלו strict).
-  const { id, note, ...restAll } = p.data;
-  const { confirm_live_subscription: confirmLive, ...rest } = restAll as typeof restAll & { confirm_live_subscription?: true };
+  // MGMT-TRUST: לאימות (verify) אין תיעוד נפרד ואין מצב צפוי — התיעוד שלו בתוך verification.
+  const { id, ...restAll } = p.data;
+  const { confirm_live_subscription: confirmLive, note, ...rest } = restAll as typeof restAll & { confirm_live_subscription?: true; note?: string };
 
   // BILL-1b (החלטה 319): השעיית חברה עם מנוי חי — עוצרים ושואלים, לפני כל החלטה.
   let liveConfirmed = false;
@@ -144,7 +171,7 @@ export async function PATCH(req: Request) {
     // נרשם ביומן הפאנל שלא ידוע — כדי שיומן הפאנל לא יחסיר החלטה שבוצעה.
     if (r.code === "TIMEOUT" || r.code === "NETWORK") {
       await auditLog(s, "MANAGEMENT_DECISION_UNKNOWN", "management_company", id, {
-        action: rest.action, from: rest.expected_status, outcome: "unknown", error: r.code,
+        action: rest.action, from: "expected_status" in rest ? rest.expected_status : null, outcome: "unknown", error: r.code,
         ...("reason" in rest ? { reason: rest.reason } : {}), ...(note ? { note } : {}),
       }, firstIp(req.headers.get("x-forwarded-for")));
     }
@@ -152,11 +179,13 @@ export async function PATCH(req: Request) {
   }
 
   const stopTask = liveConfirmed ? await openStopTask({ type: "management_company", id }, "company_suspended", s.email) : null;
+  const verifyResult = rest.action === "approve" || rest.action === "verify" ? verifyOutcome(r.data) : null;
   await auditLog(s, AUDIT[rest.action] ?? "MANAGEMENT_DECISION", "management_company", id, {
     action: rest.action,
     company: r.data.company_name ?? null,
-    from: r.data.previous_status ?? rest.expected_status,
+    from: r.data.previous_status ?? ("expected_status" in rest ? rest.expected_status : null),
     to: r.data.status ?? null,
+    ...("verification" in rest ? { checks: checkedKeys(rest.verification), ...(verifyResult ?? {}) } : {}),
     ...("reason" in rest ? { reason: rest.reason } : {}),
     ...(note ? { note } : {}),
     notified: r.data.notified ?? null,

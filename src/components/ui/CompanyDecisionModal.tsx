@@ -2,16 +2,20 @@
 // ההחלטה על חברת ניהול (bloc REG-2): אישור / דחייה / השעיה / ביטול השעיה. החלון אומר מה יקרה, מבקש סיבה לחברה
 // בדחייה ובהשעיה (נשלחת לבעלים), ותיעוד פנימי (לא נשלח). הבקשה הולכת ל-/api/management-companies (→ bloc), על
 // המצב והפרטים שעל המסך. השתנו בינתיים, או שלא ידוע אם ההחלטה נשמרה — השגיאה בחלון, וכפתור לרענון הרשימה.
+// bloc MGMT-TRUST (1235): אישור — עם רשימת הבדיקה (ארבע חובה; הכפתור סגור עד שכולן מסומנות). bloc מאשר ורושם את האימות לשנה;
+// אימות שלא נשמר אחרי אישור — נאמר בהודעה (verify), והכרטיס מציע "אימות" שוב.
 import { useState } from "react";
 import { Modal, Banner, ghostBtn, solidBtn, fieldLabel, textareaStyle } from "./panelKit";
 import LiveSubscriptionDialog, { parseLiveConflict, type LiveSubscriptionConflict } from "./LiveSubscriptionDialog";
+import { VerificationChecklist, useChecklist } from "./CompanyVerification";
+import { approveVerifyNote } from "@/lib/companyTrust";
 import type { StopTaskResult } from "@/lib/billing";
 import {
   DECISION_COPY, REASON_MAX, decisionPayload, deliveryOf, editedAfterSend, needsReason, offersRefresh, reasonIssue,
   type Company, type CompanyAction, type Delivery,
 } from "@/lib/companies";
 
-export type DecisionDone = { action: CompanyAction } & Delivery & { stop_task?: StopTaskResult };
+export type DecisionDone = { action: CompanyAction } & Delivery & { stop_task?: StopTaskResult; verify?: { ok: boolean; text: string } | null };
 
 type Result = { ok: true; data: Record<string, unknown> } | { ok: false; error: string; code?: string; status?: number; body?: unknown };
 
@@ -48,26 +52,29 @@ export default function CompanyDecisionModal({ company, action, onClose, onDone,
   // BILL-1b: השעיה של חברה עם מנוי חי — 409 → דיאלוג; אישור → אותה בקשה עם confirm_live_subscription:true.
   const [live, setLive] = useState<{ conflict: LiveSubscriptionConflict; busy: boolean; error: string | null } | null>(null);
   const issue = reasonIssue(action, reason);
-  const ready = !issue && !busy;
+  const list = useChecklist();
+  const approve = action === "approve";
+  const ready = !issue && !busy && (!approve || list.ready);
+  const payload = () => decisionPayload(company, action, { reason, note, ...(approve ? { verification: list.payload(note) } : {}) });
   const name = company.name?.trim() || "החברה";
   const edited = company.status === "pending_approval" && editedAfterSend(company);
 
   const submit = async () => {
     setBusy(true); setError(null);
-    const r = await patchCompany(decisionPayload(company, action, { reason, note }));
+    const r = await patchCompany(payload());
     setBusy(false);
     if (!r.ok) {
       const conflict = parseLiveConflict(r.status ?? 0, r.body);
       if (conflict) { setLive({ conflict, busy: false, error: null }); return; }
       setError({ text: r.error, stale: offersRefresh(r.code) }); return;
     }
-    onDone({ action, ...deliveryOf(r.data), stop_task: stopTaskOf(r.data) });
+    onDone({ action, ...deliveryOf(r.data), stop_task: stopTaskOf(r.data), verify: approve ? approveVerifyNote(r.data) : null });
   };
 
   const confirmLive = async () => {
     if (!live || live.busy) return;
     setLive({ ...live, busy: true, error: null });
-    const r = await patchCompany({ ...decisionPayload(company, action, { reason, note }), confirm_live_subscription: true });
+    const r = await patchCompany({ ...payload(), confirm_live_subscription: true });
     if (!r.ok) {
       // ייתכן שההחלטה נשמרה (TIMEOUT / NETWORK): הדיאלוג אומר זאת, וכפתור הרענון שבחלון הראשי זמין אחרי סגירה.
       setLive((d) => d && { ...d, busy: false, error: r.error });
@@ -87,6 +94,9 @@ export default function CompanyDecisionModal({ company, action, onClose, onDone,
       </div>
       {edited && action === "approve" && (
         <Banner tone="warn">הבעלים עדכן את הבקשה אחרי שנשלחה. ודאו שעברתם על הפרטים העדכניים לפני האישור.</Banner>
+      )}
+      {approve && (
+        <VerificationChecklist checks={list.checks} onToggle={list.toggle} registryName={list.registryName} onRegistryName={list.setRegistryName} disabled={busy} />
       )}
       {needsReason(action) && (
         <label style={fieldLabel}>

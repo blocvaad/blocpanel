@@ -11,7 +11,7 @@ const calls: any[] = [];
 const audits: any[] = [];
 let blocAnswer: any;
 const selects: Array<{ table: string; cols: string; filters: string[] }> = [];
-let tables: Record<string, { data: any; error: any }>;
+let tables: Record<string, { data: any; error: any } | Array<{ data: any; error: any }>>;
 let rpcAnswer: { data: any; error: any };
 
 vi.mock("@/lib/guard", () => ({ guard: async (opts: any) => (typeof guardResult === "function" ? guardResult(opts) : guardResult) }));
@@ -28,7 +28,8 @@ vi.mock("@/lib/supabase", () => ({
         like: (c: string, v: string) => { rec.filters.push(`like ${c} ${v}`); return chain; },
         order: () => chain,
         limit: () => chain,
-        then: (resolve: any) => resolve(tables[table] ?? { data: [], error: null }),
+        // כמה תשובות לאותה טבלה — לפי הסדר (MGMT-TRUST: קריאה חוזרת בלי עמודות האימות)
+        then: (resolve: any) => { const t = tables[table]; return resolve(Array.isArray(t) ? t.shift() ?? { data: [], error: null } : t ?? { data: [], error: null }); },
         update: () => { throw new Error("the panel must not write management_companies / profiles"); },
         insert: () => { throw new Error("the panel must not write here"); },
       };
@@ -50,6 +51,9 @@ const REASON = "לא מצאנו את החברה ברשם החברות";
 const req = (body: any, ip: string | null = null): any => ({ json: async () => body, headers: { get: (h: string) => (h === "x-forwarded-for" ? ip : null) } });
 const getReq = (q = "") => new Request(`https://panel.blocvaad.co.il/api/management-companies${q}`);
 const OK = { ok: true, status: 200, data: { ok: true, company_id: C, company_name: "נווה ניהול", previous_status: "pending_approval", status: "active", decided_at: SEEN, notified: true, email: "sent" } };
+// bloc MGMT-TRUST (1235): אישור — עם רשימת הבדיקה
+const CHECKS = { registry: true, signatory: true, phone: true, terms: true, insurance: false, references: true };
+const VER = { checks: CHECKS, registry_name: "נווה ניהול בע\"מ", note: "אומת ברשם" };
 
 beforeEach(async () => {
   ({ PATCH, GET } = await import("../route"));
@@ -64,23 +68,55 @@ describe("PATCH — the decision goes to bloc, signed", () => {
   it("requires management.approve (a viewer never reaches bloc)", async () => {
     let asked: any;
     guardResult = (opts: any) => { asked = opts; return { ok: false, response: { status: 403 } }; };
-    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN }));
+    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: VER }));
     expect(r.status).toBe(403);
     expect(asked).toEqual({ permission: "management.approve" });
     expect(calls).toHaveLength(0);
   });
 
-  it("approve: the state and the details seen, the actor, the internal note as panel_note; audited after bloc said yes", async () => {
-    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, note: "  אומת ברשם  " }, "1.2.3.4, 10.0.0.1"));
+  it("approve: the state and the details seen, the actor, the internal note as panel_note, the checklist; audited after bloc said yes", async () => {
+    blocAnswer = { ...OK, data: { ...OK.data, verification: { ok: true, verified_at: SEEN, due_at: "2027-10-18T09:12:13Z" } } };
+    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, note: "  אומת ברשם  ", verification: VER }, "1.2.3.4, 10.0.0.1"));
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual(OK.data);   // ok: true, and what bloc answered
+    expect(await r.json()).toEqual(blocAnswer.data);   // ok: true, and what bloc answered
     expect(calls).toEqual([{ path: "/api/internal/management-companies", payload: {
-      action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, company_id: C, panel_note: "אומת ברשם", actor: ADMIN,
+      action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: VER, company_id: C, panel_note: "אומת ברשם", actor: ADMIN,
     } }]);
     expect(audits).toHaveLength(1);
     expect(audits[0].slice(1, 4)).toEqual(["MANAGEMENT_APPROVE", "management_company", C]);
-    expect(audits[0][4]).toEqual({ action: "approve", company: "נווה ניהול", from: "pending_approval", to: "active", note: "אומת ברשם", notified: true, email: "sent" });
+    expect(audits[0][4]).toEqual({ action: "approve", company: "נווה ניהול", from: "pending_approval", to: "active",
+      checks: ["registry", "signatory", "phone", "terms", "references"], verified: true, due_at: "2027-10-18T09:12:13Z", note: "אומת ברשם", notified: true, email: "sent" });
     expect(audits[0][5]).toBe("1.2.3.4");
+  });
+
+  it("MGMT-TRUST: approve without the checklist (or with a check missing from the object, or an extra key) — 400, nothing sent", async () => {
+    for (const b of [
+      { id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN },
+      { id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: { ...VER, checks: { registry: true, signatory: true, phone: true, terms: true } } },
+      { id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: { ...VER, checks: { ...CHECKS, license: true } } },
+      { id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: { ...VER, extra: 1 } },
+    ]) expect((await PATCH(req(b))).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("MGMT-TRUST: verify an active company — the checklist to bloc, no state, no note of its own; audited with what was checked", async () => {
+    blocAnswer = { ok: true, status: 200, data: { ok: true, company_id: C, verification: { ok: true, verified_at: SEEN, due_at: "2027-10-18T09:12:13Z" } } };
+    const r = await PATCH(req({ id: C, action: "verify", verification: VER }));
+    expect(r.status).toBe(200);
+    expect(calls).toEqual([{ path: "/api/internal/management-companies", payload: { action: "verify", verification: VER, company_id: C, actor: ADMIN } }]);
+    expect(audits[0].slice(1, 4)).toEqual(["MANAGEMENT_VERIFY", "management_company", C]);
+    expect(audits[0][4]).toEqual({ action: "verify", company: null, from: null, to: null, checks: ["registry", "signatory", "phone", "terms", "references"],
+      verified: true, due_at: "2027-10-18T09:12:13Z", notified: null, email: null });
+    // bloc refused (a required check missing) — its words, nothing audited
+    audits.length = 0
+    blocAnswer = { ok: false, status: 400, code: "CHECKS_MISSING", error: "כדי לאמת צריך לסמן את כל הבדיקות שחובה: הטלפון העסקי אומת בשיחה" };
+    const bad = await PATCH(req({ id: C, action: "verify", verification: { ...VER, checks: { ...CHECKS, phone: false } } }));
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).code).toBe("CHECKS_MISSING");
+    expect(audits).toHaveLength(0);
+    // verify takes no expected_status / note / reason
+    expect((await PATCH(req({ id: C, action: "verify", verification: VER, note: "x" }))).status).toBe(400);
+    expect((await PATCH(req({ id: C, action: "verify", verification: VER, expected_status: "active" }))).status).toBe(400);
   });
 
   it("reject / suspend carry the reason (trimmed); reactivate carries nothing extra", async () => {
@@ -112,8 +148,8 @@ describe("PATCH — the decision goes to bloc, signed", () => {
 
   it("without the state / the details seen, or with an unknown action — 400, nothing sent", async () => {
     for (const b of [
-      { id: C, action: "approve", seen_details_at: SEEN },
-      { id: C, action: "approve", expected_status: "pending_approval" },
+      { id: C, action: "approve", seen_details_at: SEEN, verification: VER },
+      { id: C, action: "approve", expected_status: "pending_approval", verification: VER },
       { id: C, action: "delete", expected_status: "active" },
       { id: "c1", action: "reactivate", expected_status: "suspended" },
       { id: C, action: "reactivate", expected_status: "suspended", reason: REASON },
@@ -123,7 +159,7 @@ describe("PATCH — the decision goes to bloc, signed", () => {
 
   it("a refusal of bloc keeps its status, code and Hebrew message — and nothing is audited", async () => {
     blocAnswer = { ok: false, status: 409, code: "DETAILS_CHANGED", error: "החברה עדכנה את פרטי הבקשה אחרי שנפתחה אצלכם. רעננו ועברו על הפרטים שוב." };
-    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN }));
+    const r = await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: VER }));
     expect(r.status).toBe(409);
     expect(await r.json()).toEqual({ error: "החברה עדכנה את פרטי הבקשה אחרי שנפתחה אצלכם. רעננו ועברו על הפרטים שוב.", code: "DETAILS_CHANGED" });
     expect(audits).toHaveLength(0);
@@ -145,7 +181,8 @@ describe("PATCH — the decision goes to bloc, signed", () => {
   });
 
   it("REGRESSION: the panel no longer calls admin_set_management_status itself, writes nothing, sends no notice of its own", async () => {
-    await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN }));
+    await PATCH(req({ id: C, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: VER }));
+    expect(calls).toHaveLength(1);
     expect(selects).toHaveLength(0);   // not even a read: bloc answers with the company name
     const src = readFileSync(join(process.cwd(), "src/app/api/management-companies/route.ts"), "utf8");
     expect(src).not.toMatch(/\.rpc\(\s*["']admin_set_management_status/);
@@ -198,6 +235,29 @@ describe("GET — what is needed to decide", () => {
     tables = { management_companies: { data: [], error: null } };
     // bloc PANEL-OPS-1 (922): גם canNotes — הערות הצוות על החברה (תמיכה ומעלה)
     expect(await (await GET(getReq())).json()).toEqual({ companies: [], canGrant: false, canDecide: true, canNotes: true });
+  });
+
+  it("MGMT-TRUST: asks for verified_at / verification_due_at; without 294 (the columns missing) — the list again without them, not a failure", async () => {
+    tables = {
+      management_companies: [
+        { data: null, error: { code: "42703", message: "column management_companies.verified_at does not exist" } },
+        { data: [{ id: C, name: "נווה ניהול", owner_id: "o1", status: "active", created_at: SEEN }], error: null },
+      ],
+      profiles: { data: [{ id: "o1", full_name: "טל", email: null, building_id: null }], error: null },
+    };
+    const r = await GET(getReq());
+    expect(r.status).toBe(200);
+    const d = await r.json();
+    expect(d.companies[0].name).toBe("נווה ניהול");
+    expect(d.companies[0]).not.toHaveProperty("verified_at");
+    const reads = selects.filter((x) => x.table === "management_companies");
+    expect(reads[0].cols).toContain("verified_at, verification_due_at");
+    expect(reads[1].cols).not.toContain("verified_at");
+    // another failure is not retried — 500
+    selects.length = 0;
+    tables = { management_companies: [{ data: null, error: { code: "57014", message: "statement timeout" } }] };
+    expect((await GET(getReq())).status).toBe(500);
+    expect(selects.filter((x) => x.table === "management_companies")).toHaveLength(1);
   });
 
   it("a failed read — 500 in Hebrew that points at SQL 187", async () => {

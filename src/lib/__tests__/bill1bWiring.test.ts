@@ -58,7 +58,7 @@ describe("BILL-1b wiring", () => {
     expect(b.split("...(confirmed ? { confirm_live_subscription: true } : {}),").length - 1).toBe(2);
     expect(c).toContain("checkLiveSubscription"); expect(c).toContain("openStopTask"); expect(c).not.toContain("open_stop_task");
     expect(c.indexOf("checkLiveSubscription")).toBeLessThan(c.indexOf('callBloc("/api/internal/management-companies"'));
-    expect(c).toMatch(/confirm_live_subscription: confirmLive, \.\.\.rest/);   // stripped before the decision call
+    expect(c).toMatch(/confirm_live_subscription: confirmLive, note, \.\.\.rest/);   // stripped before the decision call (MGMT-TRUST: the note too, sent as panel_note)
   });
   it("the stop-task audit names exist for the three actions", () => {
     expect(read("app/api/buildings/[id]/route.ts")).toContain("SUSPEND_BUILDING_STOP_TASK_FAILED");

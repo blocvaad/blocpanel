@@ -4,17 +4,18 @@ import type { Permission } from "./permissions";
 export type NavItem = { href: string; label: string; icon: string; permission?: Permission; superadminOnly?: boolean; badge?: NavBadge };
 /** bloc COMPANY-1 (החלטה 654): מונה ליד הפריט — מה שממתין לצוות (/api/nav-counts). LAUNCH-2 (775): משוב חדש. */
 export type NavBadge = "companies" | "feedback";
-export type NavCounts = { companies: number | null; links: number | null; feedback?: number | null };
+export type NavCounts = { companies: number | null; links: number | null; feedback?: number | null; leads?: number | null };
 
 /**
- * המספר שליד הפריט. חברות: חברות שממתינות לאישור + בקשות לבניינים בלי ועד (לא נטען — שניהם null — null, לא 0).
- * משוב: כמה משובים חדשים (לא נטען — null).
+ * המספר שליד הפריט. חברות: חברות שממתינות לאישור + בקשות לבניינים בלי ועד + פניות חדשות להזמנה (bloc MGMT-TRUST)
+ * (לא נטען — כולם null — null, לא 0). משוב: כמה משובים חדשים (לא נטען — null).
  */
 export function badgeCount(badge: NavBadge | undefined, counts: NavCounts | null): number | null {
   if (!badge || !counts) return null;
   if (badge === "feedback") return typeof counts.feedback === "number" ? counts.feedback : null;
-  if (counts.companies === null && counts.links === null) return null;
-  return (counts.companies ?? 0) + (counts.links ?? 0);
+  const leads = typeof counts.leads === "number" ? counts.leads : null;
+  if (counts.companies === null && counts.links === null && leads === null) return null;
+  return (counts.companies ?? 0) + (counts.links ?? 0) + (leads ?? 0);
 }
 export type NavGroup = { title: string; items: NavItem[] };
 

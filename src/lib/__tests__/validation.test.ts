@@ -143,9 +143,15 @@ describe("managementActionSchema (bloc REG-2)", () => {
   const SEEN = "2026-10-18T09:12:13.456789+00:00";
   const REASON = "לא מצאנו את החברה ברשם החברות";
   const err = (b: unknown) => { const r = managementActionSchema.safeParse(b); return r.success ? null : r.error.issues[0].message; };
+  // bloc MGMT-TRUST (1235): אישור — עם רשימת הבדיקה (כל ששת המפתחות, true / false); verify — אימות של חברה פעילה
+  const VER = { checks: { registry: true, signatory: true, phone: true, terms: true, insurance: false, references: false }, registry_name: null, note: null };
   it("the four decisions, each with what it needs", () => {
-    expect(managementActionSchema.safeParse({ id: ID, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN }).success).toBe(true);
-    expect(managementActionSchema.safeParse({ id: ID, action: "approve", expected_status: "rejected", seen_details_at: null, note: "אומת מול הרשם" }).success).toBe(true);
+    expect(managementActionSchema.safeParse({ id: ID, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN, verification: VER }).success).toBe(true);
+    expect(managementActionSchema.safeParse({ id: ID, action: "approve", expected_status: "rejected", seen_details_at: null, note: "אומת מול הרשם", verification: VER }).success).toBe(true);
+    expect(managementActionSchema.safeParse({ id: ID, action: "approve", expected_status: "pending_approval", seen_details_at: SEEN }).success).toBe(false);
+    expect(managementActionSchema.safeParse({ id: ID, action: "verify", verification: VER }).success).toBe(true);
+    expect(managementActionSchema.safeParse({ id: ID, action: "verify", verification: { ...VER, checks: { registry: true } } }).success).toBe(false);
+    expect(managementActionSchema.safeParse({ id: ID, action: "verify", verification: { ...VER, registry_name: "א".repeat(201) } }).success).toBe(false);
     expect(managementActionSchema.safeParse({ id: ID, action: "reject", expected_status: "pending_approval", seen_details_at: SEEN, reason: REASON }).success).toBe(true);
     expect(managementActionSchema.safeParse({ id: ID, action: "suspend", expected_status: "active", reason: REASON }).success).toBe(true);
     expect(managementActionSchema.safeParse({ id: ID, action: "reactivate", expected_status: "suspended" }).success).toBe(true);

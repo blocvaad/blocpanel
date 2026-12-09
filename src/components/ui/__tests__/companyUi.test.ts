@@ -123,7 +123,13 @@ describe("the decision window", () => {
     const html = modal("reject");
     expect(html).toContain("הבעלים יראה את הסיבה");
     expect(html).toMatch(/data-decision-submit="reject"[^>]*disabled=""|disabled=""[^>]*data-decision-submit="reject"/);
-    expect(modal("approve")).not.toMatch(/data-decision-submit="approve"[^>]*disabled=""|disabled=""[^>]*data-decision-submit="approve"/);
+    // bloc MGMT-TRUST (1235): אישור — רשימת הבדיקה בחלון, והכפתור סגור עד שארבע החובה מסומנות; ביטול השעיה — פתוח
+    const approve = modal("approve");
+    expect(approve).toContain('data-verification-checklist="missing-4"');
+    expect(approve).toContain("חסרות 4 בדיקות שחובה.");
+    expect(approve).toMatch(/data-decision-submit="approve"[^>]*disabled=""|disabled=""[^>]*data-decision-submit="approve"/);
+    expect(modal("reactivate", base({ status: "suspended" }))).not.toMatch(/data-decision-submit="reactivate"[^>]*disabled=""|disabled=""[^>]*data-decision-submit="reactivate"/);
+    expect(modal("reactivate", base({ status: "suspended" }))).not.toContain("data-verification-checklist");
   });
   it("approving a request edited after it was sent — a warning to look again", () => {
     expect(modal("approve", base({ details_updated_at: "2026-10-16T10:00:00Z" }))).toContain("הבעלים עדכן את הבקשה אחרי שנשלחה");
@@ -152,7 +158,8 @@ describe("the request from the window", () => {
   });
   it("wiring: the page's message after a decision is a warning when not everything went out", () => {
     const src = readFileSync(join(process.cwd(), "src/app/(panel)/management-companies/page.tsx"), "utf8");
-    expect(src).toContain("setDone({ text: doneText(d.action, d), warn: !deliveredAll(d) })");
+    // MGMT-TRUST: אחרי אישור — גם מה קרה עם האימות; אימות שלא נשמר — אזהרה
+    expect(src).toContain('setDone({ text: [doneText(d.action, d), d.verify?.text].filter(Boolean).join(" "), warn: !deliveredAll(d) || d.verify?.ok === false })');
     expect(src).toContain('<Banner tone={done.warn ? "warn" : "ok"}>{done.text}</Banner>');
   });
   it("wiring: after a refusal the window offers the refresh exactly when offersRefresh says (the click is not rendered here)", () => {

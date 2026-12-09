@@ -113,7 +113,9 @@ export async function callBloc(
     // bloc HOME-12 (החלטה 947): "סרט הערב" — הרשימה (כולם), שמירה / מחיקה (admin וסופר-אדמין).
     | "/api/internal/home-movies"
     // bloc PANEL-OPS-1 (החלטות 919, 924): הארכת ניסיון (תמיכה / מנהל / סופר-אדמין) ובאנר המערכת (צפייה — כולם; פרסום — מנהל ומעלה).
-    | "/api/internal/trial-extend" | "/api/internal/system-banner",
+    | "/api/internal/trial-extend" | "/api/internal/system-banner"
+    // bloc MGMT-TRUST (שלב 11, החלטות 1231, 1236): הזמנת חברת ניהול (הקוד חוזר פעם אחת), ביטול הזמנה, ומצב של פנייה.
+    | "/api/internal/management-invites",
   payload: Record<string, unknown>,
   opts: { config?: BlocConfig | null; fetchImpl?: FetchLike; now?: () => number; selfHosts?: string[]; timeoutMs?: number } = {},
 ): Promise<BlocResult> {

@@ -145,6 +145,8 @@ export function notificationLink(n: { type: string; entity_type: string | null; 
   // bloc COMPANY-1 (MG-S1252, החלטה 654): בקשת הרשמה של חברת ניהול → התור של החברות; בקשה לנהל בניין בלי ועד → הבקשות שם.
   if (n.entity_type === "management_company") return "/management-companies";
   if (n.entity_type === "management_link") return "/management-companies#links";
+  // bloc MGMT-TRUST (1236): ועד ביקש שנזמין את החברה שלו / חברה השאירה פרטים בלי קוד (המזהה — הפנייה) → "הזמנות ופניות"
+  if (n.entity_type === "management_lead") return "/management-companies#invites";
   // bloc OPS-1 (752): בדיקת התפעול היומית — משימה / גיבוי לא תקינים (המזהה — המפתח של הפריט) → מרכז התפעול
   if (n.entity_type === "ops") return "/ops";
   // bloc LAUNCH-2 (775): משוב חדש על bloc (המזהה — המשוב) → תיבת המשוב

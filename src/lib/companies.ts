@@ -48,7 +48,8 @@ export type DecisionCopy = {
 export const DECISION_COPY: Record<CompanyAction, DecisionCopy> = {
   approve: {
     button: "אישור החברה", title: "אישור חברת הניהול", submit: "אישור החברה", done: "החברה אושרה", tone: "primary",
-    consequence: "הבעלים יקבל גישה לפורטל הניהול, הודעה באפליקציה ומייל עם קוד החברה.",
+    // MGMT-TRUST (bloc 1235): האישור הוא גם האימות — ארבע הבדיקות שחובה לפני, והוועדים יראו "מאומתת ע״י bloc" לשנה.
+    consequence: "הבעלים יקבל גישה לפורטל הניהול, הודעה באפליקציה ומייל עם קוד החברה. הוועדים יראו שהחברה מאומתת ע״י bloc, לשנה.",
   },
   reject: {
     button: "דחייה", title: "דחיית הבקשה", submit: "דחיית הבקשה", done: "הבקשה נדחתה", tone: "danger",
@@ -90,18 +91,21 @@ export type Company = {
   tax_id: string | null; coverage_areas: string[] | null; status: CompanyStatus; created_at: string; owner_id: string
   office_address: string | null; portfolio_size: string | null; submitted_at: string | null; reject_reason: string | null
   details_updated_at: string | null; decided_at: string | null
+  /** bloc MGMT-TRUST (294): מתי אומתה ועד מתי. חסר — 294 עוד לא רץ (לא ידוע). */
+  verified_at?: string | null; verification_due_at?: string | null
   owner: { id: string; full_name: string | null; email: string | null; building_id: string | null; building_name?: string | null } | null
   billing: CompanyBillingFacts | null
 };
 
-/** הבקשה ל-PATCH /api/management-companies. */
-export function decisionPayload(c: CompanyForDecision, action: CompanyAction, f: { reason?: string; note?: string } = {}): Record<string, unknown> {
+/** הבקשה ל-PATCH /api/management-companies. אישור — עם רשימת הבדיקה (bloc MGMT-TRUST, 1235). */
+export function decisionPayload(c: CompanyForDecision, action: CompanyAction, f: { reason?: string; note?: string; verification?: Record<string, unknown> } = {}): Record<string, unknown> {
   const note = (f.note ?? "").trim();
   return {
     id: c.id, action, expected_status: c.status,
     ...(onSeenDetails(action) ? { seen_details_at: c.details_updated_at ?? null } : {}),
     ...(needsReason(action) ? { reason: (f.reason ?? "").trim() } : {}),
     ...(note ? { note } : {}),
+    ...(action === "approve" && f.verification ? { verification: f.verification } : {}),
   };
 }
 
@@ -256,6 +260,8 @@ export const BLOC_COMPANY_EVENTS: Record<string, string> = {
   mgmt_company_suspended: "הושעתה",
   mgmt_company_reactivated: "ההשעיה בוטלה",
   mgmt_company_updated: "פרטי החברה עודכנו",
+  // bloc MGMT-TRUST (1235): רשימת הבדיקה של צוות bloc (באישור, או אימות של חברה פעילה)
+  mgmt_company_verified: "אומתה ברשימת הבדיקה",
 };
 
 export const PANEL_COMPANY_EVENTS: Record<string, string> = {
@@ -265,6 +271,7 @@ export const PANEL_COMPANY_EVENTS: Record<string, string> = {
   MANAGEMENT_REACTIVATE: "ההשעיה בוטלה",
   MANAGEMENT_PLAN_GRANTED: "הוענק מסלול ללא תשלום",
   MANAGEMENT_PLAN_GRANT_ENDED: "המסלול המוענק הסתיים",
+  MANAGEMENT_VERIFY: "אומתה ברשימת הבדיקה",
 };
 
 /** הענקת מסלול: הסיבה שם פנימית (לא נשלחה לחברה) — מוצגת כתיעוד. */

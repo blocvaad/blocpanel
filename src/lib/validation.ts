@@ -161,11 +161,44 @@ const chars = (s: string) => [...s].length;
 const CompanyReason = z.string({ required_error: COMPANY_REASON }).trim()
   .refine((s) => chars(s) >= 10, COMPANY_REASON).refine((s) => chars(s) <= 1000, "הסיבה ארוכה מדי (עד 1,000 תווים)");
 const CompanyNote = z.string().trim().max(1000, "התיעוד ארוך מדי (עד 1,000 תווים)").optional();
+// bloc MGMT-TRUST (1235): רשימת הבדיקה — באישור ובאימות של חברה פעילה. checks — כל הבדיקות כ-true / false (bloc בודק את ארבע
+// החובה, ועוצר אישור בלי אחת מהן); השם כפי שמופיע ברשם; תיעוד — מה נבדק (פנימי).
+const CHECK_KEYS = ["registry", "signatory", "phone", "terms", "insurance", "references"] as const;
+const Verification = z.object({
+  checks: z.object(Object.fromEntries(CHECK_KEYS.map((k) => [k, z.boolean()])) as Record<typeof CHECK_KEYS[number], z.ZodBoolean>).strict(),
+  registry_name: z.string().trim().max(200, "השם מהרשם ארוך מדי (עד 200 תווים)").nullable(),
+  note: z.string().trim().max(1000, "התיעוד ארוך מדי (עד 1,000 תווים)").nullable(),
+}).strict();
+
 export const managementActionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("approve"), id: CompanyId, expected_status: ExpectedStatus, seen_details_at: SeenDetailsAt, note: CompanyNote }).strict(),
+  z.object({ action: z.literal("approve"), id: CompanyId, expected_status: ExpectedStatus, seen_details_at: SeenDetailsAt, note: CompanyNote,
+    verification: Verification }).strict(),
+  z.object({ action: z.literal("verify"), id: CompanyId, verification: Verification }).strict(),
   z.object({ action: z.literal("reject"), id: CompanyId, expected_status: ExpectedStatus, seen_details_at: SeenDetailsAt, reason: CompanyReason, note: CompanyNote }).strict(),
   z.object({ action: z.literal("suspend"), id: CompanyId, expected_status: ExpectedStatus, reason: CompanyReason, note: CompanyNote, confirm_live_subscription: ConfirmLive }).strict(),
   z.object({ action: z.literal("reactivate"), id: CompanyId, expected_status: ExpectedStatus, note: CompanyNote }).strict(),
+]);
+
+// ── bloc MGMT-TRUST (שלב 11, החלטות 1231, 1236): הזמנות של חברות ניהול ופניות ──
+// create — הזמנה (הקוד חוזר פעם אחת מ-bloc ולא נשמר בשום מקום); revoke — ביטול הזמנה שלא נוצלה; lead — מצב של פנייה ("הוזמנה" —
+// רק דרך create עם lead_id). bloc בודק שוב את השם, הטלפון והמייל (lib/companyLeads).
+const InviteText = (max: number, msg: string) => z.string().trim().max(max, msg).optional().nullable();
+export const companyInviteSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("create"),
+    company_name: z.string().trim().min(2, "כתבו את שם החברה").max(120, "השם ארוך מדי"),
+    contact_name: InviteText(80, "השם ארוך מדי"),
+    contact_phone: InviteText(30, "הטלפון ארוך מדי"),
+    contact_email: InviteText(200, "המייל ארוך מדי"),
+    note: InviteText(500, "התיעוד ארוך מדי (עד 500 תווים)"),
+    lead_id: z.string().uuid().optional().nullable(),
+    days: z.number().int().min(1).max(60).optional(),
+  }).strict(),
+  z.object({ action: z.literal("revoke"), invite_id: z.string().uuid() }).strict(),
+  z.object({
+    action: z.literal("lead"), lead_id: z.string().uuid(), status: z.enum(["new", "contacted", "closed"]),
+    status_note: InviteText(500, "המילה לצוות ארוכה מדי (עד 500 תווים)"),
+  }).strict(),
 ]);
 
 // ── bloc COMPANY-1 (D5, החלטה 650): בקשה של חברת ניהול לנהל בניין שאין בו ועד ──
