@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("resend", () => ({ Resend: class { emails = { send: async () => ({ error: null }) }; } }));
 
-import { twoFactorEmail } from "@/lib/email";
+import { twoFactorEmail, exceptionEmail } from "@/lib/email";
 import { esc } from "@/lib/emailLayout";
 
 describe("twoFactorEmail", () => {
@@ -24,5 +24,22 @@ describe("twoFactorEmail", () => {
   });
   it("escapes", () => {
     expect(esc('<a href="x">')).toBe("&lt;a href=&quot;x&quot;&gt;");
+  });
+});
+
+// bloc ENTRY-2 (החלטה 1287): הקוד לאישור חריג — שם החברה, מה חסר, תוקף, ולמי לא ביקש.
+describe("exceptionEmail", () => {
+  const m = exceptionEmail({ otp: "482913", company: "אלון <b>ניהול</b>", missing: ["אישור זכויות חתימה", "תעודת התאגדות או נסח חברה"] }, new Date("2026-12-10T19:00:00Z"));
+  it("the code, the company (escaped) and what is missing; valid 10 minutes; the bloc layout", () => {
+    expect(m.subject).toBe("קוד לאישור חריג של אלון <b>ניהול</b> ב-blocpanel: 482913");
+    expect(m.html).toContain("482913");
+    expect(m.html).toContain("אלון &lt;b&gt;ניהול&lt;/b&gt;");
+    expect(m.html).not.toContain("<b>ניהול</b>");
+    expect(m.html).toContain("אישור זכויות חתימה, תעודת התאגדות או נסח חברה");
+    expect(m.text).toContain("מה חסר: אישור זכויות חתימה, תעודת התאגדות או נסח חברה");
+    expect(m.text).toContain("תקף 10 דקות, לחברה הזו בלבד.");
+    expect(m.html).toContain('dir="rtl"');
+    // the shared footer of the text version is not ours
+    expect(`${m.subject} ${m.text.split("\n\n—")[0]}`).not.toContain("—");
   });
 });

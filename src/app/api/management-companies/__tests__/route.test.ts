@@ -234,7 +234,7 @@ describe("GET — what is needed to decide", () => {
     expect(selects.map((s) => s.table)).not.toContain("buildings");
     tables = { management_companies: { data: [], error: null } };
     // bloc PANEL-OPS-1 (922): גם canNotes — הערות הצוות על החברה (תמיכה ומעלה)
-    expect(await (await GET(getReq())).json()).toEqual({ companies: [], canGrant: false, canDecide: true, canNotes: true });
+    expect(await (await GET(getReq())).json()).toEqual({ companies: [], canGrant: false, canDecide: true, canNotes: true, canException: false });
   });
 
   it("MGMT-TRUST: asks for verified_at / verification_due_at; without 294 (the columns missing) — the list again without them, not a failure", async () => {

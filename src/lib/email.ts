@@ -80,6 +80,40 @@ export function stepUpEmail(otp: string, at: Date = new Date()): { subject: stri
   };
 }
 
+/**
+ * bloc ENTRY-2 (הבעלים 10/12 21:03): קוד לאישור חריג של חברת ניהול בלי כל המסמכים שחובה — לסופר-אדמין שביקש. טהור, נבדק ביחידה.
+ * מה חסר ושם החברה — כדי שמי שמקבל יודע בדיוק מה הוא מאשר.
+ */
+export function exceptionEmail(p: { otp: string; company: string; missing: string[] }, at: Date = new Date()): { subject: string; html: string; text: string } {
+  const when = at.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
+  const missing = p.missing.length ? p.missing.join(", ") : "לא ידוע";
+  return {
+    subject: `קוד לאישור חריג של ${p.company} ב-blocpanel: ${p.otp}`,
+    html: emailLayout({
+      preheader: `אישור חברה בלי כל המסמכים. קוד חד-פעמי, תקף 10 דקות`,
+      kicker: "blocpanel · אישור חריג",
+      title: "קוד לאישור חריג של חברת ניהול",
+      body: para(`ביקשתם לאשר את <strong>${esc(p.company)}</strong> בלי כל המסמכים שחובה. הקוד מאשר רק את החברה הזו, פעם אחת.`, { html: true })
+        + codeBox(p.otp, "קוד חד-פעמי · תקף 10 דקות")
+        + rows(null, [["מה חסר", esc(missing)], ["נשלח", esc(when)]])
+        + panel("<strong>לא ביקשתם?</strong> מישהו מחובר לפאנל בחשבון שלכם. אל תמסרו את הקוד, התנתקו מכל המכשירים והחליפו סיסמה.", "warn"),
+      note: "נשלח אוטומטית מ-blocpanel לסופר-אדמין רשום.",
+    }),
+    text: textVersion([`קוד לאישור חריג של ${p.company} ב-blocpanel: ${p.otp}`, `מה חסר: ${missing}`, "תקף 10 דקות, לחברה הזו בלבד.", `נשלח: ${when}`,
+      "לא ביקשתם? אל תמסרו את הקוד, התנתקו והחליפו סיסמה."]),
+  };
+}
+
+export async function sendExceptionCode(to: string, p: { otp: string; company: string; missing: string[] }): Promise<SendResult> {
+  const m = exceptionEmail(p);
+  const { error } = await resend.emails.send({ from: FROM, to: [to], subject: m.subject, html: m.html, text: m.text });
+  if (error) {
+    const message = (error as { message?: string })?.message || JSON.stringify(error);
+    return { ok: false, error: message };
+  }
+  return { ok: true };
+}
+
 /** שליחת קוד האישור לפעולה רגישה. */
 export async function sendStepUpCode(to: string, otp: string): Promise<SendResult> {
   const m = stepUpEmail(otp);

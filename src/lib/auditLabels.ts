@@ -31,6 +31,15 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   MANAGEMENT_SUSPEND:    { label: "השעיית חברת ניהול",    color: "#ef4444", bg: "#ef444418" },
   MANAGEMENT_REACTIVATE: { label: "ביטול השעיית חברה",    color: "#22c55e", bg: "#22c55e18" },
   MANAGEMENT_DECISION_UNKNOWN: { label: "החלטה על חברה שלא ידוע אם נשמרה", color: "#eab308", bg: "#eab30818" },
+  // bloc ENTRY-2 (החלטות 1284–1287): המסמכים של חברה לפני האישור, ואישור חריג בלי כל המסמכים (סופר-אדמין, קוד במייל)
+  MANAGEMENT_DOC_APPROVE:        { label: "אישור מסמך של חברת ניהול",        color: "#22c55e", bg: "#22c55e18" },
+  MANAGEMENT_DOC_REJECT:         { label: "מסמך של חברת ניהול לא אושר",      color: "#f97316", bg: "#f9731618" },
+  MANAGEMENT_DOC_REQUEST:        { label: "בקשת מסמך מחברת ניהול",           color: "#3b82f6", bg: "#3b82f618" },
+  MANAGEMENT_DOC_REQUEST_CANCEL: { label: "ביטול בקשת מסמך",                 color: "#a1a1aa", bg: "#a1a1aa18" },
+  MANAGEMENT_DOC_UNKNOWN:        { label: "פעולה על מסמך שלא ידוע אם נשמרה", color: "#eab308", bg: "#eab30818" },
+  MANAGEMENT_EXCEPTION_CODE_SENT: { label: "קוד לאישור חריג נשלח",           color: "#a1a1aa", bg: "#a1a1aa18" },
+  MANAGEMENT_EXCEPTION_LOCKED:   { label: "קוד לאישור חריג ננעל (ניסיונות)", color: "#ef4444", bg: "#ef444418" },
+  MANAGEMENT_APPROVE_EXCEPTION:  { label: "אישור חריג של חברה בלי כל המסמכים", color: "#eab308", bg: "#eab30818" },
   // bloc COMPANY-1 (D5): בקשה של חברה לנהל בניין שאין בו ועד — דרך bloc
   MANAGEMENT_LINK_APPROVE: { label: "אישור ניהול של בניין בלי ועד", color: "#22c55e", bg: "#22c55e18" },
   MANAGEMENT_LINK_DECLINE: { label: "דחיית ניהול של בניין בלי ועד", color: "#f97316", bg: "#f9731618" },

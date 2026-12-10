@@ -5,6 +5,8 @@
 // bloc COMPANY-1 (D5): בראש המסך — הבקשות של חברות לנהל בניין שאין בו ועד (LinkRequestsPanel).
 // bloc MGMT-TRUST (שלב 11, החלטות 1231, 1235, 1236): חברה נפתחת רק בהזמנה — "הזמנות ופניות" (CompanyInvitesPanel) בראש המסך;
 // אישור עם רשימת הבדיקה; חברה פעילה בלי אימות בתוקף — "לא מאומתות", ו"אימות" בכרטיס (CompanyVerifyModal).
+// bloc ENTRY-2 (שלב 11, החלטות 1282, 1287): בכרטיס של בקשה — המסמכים, והאישור נפתח רק כשכל מה שחובה אושר; סופר-אדמין יכול לאשר
+// בחריגה (החלון שואל "בטוח?", סיבה, וקוד במייל).
 import { useCallback, useEffect, useState } from "react";
 import { Building2, Check, X, AlertTriangle, Clock, RefreshCw } from "lucide-react";
 import CompanyCard from "@/components/ui/CompanyCard";
@@ -40,7 +42,7 @@ export default function ManagementCompaniesPage() {
   const [loading,   setLoading]   = useState(true);
   const [loadError, setLoadError] = useState("");
   const [filter,    setFilter]    = useState<Filter>("pending_approval");
-  const [deciding,  setDeciding]  = useState<{ c: Company; action: CompanyAction } | null>(null);
+  const [deciding,  setDeciding]  = useState<{ c: Company; action: CompanyAction; exception?: { missing: string[] } } | null>(null);
   const [verifying, setVerifying] = useState<Company | null>(null);
   const [done,      setDone]      = useState<{ text: string; warn: boolean } | null>(null);
   const [stopFailed, setStopFailed] = useState(false);
@@ -151,7 +153,7 @@ export default function ManagementCompaniesPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {filtered.map((c) => (
             <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load} canNotes={canNotes} defaultOpen={focusId === c.id}
-              onDecide={(company, action) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action }); }}
+              onDecide={(company, action, exception) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action, exception }); }}
               onVerify={(company) => { setDone(null); setStopFailed(false); setStopNote(null); setVerifying(company); }} />
           ))}
         </div>
@@ -163,7 +165,7 @@ export default function ManagementCompaniesPage() {
       )}
 
       {deciding && (
-        <CompanyDecisionModal company={deciding.c} action={deciding.action} onClose={() => setDeciding(null)} onDone={onDone}
+        <CompanyDecisionModal company={deciding.c} action={deciding.action} exception={deciding.exception ?? null} onClose={() => setDeciding(null)} onDone={onDone}
           onStale={() => { setDeciding(null); load(); }} />
       )}
     </div>

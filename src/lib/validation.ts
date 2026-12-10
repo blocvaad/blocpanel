@@ -179,6 +179,20 @@ export const managementActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reactivate"), id: CompanyId, expected_status: ExpectedStatus, note: CompanyNote }).strict(),
 ]);
 
+// ── bloc ENTRY-2 (שלב 11, החלטה 1287; הבעלים 10/12 21:03): אישור חריג — חברה בלי כל המסמכים שחובה, סופר-אדמין בלבד ──
+// send — "בטוח?" עבר: קוד חד-פעמי למייל של מי שמבקש, קשור לחברה. approve — עם הקוד, הסיבה (10 תווים לפחות, נרשמת ביומן של bloc
+// ושל הפאנל; לא נשלחת לחברה), ואותה רשימת בדיקה כמו באישור רגיל.
+const EXCEPTION_REASON = "כתבו למה מאשרים בלי כל המסמכים (10 תווים לפחות)";
+const ExceptionReason = z.string({ required_error: EXCEPTION_REASON }).trim()
+  .refine((s) => chars(s) >= 10, EXCEPTION_REASON).refine((s) => chars(s) <= 500, "הסיבה ארוכה מדי (עד 500 תווים)");
+export const managementExceptionSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("send"), id: CompanyId }).strict(),
+  z.object({
+    action: z.literal("approve"), id: CompanyId, code: z.string().regex(/^\d{6}$/, "הקוד הוא 6 ספרות."), reason: ExceptionReason,
+    expected_status: ExpectedStatus, seen_details_at: SeenDetailsAt, note: CompanyNote, verification: Verification,
+  }).strict(),
+]);
+
 // ── bloc MGMT-TRUST (שלב 11, החלטות 1231, 1236): הזמנות של חברות ניהול ופניות ──
 // create — הזמנה (הקוד חוזר פעם אחת מ-bloc ולא נשמר בשום מקום); revoke — ביטול הזמנה שלא נוצלה; lead — מצב של פנייה ("הוזמנה" —
 // רק דרך create עם lead_id). bloc בודק שוב את השם, הטלפון והמייל (lib/companyLeads).

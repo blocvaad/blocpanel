@@ -85,7 +85,9 @@ export async function GET(req: Request) {
   // רק למי שמחליט על חברות. הערות הצוות — staff_notes.manage.
   const canContact = can(g.session.role, "contact.read");
   const canNotes = can(g.session.role, "staff_notes.manage");
-  if (!companies?.length) return NextResponse.json({ companies: [], canGrant: g.session.role === "superadmin", canDecide, canNotes });
+  // bloc ENTRY-2 (1287): אישור חריג בלי כל המסמכים — סופר-אדמין בלבד (management.exception)
+  const canException = can(g.session.role, "management.exception");
+  if (!companies?.length) return NextResponse.json({ companies: [], canGrant: g.session.role === "superadmin", canDecide, canNotes, canException });
 
   const ownerIds = [...new Set((companies as any[]).map((c: any) => c.owner_id).filter(Boolean))];
   const { data: profiles } = await (adminClient as any)
@@ -121,7 +123,7 @@ export async function GET(req: Request) {
     return { ...row, tax_id: maskId(c.tax_id), invite_code: null, ...contact };
   });
 
-  return NextResponse.json({ companies: enriched, canGrant: g.session.role === "superadmin", canDecide, canNotes });
+  return NextResponse.json({ companies: enriched, canGrant: g.session.role === "superadmin", canDecide, canNotes, canException });
 }
 
 const AUDIT: Record<string, string> = {

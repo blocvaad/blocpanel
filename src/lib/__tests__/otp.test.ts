@@ -90,6 +90,33 @@ describe("checkOtp", () => {
   });
 });
 
+// bloc ENTRY-2 (החלטה 1287): קוד לאישור חריג של חברה — מטרה משלו, וקשור לחברה (scope). בלי scope — הנוסח הקודם בדיוק.
+describe("the exception code (bound to one company)", () => {
+  const key = Buffer.from("x".repeat(32));
+  const C1 = "c1000000-0000-4000-8000-000000000001";
+  const C2 = "c1000000-0000-4000-8000-000000000002";
+  it("o1.exception.<HMAC>; with a scope the HMAC differs from without; login and money codes keep their old value", () => {
+    expect(otpStoredValue(A, "exception", "123456", key, C1)).toMatch(/^o1\.exception\.[0-9a-f]{64}$/);
+    expect(otpStoredValue(A, "exception", "123456", key, C1)).not.toBe(otpStoredValue(A, "exception", "123456", key, C2));
+    expect(otpStoredValue(A, "exception", "123456", key, C1)).not.toBe(otpStoredValue(A, "exception", "123456", key));
+    // the format before this change, for login: HMAC("blocpanel/otp/v1|login|<admin>|<code>") — unchanged
+    const { createHmac } = require("node:crypto") as typeof import("node:crypto");
+    expect(otpStoredValue(A, "login", "123456", key)).toBe(`o1.login.${createHmac("sha256", key).update(`blocpanel/otp/v1|login|${A}|123456`).digest("hex")}`);
+  });
+  it("checkOtp: the code of company 1 approves company 1 only; a money code never approves an exception, and back", () => {
+    const t = issueOtp({ adminId: A, purpose: "exception", scope: C1, nowMs: T0, key, rand: () => 654321 });
+    expect(t.code).toBe("654321");
+    const base = { adminId: A, purpose: "exception" as const, code: "654321", stored: t.stored, expiresAt: t.expiresAt, nowMs: T0 + 1000, key };
+    expect(checkOtp({ ...base, scope: C1 })).toBe("ok");
+    expect(checkOtp({ ...base, scope: C2 })).toBe("wrong");
+    expect(checkOtp({ ...base, scope: undefined })).toBe("wrong");
+    expect(checkOtp({ ...base, scope: C1, adminId: B })).toBe("wrong");
+    expect(checkOtp({ ...base, scope: C1, purpose: "money" })).toBe("other_purpose");
+    const m = issueOtp({ adminId: A, purpose: "money", nowMs: T0, key, rand: () => 654321 });
+    expect(checkOtp({ ...base, scope: C1, stored: m.stored, expiresAt: m.expiresAt })).toBe("other_purpose");
+  });
+});
+
 describe("tries (max 5 per code, through the rate limiter)", () => {
   function limiter() {
     const counts = new Map<string, number>();

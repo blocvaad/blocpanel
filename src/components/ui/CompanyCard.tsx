@@ -5,7 +5,9 @@
 // שרשאי (canDecide); החלון עצמו — CompanyDecisionModal. המסלול והענקתו (125) — כמו קודם.
 // bloc MGMT-TRUST (1235): חברה פעילה — התג "מאומתת ע״י bloc" (או "האימות פג" / "לא אומתה"), שורת האימות בעובדות, וכפתור
 // "אימות" (CompanyVerifyModal) למי שמחליט.
-import { useEffect, useState } from "react";
+// bloc ENTRY-2 (שלב 11; החלטות 1282, 1287): בקשה שבבדיקה או שלא אושרה — המסמכים (CompanyDocumentsBox), ו"אישור החברה" סגור עד שכל מה
+// שחובה אושר (bloc עוצר גם הוא: DOCS_MISSING). סופר-אדמין רואה גם "אישור חריג בלי כל המסמכים" (שואל "בטוח?" ושולח קוד למייל).
+import { useCallback, useEffect, useState } from "react";
 import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "lucide-react";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
 import StaffNotes from "./StaffNotes";
@@ -19,6 +21,8 @@ import {
 } from "@/lib/companies";
 import { isMasked, MASKED_NOTE } from "@/lib/mask";
 import { VERIFIED_LABEL, verifyLine, verifyStatus } from "@/lib/companyTrust";
+import CompanyDocumentsBox from "./CompanyDocumentsBox";
+import type { Readiness } from "@/lib/companyDocuments";
 
 const STATUS_TONE: Record<CompanyStatus, "wait" | "ok" | "danger" | "muted"> = {
   pending_approval: "wait", active: "ok", rejected: "danger", suspended: "muted",
@@ -185,10 +189,29 @@ export function verifyTag(c: Company, now: Date = new Date()): { tone: "ok" | "w
   return v === "verified" ? { tone: "ok", text: VERIFIED_LABEL } : v === "expired" ? { tone: "wait", text: "האימות פג" } : { tone: "muted", text: "לא אומתה" };
 }
 
+/** ENTRY-2: מתחת לכפתורים, כשהאישור סגור — למה, ולסופר-אדמין (כשבאמת חסר משהו) "אישור חריג בלי כל המסמכים". */
+export function DocsLock({ docs, onException }: { docs: (Readiness & { canException: boolean }) | null; onException: (missing: string[]) => void }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }} data-company-docs-lock="">
+      <p style={{ fontSize: "13px", color: "var(--text-2)" }}>אפשר לאשר אחרי שהמסמכים שחובה יאושרו.</p>
+      {docs?.canException && !docs.ready && (
+        <button type="button" onClick={() => onException(docs.missing)} data-company-exception=""
+          style={{ ...ghostBtn, minHeight: "44px", alignSelf: "flex-start", color: "#b45309", borderColor: "#f59e0b66" }}>
+          אישור חריג בלי כל המסמכים
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** ENTRY-2: המסמכים — רק לבקשה שבבדיקה או שלא אושרה (אחרי ההחלטה הם היסטוריה). */
+export const docsGate = (c: Pick<Company, "status">): boolean => c.status === "pending_approval" || c.status === "rejected";
+
 export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide, onVerify, defaultOpen = false, canNotes = false }: {
   c: Company; canGrant: boolean; canDecide: boolean
   onAction: () => void
-  onDecide: (c: Company, action: CompanyAction) => void
+  /** exception — ENTRY-2: אישור חריג (מה חסר מהמסמכים). */
+  onDecide: (c: Company, action: CompanyAction, exception?: { missing: string[] }) => void
   /** MGMT-TRUST: אימות של חברה פעילה (רק למי שמחליט). */
   onVerify?: (c: Company) => void
   defaultOpen?: boolean
@@ -204,6 +227,11 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
   const canVerify = canDecide && !!onVerify && !!vTag;
   const edited = c.status === "pending_approval" && editedAfterSend(c);
   const reason = (c.status === "rejected" || (c.status === "suspended" && c.decided_at)) ? c.reject_reason?.trim() || null : null;
+  // ENTRY-2: מה מצב המסמכים (מ-CompanyDocumentsBox). null — עוד לא נטען / נכשל: האישור סגור (bloc עוצר ממילא).
+  const gated = canDecide && docsGate(c);
+  const [docs, setDocs] = useState<(Readiness & { canException: boolean }) | null>(null);
+  const onReadiness = useCallback((r: (Readiness & { canException: boolean }) | null) => setDocs(r), []);
+  const approveLocked = gated && !docs?.ready;
 
   // ההיסטוריה — כשהכרטיס נפתח, פעם אחת (ושוב אחרי החלטה: הכרטיס נטען מחדש עם decided_at חדש).
   useEffect(() => {
@@ -280,6 +308,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
             </div>
           )}
 
+          {gated && <CompanyDocumentsBox key={`${c.id}:${c.status}:${c.details_updated_at ?? ""}`} companyId={c.id} onReadiness={onReadiness} />}
+
           <BillingBox c={c} canGrant={canGrant} onAction={onAction} />
 
           <div>
@@ -301,15 +331,18 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
               )}
               {actions.map((a) => {
                 const positive = a === "approve" || a === "reactivate";
+                const locked = a === "approve" && approveLocked;
                 return (
-                  <button key={a} type="button" onClick={() => onDecide(c, a)} data-company-action={a}
-                    style={positive ? { ...solidBtn("var(--blue)"), flex: 1 } : { ...ghostBtn, flex: 1, minHeight: "48px", color: "#ef4444", borderColor: "#ef444455" }}>
+                  <button key={a} type="button" onClick={() => onDecide(c, a)} data-company-action={a} disabled={locked} aria-disabled={locked}
+                    title={locked ? "אפשר לאשר אחרי שהמסמכים שחובה יאושרו" : undefined}
+                    style={positive ? { ...solidBtn("var(--blue)"), flex: 1, opacity: locked ? 0.45 : 1 } : { ...ghostBtn, flex: 1, minHeight: "48px", color: "#ef4444", borderColor: "#ef444455" }}>
                     {buttonLabel(a, c.status)}
                   </button>
                 );
               })}
             </div>
           )}
+          {actions.includes("approve") && approveLocked && <DocsLock docs={docs} onException={(missing) => onDecide(c, "approve", { missing })} />}
         </div>
       )}
     </div>

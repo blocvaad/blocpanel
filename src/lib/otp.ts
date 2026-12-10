@@ -1,7 +1,8 @@
 // src/lib/otp.ts — קוד חד-פעמי בן 6 ספרות לפאנל (S546, PANEL-PAY א1, החלטה 364).
 //
-// אותו מודול לשני שימושים: קוד הכניסה (2FA, api/auth/2fa — purpose 'login') והאישור לפעולת כסף (step-up,
-// api/auth/stepup — purpose 'money').
+// אותו מודול לשלושה שימושים: קוד הכניסה (2FA, api/auth/2fa — purpose 'login'), האישור לפעולת כסף (step-up,
+// api/auth/stepup — purpose 'money'), ו-bloc ENTRY-2 (הבעלים 10/12 21:03): אישור חריג של חברת ניהול בלי כל המסמכים (purpose
+// 'exception', api/management-companies/exception) — קוד לכל חריגה, קשור לחברה (scope): קוד שנשלח לחברה אחת לא מאשר אחרת.
 //   • הקוד: crypto.randomInt (לא Math.random), 000000–999999.
 //   • נשמר רק HMAC: panel_admins.otp_code = "o1.<purpose>.<hex>", כאשר hex = HMAC-SHA256(מפתח-משנה 'otp' של
 //     PANEL_JWT_SECRET, "blocpanel/otp/v1|<purpose>|<adminId>|<code>"). הקוד עצמו לא נשמר בשום מקום. ה-HMAC קשור למנהל
@@ -16,40 +17,42 @@ import { panelSubkey } from "./panelSecret";
 
 export const OTP_TTL_MS = 10 * 60_000;
 export const OTP_MAX_TRIES = 5;
-export const OTP_PURPOSES = ["login", "money"] as const;
+export const OTP_PURPOSES = ["login", "money", "exception"] as const;
 export type OtpPurpose = (typeof OTP_PURPOSES)[number];
 
 const CODE_RE = /^\d{6}$/;
-const STORED_RE = /^o1\.(login|money)\.([0-9a-f]{64})$/;
+const STORED_RE = /^o1\.(login|money|exception)\.([0-9a-f]{64})$/;
 
 /** קוד בן 6 ספרות מ-crypto.randomInt (אפסים מובילים נשמרים). */
 export function generateOtpCode(rand: (min: number, max: number) => number = randomInt): string {
   return String(rand(0, 1_000_000)).padStart(6, "0");
 }
 
-function mac(key: Buffer, adminId: string, purpose: OtpPurpose, code: string): string {
-  return createHmac("sha256", key).update(`blocpanel/otp/v1|${purpose}|${adminId}|${code}`).digest("hex");
+/** scope — למה הקוד קשור מעבר למטרה (חריגה: מזהה החברה). בלי scope — הנוסח הקודם, כך שקודי כניסה וכסף לא השתנו. */
+function mac(key: Buffer, adminId: string, purpose: OtpPurpose, code: string, scope?: string): string {
+  const what = scope ? `${purpose}|${adminId}|${scope}` : `${purpose}|${adminId}`;
+  return createHmac("sha256", key).update(`blocpanel/otp/v1|${what}|${code}`).digest("hex");
 }
 
 /** הערך שנשמר ב-panel_admins.otp_code: המטרה וה-HMAC — אף פעם לא הקוד. */
-export function otpStoredValue(adminId: string, purpose: OtpPurpose, code: string, key: Buffer = panelSubkey("otp")): string {
-  return `o1.${purpose}.${mac(key, adminId, purpose, code)}`;
+export function otpStoredValue(adminId: string, purpose: OtpPurpose, code: string, key: Buffer = panelSubkey("otp"), scope?: string): string {
+  return `o1.${purpose}.${mac(key, adminId, purpose, code, scope)}`;
 }
 
 /** קוד חדש: מה שולחים במייל (code), מה שומרים (stored) ועד מתי (expiresAt, ISO). */
-export function issueOtp(p: { adminId: string; purpose: OtpPurpose; nowMs?: number; key?: Buffer; rand?: (min: number, max: number) => number }): {
+export function issueOtp(p: { adminId: string; purpose: OtpPurpose; nowMs?: number; key?: Buffer; rand?: (min: number, max: number) => number; scope?: string }): {
   code: string; stored: string; expiresAt: string;
 } {
   const code = generateOtpCode(p.rand);
   const now = p.nowMs ?? Date.now();
-  return { code, stored: otpStoredValue(p.adminId, p.purpose, code, p.key), expiresAt: new Date(now + OTP_TTL_MS).toISOString() };
+  return { code, stored: otpStoredValue(p.adminId, p.purpose, code, p.key ?? panelSubkey("otp"), p.scope), expiresAt: new Date(now + OTP_TTL_MS).toISOString() };
 }
 
 /** למה קוד לא התקבל — ל-route (הודעה בעברית) ולבדיקות. */
 export type OtpCheck = "ok" | "format" | "none" | "other_purpose" | "expired" | "wrong";
 
 export function checkOtp(p: {
-  adminId: string; purpose: OtpPurpose; code: unknown; stored: unknown; expiresAt: unknown; nowMs?: number; key?: Buffer;
+  adminId: string; purpose: OtpPurpose; code: unknown; stored: unknown; expiresAt: unknown; nowMs?: number; key?: Buffer; scope?: string;
 }): OtpCheck {
   if (typeof p.code !== "string" || !CODE_RE.test(p.code)) return "format";
   const m = typeof p.stored === "string" ? STORED_RE.exec(p.stored) : null;
@@ -57,7 +60,7 @@ export function checkOtp(p: {
   if (m[1] !== p.purpose) return "other_purpose";
   const exp = typeof p.expiresAt === "string" ? Date.parse(p.expiresAt) : NaN;
   if (!Number.isFinite(exp) || exp <= (p.nowMs ?? Date.now())) return "expired";
-  const want = Buffer.from(mac(p.key ?? panelSubkey("otp"), p.adminId, p.purpose, p.code), "hex");
+  const want = Buffer.from(mac(p.key ?? panelSubkey("otp"), p.adminId, p.purpose, p.code, p.scope), "hex");
   const got = Buffer.from(m[2], "hex");
   return want.length === got.length && timingSafeEqual(want, got) ? "ok" : "wrong";
 }

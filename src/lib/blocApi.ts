@@ -115,7 +115,9 @@ export async function callBloc(
     // bloc PANEL-OPS-1 (החלטות 919, 924): הארכת ניסיון (תמיכה / מנהל / סופר-אדמין) ובאנר המערכת (צפייה — כולם; פרסום — מנהל ומעלה).
     | "/api/internal/trial-extend" | "/api/internal/system-banner"
     // bloc MGMT-TRUST (שלב 11, החלטות 1231, 1236): הזמנת חברת ניהול (הקוד חוזר פעם אחת), ביטול הזמנה, ומצב של פנייה.
-    | "/api/internal/management-invites",
+    | "/api/internal/management-invites"
+    // bloc ENTRY-2 (שלב 11, החלטות 1284–1286): המסמכים של חברה לפני האישור — אישור / "לא אושר" / בקשת מסמך / ביטול בקשה.
+    | "/api/internal/management-company-documents",
   payload: Record<string, unknown>,
   opts: { config?: BlocConfig | null; fetchImpl?: FetchLike; now?: () => number; selfHosts?: string[]; timeoutMs?: number } = {},
 ): Promise<BlocResult> {
