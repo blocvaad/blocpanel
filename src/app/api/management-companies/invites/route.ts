@@ -8,6 +8,7 @@
 // POST — management.approve: הזמנה (create; הקוד והקישור חוזרים פעם אחת, לא נשמרים ולא נרשמים ביומן), ביטול הזמנה (revoke),
 //        מצב פנייה (lead). הפאנל לא כותב ל-DB: הבקשה נחתמת ונשלחת ל-bloc (/api/internal/management-invites). כל פעולה ביומן
 //        הפאנל (MANAGEMENT_INVITE_* / MANAGEMENT_LEAD_STATUS), בלי הקוד.
+//        bloc ENTRY-1: הזמנה חדשה — סופר-אדמין בלבד (management.invite; bloc מסרב גם הוא). ה-GET אומר למסך אם להציג אותה (canInvite).
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/guard";
 import { parseBody, companyInviteSchema } from "@/lib/validation";
@@ -30,6 +31,7 @@ export async function GET() {
   const g = await guard();
   if (!g.ok) return g.response;
   const canDecide = can(g.session.role, "management.approve");
+  const canInvite = can(g.session.role, "management.invite");
   const canContact = can(g.session.role, "contact.read");
 
   const now = Date.now();
@@ -44,7 +46,7 @@ export async function GET() {
   const error = open.error ?? done.error ?? inv.error;
   if (error) {
     console.error("[management-companies/invites GET]", error.code ?? "", error.message ?? "");
-    return NextResponse.json({ error: NOT_LOADED, leads: [], invites: [], canDecide }, { status: 503 });
+    return NextResponse.json({ error: NOT_LOADED, leads: [], invites: [], canDecide, canInvite }, { status: 503 });
   }
 
   const rows = [...((open.data ?? []) as any[]), ...((done.data ?? []) as any[])];
@@ -68,7 +70,7 @@ export async function GET() {
     lead_id: i.lead_id ?? null, created_by_email: canDecide ? i.created_by_email ?? null : null, created_at: i.created_at, expires_at: i.expires_at,
     used_at: i.used_at ?? null, company_id: i.company_id ?? null, revoked_at: i.revoked_at ?? null,
   }));
-  return NextResponse.json({ leads: sortLeads(leads), invites, canDecide }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ leads: sortLeads(leads), invites, canDecide, canInvite }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
@@ -78,6 +80,9 @@ export async function POST(req: Request) {
   const p = await parseBody(req, companyInviteSchema);
   if (!p.ok) return p.response;
   const body = p.data;
+  // bloc ENTRY-1: הזמנה חדשה — סופר-אדמין בלבד, לפני כל קריאה ל-bloc (שמסרב גם הוא)
+  if (body.action === "create" && !can(s.role, "management.invite"))
+    return NextResponse.json({ error: "רק סופר-אדמין שולח הזמנה לחברת ניהול.", code: "SUPERADMIN_ONLY" }, { status: 403 });
   const ip = firstIp(req.headers.get("x-forwarded-for"));
 
   const r = await callBloc("/api/internal/management-invites", { ...body, actor: { id: s.id, email: s.email, role: s.role } });

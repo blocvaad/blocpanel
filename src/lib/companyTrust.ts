@@ -128,7 +128,8 @@ export function sortLeads<T extends Pick<Lead, "status" | "created_at" | "status
   });
 }
 
-export const INVITE_DAYS = 14;
+/** bloc ENTRY-1 (הבעלים 10/12): ברירת המחדל של קישור הזמנה — 7 ימים (היה 14), כמו ב-bloc (lib/companyInviteCode). */
+export const INVITE_DAYS = 7;
 export const INVITE_MAX_DAYS = 60;
 
 /** ההודעה שנשלחת לחברה (וואטסאפ / מייל): מי מזמין, הקישור, הקוד, עד מתי, ומה נבדק אחרי ההרשמה. */

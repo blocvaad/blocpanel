@@ -11,7 +11,7 @@ import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
 import StaffNotes from "./StaffNotes";
 import { ContactSquare } from "./contactGlyphs";
 import { companyLifecycle, companySummary, COMPANY_LIFECYCLE_LABEL } from "@/lib/entitlementView";
-import { MGMT_PLAN_OPTIONS } from "@/lib/plans";
+import { GRANTABLE_MGMT_PLAN_IDS, MGMT_PLAN_OPTIONS } from "@/lib/plans";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
 import {
   STATUS_LABEL, PORTFOLIO_LABEL, actionsFor, buttonLabel, editedAfterSend, fullWhen, taxText, waitingText, whenText,
@@ -116,7 +116,8 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
 
 function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; onAction: () => void }) {
   const [loading, setLoading] = useState<string | null>(null);
-  const [grantPlan, setGrantPlan] = useState("mgmt_start");
+  // bloc ENTRY-1: ברירת המחדל — המסלול הראשון שאפשר להעניק (bloc ניהול); Team כבר לא מוענק, ו-bloc היה מסרב לו
+  const [grantPlan, setGrantPlan] = useState<string>(GRANTABLE_MGMT_PLAN_IDS[0]);
   const [grantReason, setGrantReason] = useState("");
   const [grantMsg, setGrantMsg] = useState<string | null>(null);
   if (!c.billing) return null;

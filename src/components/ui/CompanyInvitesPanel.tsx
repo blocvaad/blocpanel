@@ -197,8 +197,10 @@ function CloseLeadModal({ lead, onClose, onDone }: { lead: PanelLead; onClose: (
 
 // ── הרשימה (בלי state — נבדקת ברינדור לשרת) ─────────────────────────────────
 
-export function CompanyInvitesView({ leads, invites, canDecide, error, done, busyId, now = new Date(), onRetry, onInvite, onContacted, onClose, onRevoke }: {
+export function CompanyInvitesView({ leads, invites, canDecide, canInvite, error, done, busyId, now = new Date(), onRetry, onInvite, onContacted, onClose, onRevoke }: {
   leads: PanelLead[]; invites: Invite[]; canDecide: boolean; error: string; done: string; busyId: string | null; now?: Date
+  /** bloc ENTRY-1: הזמנה חדשה — סופר-אדמין בלבד (management.invite). */
+  canInvite: boolean
   onRetry: () => void; onInvite: (lead: PanelLead | null) => void; onContacted: (lead: PanelLead) => void; onClose: (lead: PanelLead) => void; onRevoke: (inv: Invite) => void
 }) {
   const fresh = leads.filter((l) => l.status === "new").length;
@@ -213,13 +215,18 @@ export function CompanyInvitesView({ leads, invites, canDecide, error, done, bus
             <span>{openInvites === 1 ? "הזמנה פתוחה אחת" : `${openInvites} הזמנות פתוחות`}</span>
           </p>
         </div>
-        {canDecide && (
+        {canInvite && (
           <button type="button" onClick={() => onInvite(null)} style={{ ...solidBtn("var(--blue)"), minHeight: "44px" }} data-invite-new="">הזמנת חברת ניהול</button>
         )}
       </div>
       <p style={{ fontSize: "13.5px", color: "var(--text-3)", lineHeight: 1.6 }}>
         חברת ניהול נפתחת ב-bloc רק עם קוד הזמנה. ועד יכול לבקש שנזמין את החברה שלו, וחברה בלי קוד יכולה להשאיר פרטים.
       </p>
+      {canDecide && !canInvite && (
+        <p style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.6 }} data-invite-superadmin-only="">
+          הזמנה חדשה נשלחת רק מסופר-אדמין. כאן מטפלים בפניות ומבטלים הזמנות פתוחות.
+        </p>
+      )}
       {done && <Banner tone="ok">{done}</Banner>}
       {error && <Banner tone="error" action={<button type="button" onClick={onRetry} style={ghostBtn}>נסו שוב</button>}>{error}</Banner>}
 
@@ -252,7 +259,9 @@ export function CompanyInvitesView({ leads, invites, canDecide, error, done, bus
                 )}
                 {open && canDecide && (
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    <button type="button" onClick={() => onInvite(l)} disabled={busyId === l.id} style={{ ...solidBtn("var(--blue)"), minHeight: "44px", flex: 2 }} data-lead-invite={l.id}>הזמנה</button>
+                    {canInvite && (
+                      <button type="button" onClick={() => onInvite(l)} disabled={busyId === l.id} style={{ ...solidBtn("var(--blue)"), minHeight: "44px", flex: 2 }} data-lead-invite={l.id}>הזמנה</button>
+                    )}
                     {l.status === "new" && (
                       <button type="button" onClick={() => onContacted(l)} disabled={busyId === l.id} style={{ ...ghostBtn, flex: 1, whiteSpace: "nowrap" }} data-lead-contacted={l.id}>יצרנו קשר</button>
                     )}
@@ -303,6 +312,7 @@ export default function CompanyInvitesPanel() {
   const [leads, setLeads] = useState<PanelLead[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [canDecide, setCanDecide] = useState(false);
+  const [canInvite, setCanInvite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
@@ -319,6 +329,7 @@ export default function CompanyInvitesPanel() {
       setLeads(Array.isArray(j.leads) ? j.leads : []);
       setInvites(Array.isArray(j.invites) ? j.invites : []);
       setCanDecide(!!j.canDecide);
+      setCanInvite(!!j.canInvite);
     } catch {
       setError("אין חיבור לשרת. בדקו את החיבור ונסו שוב.");
     } finally {
@@ -338,7 +349,7 @@ export default function CompanyInvitesPanel() {
   if (loading && !leads.length && !invites.length && !error) return null;
   return (
     <>
-      <CompanyInvitesView leads={leads} invites={invites} canDecide={canDecide} error={error} done={done} busyId={busyId} onRetry={load}
+      <CompanyInvitesView leads={leads} invites={invites} canDecide={canDecide} canInvite={canInvite} error={error} done={done} busyId={busyId} onRetry={load}
         onInvite={(lead) => { setDone(""); setInviting({ lead }); }}
         onContacted={(l) => void act(l.id, { action: "lead", lead_id: l.id, status: "contacted" }, leadDoneText("contacted"))}
         onClose={(l) => { setDone(""); setClosing(l); }}

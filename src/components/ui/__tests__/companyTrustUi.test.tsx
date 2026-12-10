@@ -35,7 +35,7 @@ const invite = (o: Record<string, unknown> = {}) => ({
 const view = (p: Record<string, unknown> = {}) => html(createElement(CompanyInvitesView, {
   leads: [lead(), lead({ id: "l2", status: "closed", source: "company", building: null, status_note: "לא ברשם", status_by: "ops@bloc.co.il", opened_by_name: null })],
   invites: [invite(), invite({ id: "i2", company_name: "דקל ניהול", used_at: "2026-12-05T08:00:00Z", company_id: "c9" })],
-  canDecide: true, error: "", done: "", busyId: null, now: NOW,
+  canDecide: true, canInvite: true, error: "", done: "", busyId: null, now: NOW,
   onRetry: noop, onInvite: noop, onContacted: noop, onClose: noop, onRevoke: noop, ...p,
 } as never));
 
@@ -77,8 +77,21 @@ describe("הזמנות ופניות", () => {
     expect(s).toContain('data-invite-row="used"');
     expect(s).toContain("נוצלה 05/12/2026");
     expect(s).not.toContain('data-invite-revoke="i2"');
-    const v = view({ canDecide: false });
+    const v = view({ canDecide: false, canInvite: false });
     for (const k of ["data-invite-new", "data-lead-invite", "data-lead-close", "data-invite-revoke"]) expect(v).not.toContain(k);
+    expect(v).not.toContain("data-invite-superadmin-only");
+  });
+  // bloc ENTRY-1 (הבעלים 10/12 14:55: "רק האדמין יכול לעשות, לא אף אחד אחר"): הזמנה חדשה — סופר-אדמין בלבד
+  it("bloc ENTRY-1: an admin handles leads and revokes, but sends no new invite — no invite buttons, one line why", () => {
+    const a = view({ canInvite: false });
+    expect(a).not.toContain("data-invite-new");
+    expect(a).not.toContain("data-lead-invite");
+    expect(a).toContain('data-lead-contacted="l1"');
+    expect(a).toContain('data-lead-close="l1"');
+    expect(a).toContain('data-invite-revoke="i1"');
+    expect(a).toContain('data-invite-superadmin-only=""');
+    expect(a).toContain("הזמנה חדשה נשלחת רק מסופר-אדמין. כאן מטפלים בפניות ומבטלים הזמנות פתוחות.");
+    expect(view()).not.toContain("data-invite-superadmin-only");
   });
   it("a failed load: the error with a retry, and no \"אין פניות\"; empty lists say so", () => {
     const e = view({ error: "הפניות וההזמנות לא נטענו מ-bloc. אם זה אחרי עדכון, ודאו ש-SQL 294 רץ ב-Supabase.", leads: [], invites: [] });
@@ -107,9 +120,9 @@ describe("the invite that was created — once", () => {
   });
   it("the form from a lead: the fields, the source in the note; masked contacts never enter the form", () => {
     expect(draftFromLead(lead())).toEqual({ company_name: "נווה ניהול", contact_name: "דנה", contact_phone: "050-1234567", contact_email: "office@naveh.co.il",
-      note: "מפנייה: הוועד של השקד 4", days: 14 });
+      note: "מפנייה: הוועד של השקד 4", days: 7 });
     expect(draftFromLead(lead({ contact_phone: "•••4567", contact_email: "o•••@naveh.co.il" }))).toMatchObject({ contact_phone: "", contact_email: "" });
-    expect(draftFromLead(null)).toEqual({ company_name: "", contact_name: "", contact_phone: "", contact_email: "", note: "", days: 14 });
+    expect(draftFromLead(null)).toEqual({ company_name: "", contact_name: "", contact_phone: "", contact_email: "", note: "", days: 7 });   // bloc ENTRY-1: 7 days by default
   });
   it("what is missing (a name; a phone or a mail), and the payload (trimmed, empty as null, the lead when there is one)", () => {
     const d = draftFromLead(null);

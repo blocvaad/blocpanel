@@ -1,5 +1,6 @@
 // מסלול לחברת ניהול בלי חיוב — סופר-אדמין בלבד. PANEL-PAY א1 (C1): דרך bloc (/api/internal/plans: company_grant /
 // company_end_grant), עם קוד אישור. הפאנל לא כותב ל-management_companies ולא שולח את ההודעה לבעלים (bloc שולח).
+// bloc ENTRY-1: ההענקה על המסלול האחד (mgmt_pro, bloc ניהול) — Solo, Team ו-Business כבר לא מוענקים.
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 let guardResult: any;
@@ -20,7 +21,7 @@ let POST: any;
 const ID = "22222222-2222-4222-8222-222222222222";
 const SUPER = { id: "33333333-3333-4333-8333-333333333333", email: "tal@bloc.co.il", role: "superadmin" };
 const req = (body: any): any => ({ json: async () => body, headers: { get: () => null } });
-const COMPANY = { id: ID, plan: "mgmt_growth", plan_expires: null, comp_reason: "שותפות אסטרטגית" };
+const COMPANY = { id: ID, plan: "mgmt_pro", plan_expires: null, comp_reason: "שותפות אסטרטגית" };
 
 beforeEach(async () => {
   ({ POST } = await import("../route"));
@@ -34,7 +35,7 @@ describe("management-companies/billing — comp grants (superadmin only, through
   it("asks guard for exact superadmin role", async () => {
     let asked: any;
     guardResult = (o: any) => { asked = o; return { ok: false, response: { status: 403 } }; };
-    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_start", reason: "פיילוט" }));
+    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_pro", reason: "פיילוט" }));
     expect(res.status).toBe(403);
     expect(asked).toEqual({ role: "superadmin" });
     expect(calls).toHaveLength(0);
@@ -42,7 +43,7 @@ describe("management-companies/billing — comp grants (superadmin only, through
 
   it("without a fresh step-up: 403 stepup_required, bloc is not called", async () => {
     stepUpOk = false;
-    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_start", reason: "פיילוט" }));
+    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_pro", reason: "פיילוט" }));
     expect(res.status).toBe(403);
     expect((await res.json()).code).toBe("stepup_required");
     expect(calls).toHaveLength(0);
@@ -50,19 +51,19 @@ describe("management-companies/billing — comp grants (superadmin only, through
   });
 
   it("grant: company_grant to bloc with the session's actor; bloc notifies the owner (not the panel); audited with the result", async () => {
-    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_growth", reason: "שותפות אסטרטגית" }));
+    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_pro", reason: "שותפות אסטרטגית" }));
     expect(res.status).toBe(200);
     expect(calls).toEqual([{ path: "/api/internal/plans", payload: {
-      actor: { id: SUPER.id, email: SUPER.email, role: "superadmin" }, action: "company_grant", company_id: ID, plan: "mgmt_growth", reason: "שותפות אסטרטגית",
+      actor: { id: SUPER.id, email: SUPER.email, role: "superadmin" }, action: "company_grant", company_id: ID, plan: "mgmt_pro", reason: "שותפות אסטרטגית",
     } }]);
     expect(await res.json()).toEqual({ ok: true, company: COMPANY, notified: true });
     expect(audits[0][1]).toBe("MANAGEMENT_PLAN_GRANTED");
-    expect(audits[0][4]).toEqual({ plan: "mgmt_growth", reason: "שותפות אסטרטגית", result: COMPANY, notified: true });
+    expect(audits[0][4]).toEqual({ plan: "mgmt_pro", reason: "שותפות אסטרטגית", result: COMPANY, notified: true });
   });
 
   it("grant refused while a paid subscription is live (bloc 409) — Hebrew, logged as failed", async () => {
     blocAnswer = { ok: false, status: 409, code: "paying_subscription", error: "paying_subscription" };
-    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_start", reason: "פיילוט" }));
+    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_pro", reason: "פיילוט" }));
     expect(res.status).toBe(409);
     expect((await res.json()).error).toBe("לחברה מנוי משלם פעיל — אין צורך בהענקה.");
     expect(audits[0][1]).toBe("MONEY_ACTION_FAILED");
@@ -71,14 +72,14 @@ describe("management-companies/billing — comp grants (superadmin only, through
 
   it("grant refused for a company that is not approved (bloc 409 company_not_active)", async () => {
     blocAnswer = { ok: false, status: 409, code: "company_not_active", error: "company_not_active" };
-    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_start", reason: "פיילוט" }));
+    const res = await POST(req({ id: ID, action: "grant", plan: "mgmt_pro", reason: "פיילוט" }));
     expect(res.status).toBe(409);
     expect((await res.json()).error).toBe("אפשר להעניק מסלול רק לחברה מאושרת.");
   });
 
   it("free plan cannot be granted; reason is required — 400 before the step-up and before bloc", async () => {
     expect((await POST(req({ id: ID, action: "grant", plan: "mgmt_free", reason: "פיילוט" }))).status).toBe(400);
-    expect((await POST(req({ id: ID, action: "grant", plan: "mgmt_start" }))).status).toBe(400);
+    expect((await POST(req({ id: ID, action: "grant", plan: "mgmt_pro" }))).status).toBe(400);
     expect((await POST(req({ id: "x", action: "end_grant" }))).status).toBe(400);
     expect(calls).toHaveLength(0);
   });

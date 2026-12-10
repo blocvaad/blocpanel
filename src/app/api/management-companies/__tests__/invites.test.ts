@@ -42,6 +42,8 @@ vi.mock("@/lib/supabase", () => ({
 import { GET, POST } from "../invites/route";
 
 const ADMIN = { id: "5b1f0a3c-8d2e-4f6a-9b7c-1e2d3f4a5b6c", email: "ops@bloc.co.il", role: "admin" };
+// bloc ENTRY-1: הזמנה חדשה — סופר-אדמין בלבד
+const SUPER = { ...ADMIN, role: "superadmin" };
 const L1 = "11111111-1111-4111-8111-111111111111";
 const L2 = "22222222-2222-4222-8222-222222222222";
 const I1 = "33333333-3333-4333-8333-333333333333";
@@ -75,7 +77,7 @@ describe("GET — leads and invites", () => {
     const r = await GET();
     expect(r.status).toBe(200);
     const d = await r.json();
-    expect(d.canDecide).toBe(true);
+    expect([d.canDecide, d.canInvite]).toEqual([true, false]);       // an admin handles leads and revokes; a new invite is the super-admin's
     expect(d.leads.map((l: any) => l.id)).toEqual([L1, L2]);
     expect(d.leads[0]).toEqual({
       id: L1, source: "committee", status: "new", created_at: "2026-12-01T08:00:00Z", building: { id: "b1", name: "השקד 4" },
@@ -100,7 +102,7 @@ describe("GET — leads and invites", () => {
       management_company_invites: { data: [inviteRow()], error: null },
     };
     const d = await (await GET()).json();
-    expect(d.canDecide).toBe(false);
+    expect([d.canDecide, d.canInvite]).toEqual([false, false]);
     expect(d.leads[0]).toMatchObject({ contact_phone: "•••4567", contact_email: "o•••@naveh.co.il", opened_by_name: null, status_by: null });
     expect(d.invites[0]).toMatchObject({ contact_phone: "•••4567", contact_email: "o•••@naveh.co.il", created_by_email: null });
     expect(selects.map((s) => s.table)).not.toContain("profiles");
@@ -113,6 +115,12 @@ describe("GET — leads and invites", () => {
     expect(d.error).toContain("SQL 294");
     expect(d.leads).toEqual([]);
   });
+  it("bloc ENTRY-1: the super-admin may invite (canInvite)", async () => {
+    guardResult = { ok: true, session: SUPER };
+    tables = { management_company_leads: [{ data: [], error: null }, { data: [], error: null }], management_company_invites: { data: [], error: null } };
+    const d = await (await GET()).json();
+    expect([d.canDecide, d.canInvite]).toEqual([true, true]);
+  });
 });
 
 describe("POST — to bloc, signed", () => {
@@ -124,14 +132,24 @@ describe("POST — to bloc, signed", () => {
     expect(asked).toEqual({ permission: "management.approve" });
     expect(calls).toHaveLength(0);
   });
+  it("bloc ENTRY-1: create by an admin — 403 SUPERADMIN_ONLY, nothing sent to bloc and nothing logged; revoke by an admin still goes", async () => {
+    const r = await POST(req({ action: "create", company_name: "נווה ניהול", contact_phone: "050-1234567" }));
+    expect(r.status).toBe(403);
+    expect(await r.json()).toEqual({ error: "רק סופר-אדמין שולח הזמנה לחברת ניהול.", code: "SUPERADMIN_ONLY" });
+    expect(calls).toHaveLength(0);
+    expect(audits).toHaveLength(0);
+    await POST(req({ action: "revoke", invite_id: I1 }));
+    expect(calls.map((c) => c.payload.action)).toEqual(["revoke"]);
+  });
   it("create: the fields and the actor to bloc; the code and the link back once; the log without the code", async () => {
+    guardResult = { ok: true, session: SUPER };
     blocAnswer = { ok: true, status: 200, data: { ok: true, code: "INV-ABCD-EFGH", url: "https://www.blocvaad.co.il/login?invite=INV-ABCD-EFGH", invite_id: I1, expires_at: "2026-12-23T08:00:00Z" } };
     const r = await POST(req({ action: "create", company_name: "  נווה ניהול ", contact_name: "דנה", contact_phone: "050-1234567", contact_email: null, note: "מפנייה", lead_id: L1, days: 14 }));
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ ok: true, code: "INV-ABCD-EFGH", url: "https://www.blocvaad.co.il/login?invite=INV-ABCD-EFGH", invite_id: I1, expires_at: "2026-12-23T08:00:00Z" });
     expect(r.headers.get("Cache-Control")).toBe("no-store");
     expect(calls).toEqual([{ path: "/api/internal/management-invites", payload: {
-      action: "create", company_name: "נווה ניהול", contact_name: "דנה", contact_phone: "050-1234567", contact_email: null, note: "מפנייה", lead_id: L1, days: 14, actor: ADMIN,
+      action: "create", company_name: "נווה ניהול", contact_name: "דנה", contact_phone: "050-1234567", contact_email: null, note: "מפנייה", lead_id: L1, days: 14, actor: SUPER,
     } }]);
     expect(audits).toHaveLength(1);
     expect(audits[0].slice(1, 4)).toEqual(["MANAGEMENT_INVITE_CREATED", "management_invite", I1]);
@@ -150,6 +168,7 @@ describe("POST — to bloc, signed", () => {
     expect(calls).toHaveLength(0);
   });
   it("create: bloc did not answer in time — the code would be lost: say to check the list and revoke; logged as unknown (without a code)", async () => {
+    guardResult = { ok: true, session: SUPER };
     blocAnswer = { ok: false, status: 504, code: "TIMEOUT", error: "bloc לא ענה בזמן" };
     const r = await POST(req({ action: "create", company_name: "נווה ניהול", contact_email: "office@naveh.co.il" }));
     expect(r.status).toBe(504);
@@ -158,6 +177,7 @@ describe("POST — to bloc, signed", () => {
     expect(audits[0][4]).toMatchObject({ action: "create", outcome: "unknown", company: "נווה ניהול" });
   });
   it("a refusal of bloc: its words, its code and the field; nothing logged", async () => {
+    guardResult = { ok: true, session: SUPER };
     blocAnswer = { ok: false, status: 400, code: "INVALID", error: "מספר הטלפון לא נראה תקין", data: { field: "contact_phone" } };
     const r = await POST(req({ action: "create", company_name: "נווה ניהול", contact_phone: "12" }));
     expect(r.status).toBe(400);

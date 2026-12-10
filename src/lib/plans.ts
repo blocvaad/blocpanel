@@ -27,14 +27,16 @@ export const PAYING_STATUSES = ["trialing", "active", "past_due", "cancel_pendin
 // כל מסלול בתשלום נותן לבנייני החברה Pro (tower). mgmt_free = אין זכאות. PRICING-2: שלושה בקופה — Solo (5), Team (10, המזהה
 // mgmt_start), Business (30, mgmt_growth); Pro (75) מסלול קודם שלא נמכר — נשאר תקף למי שעליו.
 // PRICING-2b (bloc, החלטה 796): המסלול הקודם כבר לא מוענק — לא בבורר ההענקה ולא בבדיקה (GRANTABLE), ו-bloc מסרב לו גם הוא.
-// השם לצוות "Pro 75 · לא נמכר" (בלי "מסלול קודם"); החברה עצמה רואה ב-bloc "bloc ניהול · עד 75 בניינים".
+// bloc ENTRY-1 (שלב 11, החלטות 1267–1274; הבעלים 10/12: "מנוי אחד שיכלול את כל הפיצ'רים... מוגבל עד 100 בניינים"): מסלול אחד
+// בקופה, mgmt_pro = "bloc ניהול" (כל היכולות, עד 100 בניינים, ₪2,990 לחודש כולל מע״מ), ומעליו Enterprise בהסכם. Solo, Team ו-
+// Business יוצאים מהקופה ומההענקה ונשארים תקפים למי שעליהם ("· לא נמכר" לצוות). ההענקה הידנית: bloc ניהול או Enterprise.
 export const MGMT_PLAN_OPTIONS = [
-  { value: "mgmt_free",       label: "ללא מסלול",        price: 0,    maxBuildings: 1,  legacy: false },
-  { value: "mgmt_solo",       label: "Solo",              price: 449,  maxBuildings: 5,  legacy: false },
-  { value: "mgmt_start",      label: "Team",              price: 849,  maxBuildings: 10, legacy: false },
-  { value: "mgmt_growth",     label: "Business",          price: 2190, maxBuildings: 30, legacy: false },
-  { value: "mgmt_pro",        label: "Pro 75 · לא נמכר", price: 2490, maxBuildings: 75, legacy: true },
-  { value: "mgmt_enterprise", label: "Enterprise",        price: 0,    maxBuildings: Number.POSITIVE_INFINITY, legacy: false },
+  { value: "mgmt_free",       label: "ללא מסלול",          price: 0,    maxBuildings: 1,   legacy: false },
+  { value: "mgmt_solo",       label: "Solo · לא נמכר",     price: 449,  maxBuildings: 5,   legacy: true },
+  { value: "mgmt_start",      label: "Team · לא נמכר",     price: 849,  maxBuildings: 10,  legacy: true },
+  { value: "mgmt_growth",     label: "Business · לא נמכר", price: 2190, maxBuildings: 30,  legacy: true },
+  { value: "mgmt_pro",        label: "bloc ניהול · 100",   price: 2990, maxBuildings: 100, legacy: false },
+  { value: "mgmt_enterprise", label: "Enterprise",          price: 0,    maxBuildings: Number.POSITIVE_INFINITY, legacy: false },
 ] as const;
 
 export type MgmtPlanId = (typeof MGMT_PLAN_OPTIONS)[number]["value"];

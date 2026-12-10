@@ -22,6 +22,9 @@ export type Permission =
   | "tenants.read"
   | "tenants.modify"
   | "management.approve"
+  // bloc ENTRY-1 (הבעלים 10/12 14:55: "קישור לחיבור מהפאנל, וזה רק האדמין יכול לעשות, לא אף אחד אחר"): הזמנה חדשה של חברת ניהול —
+  // סופר-אדמין בלבד (נבדק כאן וגם ב-bloc). הפניות וביטול הזמנה נשארים ב-management.approve.
+  | "management.invite"
   | "suppliers.verify"
   // המשכיות ועד (bloc 133/134): פתיחת בקשה בשם דייר, ביטול, הארכת מועד. ביצוע
   // מיידי (לפני 72 השעות) — סופר-אדמין בלבד, נבדק ב-route וגם ב-bloc.
@@ -150,6 +153,7 @@ const MATRIX: Record<PanelRole, Permission[]> = {
     "tenants.read",
     "tenants.modify",
     "management.approve",
+    "management.invite",
     "suppliers.verify",
     "committee.manage",
     "admins.manage",
