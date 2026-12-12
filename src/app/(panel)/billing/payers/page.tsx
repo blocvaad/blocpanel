@@ -4,7 +4,7 @@
 // הכסף לא זז מכאן: מחזירים בפורטל של Hyp, ורושמים כאן (bloc בודק ומפעיל את מה שנבחר).
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { RefreshCw, ArrowRight } from "lucide-react";
+import { RefreshCw, ArrowRight } from "@/components/icons";
 import type { PayerRead, PayerRow, PayersRead } from "@/lib/blocRead";
 import { PayersTable, PayerDetail, FailedLine, type RefundSubmit } from "@/components/ui/BlocPayers";
 import { filterPayers, ils, totalDueText } from "@/lib/payersView";
@@ -70,7 +70,7 @@ export default function PayersPage() {
         <div style={{ display: "flex", gap: "8px" }}>
           <Link href="/billing" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px" }}><ArrowRight size={14} /> חיוב ומנויים</Link>
           <button type="button" onClick={() => { void load(); if (open) void loadDetail(open); }} aria-label="רענון"
-            style={{ background: "none", border: "1px solid var(--border)", borderRadius: "8px", padding: "6px" }}><RefreshCw size={14} /></button>
+            style={{ background: "none", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "6px" }}><RefreshCw size={14} /></button>
         </div>
       </div>
 

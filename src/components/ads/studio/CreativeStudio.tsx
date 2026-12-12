@@ -16,7 +16,7 @@
 //     שעון ישראל), משותפים לכל הפורמטים; אזהרה כשהפס בין הפורמטים ("בפס הקוד לא מוצג"); בתצוגה — השבב ושורת המבצע כמו ב-bloc.
 // CreativeStudio — המצב והבקשות; CreativeStudioView — התצוגה (טהורה, נבדקת בלי DOM).
 import { useEffect, useRef, useState } from "react";
-import { X, Copy, Gift, ChevronLeft, ArrowRight, AlertTriangle, CheckCircle2, Upload, RefreshCw, Clock } from "lucide-react";
+import { X, Copy, Gift, ChevronLeft, ArrowRight, AlertTriangle, CheckCircle2, Upload, RefreshCw, Clock } from "@/components/icons";
 import { Banner, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { postAds, uploadAdImage, Field } from "../adsKit";
 import CreativeImageField from "../CreativeImageField";
@@ -76,12 +76,12 @@ const WIZARD_CSS = `
 @keyframes wiz-in-prev { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 .wiz-in-next { animation: wiz-in-next .22s ease-out; }
 .wiz-in-prev { animation: wiz-in-prev .22s ease-out; }
-@keyframes wiz-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(234,179,8,0); } 25%, 60% { box-shadow: 0 0 0 4px rgba(234,179,8,.85); } }
+@keyframes wiz-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(161,98,7,0); } 25%, 60% { box-shadow: 0 0 0 4px rgba(161,98,7,.85); } }
 .wiz-flash { animation: wiz-flash 1.3s ease-out; }
 .wiz-lock { border: none; padding: 0; margin: 0; min-width: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .wiz-in-next, .wiz-in-prev, .wiz-flash { animation: none !important; }
-  .wiz-flash { box-shadow: 0 0 0 3px rgba(234,179,8,.85) !important; }
+  .wiz-flash { box-shadow: 0 0 0 3px rgba(161,98,7,.85) !important; }
   [data-wizard-progress] { transition: none !important; }
 }
 `;
@@ -187,14 +187,14 @@ export function Checklist({ checks, onJump, here, readyText, testId }: {
 }) {
   if (!checks.length) {
     return (
-      <div role="status" data-checklist={testId} data-checklist-ready="" style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 12px", borderRadius: "12px", border: "1px solid rgba(34,197,94,.4)", background: "rgba(34,197,94,.08)", color: "var(--text)", fontSize: "14px", fontWeight: 700 }}>
+      <div role="status" data-checklist={testId} data-checklist-ready="" style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 12px", borderRadius: "20px", border: "1px solid rgba(21,128,61,.4)", background: "rgba(21,128,61,.08)", color: "var(--text)", fontSize: "14px", fontWeight: 700 }}>
         <CheckCircle2 size={18} color="var(--green)" aria-hidden="true" />{readyText}
       </div>
     );
   }
   return (
     <section aria-label="מה חסר" data-checklist={testId} data-checklist-count={checks.length}
-      style={{ ...col(6), padding: "10px 12px", borderRadius: "12px", border: "1px solid rgba(234,179,8,.45)", background: "rgba(234,179,8,.07)" }}>
+      style={{ ...col(6), padding: "10px 12px", borderRadius: "20px", border: "1px solid rgba(161,98,7,.45)", background: "rgba(161,98,7,.07)" }}>
       <span style={{ fontSize: "14px", fontWeight: 800, color: "var(--text)" }}>
         {checks.length === 1 ? "חסר פרט אחד" : `חסרים ${checks.length} פרטים`} <span style={{ fontWeight: 500, color: "var(--text-2)", fontSize: "13px" }}>— לחיצה מביאה לשדה</span>
       </span>
@@ -274,7 +274,7 @@ export function CreativeStudioView(p: CreativeStudioViewProps) {
     } else if (m.kind === "complete") {
       main = (
         <button type="button" onClick={() => p.onJump(checks[0])} data-creative-complete={step}
-          style={{ ...ghostBtn, borderColor: "rgba(234,179,8,.7)", color: "var(--text)", gap: "6px" }}>
+          style={{ ...ghostBtn, borderColor: "rgba(161,98,7,.7)", color: "var(--text)", gap: "6px" }}>
           <AlertTriangle size={16} color="var(--yellow)" />להשלמה · {m.count === 1 ? "חסר פרט אחד" : `חסרים ${m.count}`}
         </button>
       );
@@ -301,7 +301,7 @@ export function CreativeStudioView(p: CreativeStudioViewProps) {
       )
       : missing
         ? <button type="button" onClick={() => p.onJump(formatChecks(missing, form, imageBase, today)[0])} data-creative-complete={missing}
-          style={{ ...ghostBtn, borderColor: "rgba(234,179,8,.7)", gap: "6px" }}><AlertTriangle size={16} color="var(--yellow)" />להשלמה: {FORMAT_INFO[missing].label}</button>
+          style={{ ...ghostBtn, borderColor: "rgba(161,98,7,.7)", gap: "6px" }}><AlertTriangle size={16} color="var(--yellow)" />להשלמה: {FORMAT_INFO[missing].label}</button>
         : null;
     side = (uploaded.length > 0 || p.onCancel) && (
       <button type="button" onClick={p.onFinish} disabled={p.busy} style={ghostBtn} data-creative-finish="">{uploaded.length ? "סיום" : "ביטול"}</button>
@@ -339,7 +339,7 @@ export function CreativeStudioView(p: CreativeStudioViewProps) {
           <span role="alert" style={{ flex: "1 1 100%", fontSize: "14px", fontWeight: 700, color: "var(--text)", lineHeight: 1.5 }} data-creative-cancel-ask="">
             {leaveText(p.mode, uploaded, form.formats.filter((f) => !uploaded.includes(f)))}
           </span>
-          <button type="button" style={{ ...ghostBtn, color: "var(--red)", borderColor: "rgba(239,68,68,.5)", opacity: p.busy ? 0.5 : 1 }} onClick={p.onCancel} disabled={p.busy} data-creative-cancel-yes="">{leaveYes(p.mode)}</button>
+          <button type="button" style={{ ...ghostBtn, color: "var(--red)", borderColor: "rgba(220,38,38,.5)", opacity: p.busy ? 0.5 : 1 }} onClick={p.onCancel} disabled={p.busy} data-creative-cancel-yes="">{leaveYes(p.mode)}</button>
           <button type="button" style={solidBtn("var(--blue)")} onClick={p.onKeepEditing} data-creative-cancel-no="">המשך עריכה</button>
         </StickyBar>
       ) : (
@@ -406,7 +406,7 @@ function ContentStep({ p, today, content, notice }: { p: CreativeStudioViewProps
           <div className="studio-scroll" role="group" aria-label="תבניות" data-creative-templates="">
             {TEMPLATES.map((t) => (
               <button key={t.key} type="button" data-template={t.key} onClick={() => onForm({ ...form, headline: t.headline, body: t.body, cta_label: t.cta_label })}
-                style={{ minHeight: "40px", padding: "0 14px", borderRadius: "99px", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--text)", fontSize: "13.5px", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0, fontFamily: "inherit" }}>
+                style={{ minHeight: "40px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--text)", fontSize: "13.5px", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0, fontFamily: "inherit" }}>
                 {t.label}
               </button>
             ))}
@@ -442,7 +442,7 @@ function ContentStep({ p, today, content, notice }: { p: CreativeStudioViewProps
       <div id="creative-preview" className="wiz-side">
         <StudioPreview formats={form.formats} props={(f) => previewFromForm(f, form, { advertiser: p.advertiser, advertiserLogo: p.advertiserLogo, imageBase, today })} />
         {longAdvertiserName(p.advertiser) && (
-          <p data-creative-long-name={p.advertiser.trim().length} style={{ maxWidth: "340px", fontSize: "12.5px", color: "var(--text-2)", lineHeight: 1.55, padding: "8px 10px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)" }}>
+          <p data-creative-long-name={p.advertiser.trim().length} style={{ maxWidth: "340px", fontSize: "12.5px", color: "var(--text-2)", lineHeight: 1.55, padding: "8px 10px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--surface)" }}>
             {longAdvertiserText(p.advertiser)} אפשר לקצר את השם בדף המפרסם.
           </p>
         )}
@@ -494,7 +494,7 @@ function FormatStep({ p, format, today, locked, notice }: { p: CreativeStudioVie
         )}
         {b && b.state !== "ok" && (
           <div data-batch-item={format} data-batch-state={b.state}
-            style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "10px 12px", borderRadius: "10px", border: `1px solid ${b.state === "failed" ? "#ef444466" : b.state === "unclear" ? "#eab30866" : "var(--border)"}` }}>
+            style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "10px 12px", borderRadius: "16px", border: `1px solid ${b.state === "failed" ? "var(--red-line)" : b.state === "unclear" ? "var(--yellow-line)" : "var(--border)"}` }}>
             <span aria-hidden="true" style={{ marginTop: "2px", color: b.state === "failed" ? "var(--red)" : b.state === "unclear" ? "var(--yellow)" : "var(--text-3)" }}>
               {b.state === "failed" ? <X size={17} /> : b.state === "unclear" ? <AlertTriangle size={17} /> : b.state === "saving" ? <RefreshCw size={17} /> : <Clock size={15} />}
             </span>
@@ -608,7 +608,7 @@ function SummaryStep({ p, today, free }: { p: CreativeStudioViewProps; today: st
           const tone = st === "ok" || st === "ready" ? "var(--green)" : st === "failed" ? "var(--red)" : st === "missing" || st === "unclear" ? "var(--yellow)" : "var(--text-3)";
           return (
             <li key={f} data-summary-row={f} data-summary-state={st} {...(b ? { "data-batch-item": f, "data-batch-state": b.state } : {})}
-              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "12px", border: `1px solid ${st === "failed" ? "#ef444466" : "var(--border)"}`, background: "var(--card)" }}>
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "20px", border: `1px solid ${st === "failed" ? "var(--red-line)" : "var(--border)"}`, background: "var(--card)" }}>
               <FormatGlyph format={f} size={18} />
               <span style={{ flex: "1 1 120px", minWidth: 0, ...col(2) }}>
                 <span style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--text)" }}>{FORMAT_INFO[f].label}</span>

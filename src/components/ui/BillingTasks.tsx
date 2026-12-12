@@ -4,7 +4,7 @@
 // null = "הקריאה נכשלה — נסו לרענן"; [] = "אין"; טעינה — ברמת העמוד ("טוען…").
 // הפעולה עוברת ל-POST /api/billing/tasks (bloc החתום); הפאנל לא כותב לטבלאות.
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { anyPlanLabel } from "@/lib/plans";
 import {
   TASK_KIND_HINT, TASK_KIND_LABELS, GENERIC_TASK_LABEL, RENEWAL_REASON_TEXT, STUCK_READ_FAILED_TEXT, type TaskDetail, REFUND_KIND_LABELS, REFUND_CLASS_LABELS, REFUND_OUTCOME_LABELS, REFUND_PRODUCT_LABELS,
@@ -84,11 +84,11 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
   };
 
   return (
-    <div data-billing-task={t.kind} data-task-id={t.id} style={{ border: "1px solid var(--border)", borderRight: `3px solid ${closesWithStopped ? "#ef4444" : "#eab308"}`, borderRadius: "10px", padding: "14px" }}>
+    <div data-billing-task={t.kind} data-task-id={t.id} style={{ border: `1px solid ${closesWithStopped ? "var(--red-line)" : "var(--yellow-line)"}`, background: closesWithStopped ? "var(--red-soft)" : "var(--yellow-soft)", borderRadius: "16px", padding: "14px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ display: "flex", gap: "8px", alignItems: "center", fontWeight: 700, fontSize: "14px" }}>
-          <AlertTriangle size={15} color={closesWithStopped ? "#ef4444" : "#eab308"} /> {t.kind_label || TASK_KIND_LABELS[t.kind] || GENERIC_TASK_LABEL}
-          {hyp && <span data-task-provider="hyp" style={{ fontSize: "11px", fontWeight: 700, border: "1px solid var(--border)", borderRadius: "6px", padding: "1px 6px", color: "var(--text-2)" }}>Hyp · המסוף של bloc</span>}
+          <AlertTriangle size={15} color={closesWithStopped ? "var(--red)" : "var(--yellow)"} /> {t.kind_label || TASK_KIND_LABELS[t.kind] || GENERIC_TASK_LABEL}
+          {hyp && <span data-task-provider="hyp" style={{ fontSize: "11px", fontWeight: 700, border: "1px solid var(--border)", borderRadius: "10px", padding: "1px 6px", color: "var(--text-2)" }}>Hyp · המסוף של bloc</span>}
         </span>
         <span style={{ fontSize: "12px", color: "var(--text-3)" }}>נפתחה {when(t.created_at)}</span>
       </div>
@@ -99,7 +99,7 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
           {t.current_period_end ? <> · התקופה עד {when(t.current_period_end)}</> : null}
         </div>
         {isStop && (
-          <div data-stop-instruction style={{ marginTop: "6px", color: "#fca5a5" }}>
+          <div data-stop-instruction style={{ marginTop: "6px", color: "var(--red)" }}>
             <b>עצרו ב-PayPlus:</b> {TASK_KIND_HINT.manual_stop_recurring}
             {t.sub_read_failed ? " (פרטי המנוי לא נקראו — לחפשו לפי שם הלקוח.)" : t.has_recurring ? "" : " למנוי אין הוראת קבע רשומה — לחפש לפי שם הלקוח והסכום."}
           </div>
@@ -110,7 +110,7 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
           </div>
         )}
         {isOldStop && (
-          <div data-stop-instruction style={{ marginTop: "6px", color: "#fca5a5" }}>
+          <div data-stop-instruction style={{ marginTop: "6px", color: "var(--red)" }}>
             <b>עצרו ב-PayPlus:</b> {TASK_KIND_HINT.stop_old_recurring}
           </div>
         )}
@@ -136,22 +136,22 @@ function TaskItem({ task: t, canManage, onResolve }: { task: BillingTask; canMan
           <textarea
             aria-label="תיעוד חובה" placeholder={`תיעוד חובה (לפחות ${NOTE_MIN} תווים) — מה נעשה, ואיפה`}
             value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500}
-            style={{ background: "transparent", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px", fontSize: "13px", resize: "vertical" }}
+            style={{ background: "transparent", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "12px", padding: "8px", fontSize: "13px", resize: "vertical" }}
           />
           {closesWithStopped && <div data-stop-note-hint style={{ fontSize: "12px", color: "var(--text-3)" }}>{STOP_NOTE_HINT}</div>}
           <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
             <button data-task-action="done" onClick={() => submit("done")} disabled={!valid || busy || !onResolve}
-              style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 14px", background: valid ? "#16a34a" : "transparent", color: valid ? "#fff" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed", fontWeight: 700 }}>
+              style={{ border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 14px", background: valid ? "var(--green)" : "transparent", color: valid ? "#fff" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed", fontWeight: 700 }}>
               {busy ? "שומר…" : closesWithStopped ? "עצרתי" : "טופל"}
             </button>
             {!closesWithStopped && (
               <button data-task-action="dismiss" onClick={() => submit("dismiss")} disabled={!valid || busy || !onResolve}
-                style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 14px", background: "transparent", color: valid ? "var(--text)" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed" }}>
+                style={{ border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 14px", background: "transparent", color: valid ? "var(--text)" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed" }}>
                 סגירה בלי טיפול
               </button>
             )}
             {!valid && <span style={{ fontSize: "12px", color: "var(--text-3)" }}>הכפתור נפתח אחרי תיעוד של {NOTE_MIN} תווים</span>}
-            {msg && <span data-task-msg={msg.ok ? "ok" : "error"} role="status" style={{ fontSize: "13px", color: msg.ok ? "#22c55e" : "var(--red)", display: "flex", gap: "4px", alignItems: "center" }}>
+            {msg && <span data-task-msg={msg.ok ? "ok" : "error"} role="status" style={{ fontSize: "13px", color: msg.ok ? "var(--green)" : "var(--red)", display: "flex", gap: "4px", alignItems: "center" }}>
               {msg.ok && <CheckCircle2 size={14} />} {msg.text}</span>}
           </div>
         </div>
@@ -205,7 +205,7 @@ export function StuckEvents({ events, canManage = true, onClose }: { events: Stu
                   <td style={td}>
                     {canManage && (
                       <button data-stuck-close={e.id} onClick={() => open(e)} disabled={!onClose}
-                        style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "6px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>סגירה</button>
+                        style={{ border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "6px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>סגירה</button>
                     )}
                   </td>
                 </tr>
@@ -214,7 +214,7 @@ export function StuckEvents({ events, canManage = true, onClose }: { events: Stu
           </table>
         </div>
       )}
-      {lastMsg && <div data-stuck-msg="ok" role="status" style={{ marginTop: "10px", fontSize: "13px", color: "#22c55e" }}>{lastMsg.text}</div>}
+      {lastMsg && <div data-stuck-msg="ok" role="status" style={{ marginTop: "10px", fontSize: "13px", color: "var(--green)" }}>{lastMsg.text}</div>}
       {sel && <StuckCloseDialog event={sel} note={note} onNote={setNote} busy={busy} msg={msg} onSubmit={submit} onCancel={cancel} />}
     </div>
   );
@@ -228,7 +228,7 @@ export function StuckCloseDialog({ event, note, onNote, busy, msg, onSubmit, onC
   const valid = noteOk(note);
   return (
     <div role="dialog" aria-modal="true" aria-label="סגירת callback תקוע" data-stuck-dialog={event.id}
-      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: "16px" }}>
+      style={{ position: "fixed", inset: 0, background: "rgba(28,10,60,.32)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: "16px" }}>
       <div dir="rtl" style={{ ...card, maxWidth: "460px", width: "100%" }}>
         <div style={{ fontWeight: 700, fontSize: "15px", marginBottom: "8px" }}>סגירת callback תקוע</div>
         <div style={{ fontSize: "13px", lineHeight: 1.7, color: "var(--text-2)" }}>
@@ -237,17 +237,17 @@ export function StuckCloseDialog({ event, note, onNote, busy, msg, onSubmit, onC
         </div>
         <textarea aria-label="תיעוד חובה" value={note} onChange={(e) => onNote(e.target.value)} rows={3} maxLength={500}
           placeholder={`תיעוד חובה (לפחות ${NOTE_MIN} תווים) — מה נבדק, ולמה סוגרים`}
-          style={{ width: "100%", marginTop: "10px", background: "transparent", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px", fontSize: "13px", resize: "vertical" }} />
+          style={{ width: "100%", marginTop: "10px", background: "transparent", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "12px", padding: "8px", fontSize: "13px", resize: "vertical" }} />
         <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap", marginTop: "10px" }}>
           <button data-stuck-confirm onClick={onSubmit} disabled={!valid || busy}
-            style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 14px", background: valid ? "#16a34a" : "transparent", color: valid ? "#fff" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed", fontWeight: 700 }}>
+            style={{ border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 14px", background: valid ? "var(--green)" : "transparent", color: valid ? "#fff" : "var(--text-3)", cursor: valid && !busy ? "pointer" : "not-allowed", fontWeight: 700 }}>
             {busy ? "שומר…" : "סגירה"}
           </button>
           <button data-stuck-cancel onClick={onCancel} disabled={busy}
-            style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 14px", background: "transparent", color: "var(--text)", cursor: busy ? "not-allowed" : "pointer" }}>ביטול</button>
+            style={{ border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 14px", background: "transparent", color: "var(--text)", cursor: busy ? "not-allowed" : "pointer" }}>ביטול</button>
           {!valid && <span style={{ fontSize: "12px", color: "var(--text-3)" }}>הכפתור נפתח אחרי תיעוד של {NOTE_MIN} תווים</span>}
         </div>
-        {msg && <div data-stuck-msg={msg.ok ? "ok" : "error"} role="alert" style={{ marginTop: "10px", fontSize: "13px", color: msg.ok ? "#22c55e" : "var(--red)" }}>{msg.text}</div>}
+        {msg && <div data-stuck-msg={msg.ok ? "ok" : "error"} role="alert" style={{ marginTop: "10px", fontSize: "13px", color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.text}</div>}
       </div>
     </div>
   );
@@ -278,7 +278,7 @@ export function BillingRefunds({ refunds }: { refunds: BillingRefund[] | null })
                   <td style={td}>{REFUND_PRODUCT_LABELS[r.product] ?? r.product}</td>
                   <td style={td}>{ils(r.amount)}</td>
                   <td style={td}>{REFUND_CLASS_LABELS[r.classification] ?? r.classification}</td>
-                  <td style={{ ...td, color: r.outcome === "flagged" ? "#eab308" : "var(--text)" }}>{REFUND_OUTCOME_LABELS[r.outcome] ?? r.outcome}</td>
+                  <td style={{ ...td, color: r.outcome === "flagged" ? "var(--yellow)" : "var(--text)" }}>{REFUND_OUTCOME_LABELS[r.outcome] ?? r.outcome}</td>
                 </tr>
               ))}
             </tbody>

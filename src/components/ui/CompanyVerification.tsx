@@ -31,7 +31,7 @@ export function VerificationChecklist({ checks, onToggle, registryName, onRegist
 }) {
   const missing = missingRequired(checks);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--border)" }}
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px 14px", borderRadius: "16px", border: "1px solid var(--border)" }}
       data-verification-checklist={missing.length ? `missing-${missing.length}` : "ready"}>
       <div style={{ fontSize: "14px", fontWeight: 700, color: "var(--text)" }}>רשימת הבדיקה: חובה</div>
       {REQUIRED_CHECKS.map((k) => <CheckRow key={k} k={k} checked={checks[k]} disabled={disabled} onChange={(v) => onToggle(k, v)} />)}

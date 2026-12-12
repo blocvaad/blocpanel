@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Eye, FileText, RefreshCw, Search, X } from "lucide-react";
+import { AlertTriangle, Eye, FileText, RefreshCw, Search, X } from "@/components/icons";
 import {
   DOC_TYPE_LABEL, ISSUED_KINDS, KIND_FILTER_LABEL, KIND_LABEL, LEVEL_LABEL, METHOD_LABEL, SOURCE_LABEL, UPLOADER_LABEL, docQuery, formatCode, ilDate,
   isCancelKind, normalizeCode, shekels,
@@ -210,7 +210,7 @@ function IssuedRow({ it, p }: { it: IssuedItem; p: DocumentsViewProps }) {
 function ReceivedRow({ it, p }: { it: ReceivedItem; p: DocumentsViewProps }) {
   const key = `${it.source}:${it.id}`;
   return (
-    <li className="card" style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6, borderInlineStart: it.allocation_missing ? "4px solid var(--yellow)" : undefined }} data-doc-received={it.id}>
+    <li className="card" style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6, background: it.allocation_missing ? "var(--yellow-soft)" : undefined, borderColor: it.allocation_missing ? "var(--yellow-line)" : undefined }} data-doc-received={it.id}>
       <div style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
         <strong style={{ fontSize: 15 }}>{`${own(DOC_TYPE_LABEL, it.document_type) ?? (it.source === "expense" ? "קבלה של הוצאה" : "מסמך")}${it.number ? ` ${it.number}` : ""}`}</strong>
         {it.source === "expense" && !it.document_type && <span className="badge" data-doc-no-details="">בלי הפרטים שעל החשבונית</span>}

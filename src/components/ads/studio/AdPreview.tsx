@@ -17,7 +17,7 @@
 //     (בפס: עד 132px, והכותרת מתקצרת קודם). בקרוסלה — כרטיס עם קישור משלו הוא אתר.
 // תצוגה בלבד; הבחירה בתמונה של סטורי / קרוסלה — frame + onFrame מבחוץ.
 import { useEffect, useRef, useState } from "react";
-import { Navigation } from "lucide-react";
+import { Navigation } from "@/components/icons";
 import { PhoneGlyph, WhatsAppGlyph } from "@/components/ui/contactGlyphs";
 import { ctaKindOf, type CtaKind } from "@/lib/adsCta";
 import {

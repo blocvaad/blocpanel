@@ -3,7 +3,7 @@
 // לכל אחד כללי תדירות משלו) → מה bloc היה מחליט עכשיו, ולכל קמפיין מה לא מתאים. קריאה בלבד (ads.read): /api/ads/explain → bloc →
 // ad_explain. בדף קמפיין — רק המקומות שהמודעות הפעילות שלו מכסות, והקמפיין עצמו ראשון ומסומן.
 import { useState } from "react";
-import { Search, Check, X } from "lucide-react";
+import { Search, Check, X } from "@/components/icons";
 import { Banner, Tag, solidBtn, inputStyle } from "@/components/ui/panelKit";
 import { SCREENS, SCREEN_LABEL, SCREEN_NOTE, screenHasSlot, type AdScreen } from "@/lib/ads";
 import { parseExplain, explainView, type ExplainView } from "@/lib/adsExplain";
@@ -33,7 +33,7 @@ export function ExplainResultView({ view, focusCampaign }: { view: ExplainView; 
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }} data-ads-explain-campaigns="">
           {view.campaigns.map((c) => (
             <div key={c.id} data-ads-explain-campaign={c.id} data-ads-explain-focus={c.id === focusCampaign ? "" : undefined}
-              style={{ padding: "12px", borderRadius: "10px", border: `${c.id === focusCampaign ? 2 : 1}px solid ${c.id === focusCampaign ? "var(--blue)" : "var(--border)"}`, display: "flex", flexDirection: "column", gap: "6px" }}>
+              style={{ padding: "12px", borderRadius: "16px", border: `${c.id === focusCampaign ? 2 : 1}px solid ${c.id === focusCampaign ? "var(--blue)" : "var(--border)"}`, display: "flex", flexDirection: "column", gap: "6px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", alignItems: "flex-start" }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 700, color: "var(--text)" }}>{c.name}{c.id === focusCampaign ? <span style={{ color: "var(--text-2)", fontWeight: 500 }}> (הקמפיין הזה)</span> : null}</div>
@@ -41,7 +41,7 @@ export function ExplainResultView({ view, focusCampaign }: { view: ExplainView; 
                   {c.formats.length > 0 && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "4px" }} data-ads-explain-formats={c.formats.join(",")}>
                       {c.formats.map((f) => (
-                        <span key={f} data-ads-explain-format={f} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "#3b82f614", color: "#93c5fd", fontSize: "12px", fontWeight: 600 }}>
+                        <span key={f} data-ads-explain-format={f} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "var(--brand-soft)", color: "var(--brand)", fontSize: "12px", fontWeight: 600 }}>
                           <FormatGlyph format={f} size={12} />{FORMAT_INFO[f].label}
                         </span>
                       ))}

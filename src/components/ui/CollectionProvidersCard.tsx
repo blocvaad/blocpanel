@@ -3,7 +3,7 @@
 // לפני שמכבים. סופר-אדמין משנה; שאר הצוות רואה. לפני SQL 202 — אומרים את זה, לא "הכול כבוי".
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CreditCard, Briefcase } from "lucide-react";
+import { CreditCard, Briefcase } from "@/components/icons";
 import {
   offeredSummary, turnOffLine, switchAction, turnOnBlocked, canReopenGate, validateGateEvidence, gateFromDb,
   GATE_HINT, NEEDS_225, GATE_EVIDENCE_MAX, type ProviderRow, type ProvidersState,
@@ -135,7 +135,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
   function confirmBox(row: ProviderRow) {
     return (
       <div role="alertdialog" aria-label={`לכבות את ${row.label}?`} data-provider-confirm={row.id}
-        style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
+        style={{ marginTop: "12px", padding: "12px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--card)" }}>
         <div style={{ fontSize: "15px", fontWeight: 700 }}>לכבות את {row.label}?</div>
         <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>{turnOffLine(row)}</p>
         <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
@@ -151,7 +151,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
   function gateBox(row: ProviderRow) {
     return (
       <div role="dialog" aria-label={`תיעוד סגירת השער של ${row.label}`} data-gate-dialog={row.id}
-        style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)" }}>
+        style={{ marginTop: "12px", padding: "12px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--card)" }}>
         <div style={{ fontSize: "15px", fontWeight: 700 }}>תיעוד סגירת השער של {row.label}</div>
         <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }}>
           כתבו איך נסגר סף ההפעלה (G14): מה נבדק, מתי ואיפה זה מתועד. השם והתאריך נרשמים אוטומטית.
@@ -160,7 +160,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
         <textarea id="gate-evidence" ref={gateRef} data-gate-evidence-input="" value={evidence} rows={3} maxLength={GATE_EVIDENCE_MAX}
           onChange={(e) => { setEvidence(e.target.value); setEvidenceError(null); }}
           aria-invalid={evidenceError ? true : undefined}
-          style={{ width: "100%", marginTop: "4px", padding: "8px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", font: "inherit" }} />
+          style={{ width: "100%", marginTop: "4px", padding: "8px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", font: "inherit" }} />
         {evidenceError && <p role="alert" data-gate-evidence-error="" style={{ fontSize: "13.5px", color: "var(--red)", marginTop: "4px" }}>{evidenceError}</p>}
         <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
           <button type="button" className="btn btn-primary" onClick={() => void submitGate()} disabled={!!busy} data-gate-submit="">תיעוד הסגירה</button>
@@ -199,7 +199,7 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
               const changed = changedLine(r);
               return (
                 <li key={r.id} data-provider-row={r.id}
-                  style={{ padding: "12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)" }}>
+                  style={{ padding: "12px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--surface)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <Icon size={18} aria-hidden style={{ flexShrink: 0, color: r.offered ? "var(--blue)" : "var(--text-3)" }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -240,12 +240,12 @@ export default function CollectionProvidersCard({ rows, state, canEdit }: {
                     disabled={!canEdit || !!busy || turnOnBlocked(r)} onClick={() => toggle(r)} data-provider-switch={r.id}
                     aria-describedby={turnOnBlocked(r) ? `gate-hint-${r.id}` : undefined}
                     style={{
-                      width: "46px", height: "28px", borderRadius: "999px", border: "none", flexShrink: 0, position: "relative",
+                      width: "46px", height: "28px", borderRadius: "var(--pill)", border: "none", flexShrink: 0, position: "relative",
                       background: r.offered ? "var(--blue)" : "var(--border)", cursor: canEdit && !busy && !turnOnBlocked(r) ? "pointer" : "default",
                       opacity: busy === r.id ? 0.6 : 1,
                     }}>
                     <span aria-hidden style={{
-                      position: "absolute", top: "3px", width: "22px", height: "22px", borderRadius: "999px", background: "#fff",
+                      position: "absolute", top: "3px", width: "22px", height: "22px", borderRadius: "50%", background: "#fff",
                       // כמו המתגים בשאר הפאנל (broadcastKit): ב-RTL "פועל" = העיגול משמאל.
                       right: r.offered ? "21px" : "3px", transition: "right .15s",
                     }} />

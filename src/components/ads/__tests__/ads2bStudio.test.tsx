@@ -391,7 +391,7 @@ describe("the reports queue — loading, failed, missing SQL, empty, the list", 
   it("a group paused by reports: red, the state, counts per reason (the open ones), the notes with reason + date — never who", () => {
     const h = html(createElement(ReportsQueueView, QV()));
     expect(h).toContain('data-report-state="paused_reports"');
-    expect(h).toMatch(/data-report-state="paused_reports"[^>]*style="[^"]*border-color:rgba\(239,68,68,.6\)/);
+    expect(h).toMatch(/data-report-state="paused_reports"[^>]*style="[^"]*border-color:rgba\(220,38,38,.6\)/);
     expect(h).toContain("הושהה אוטומטית בגלל דיווחים");
     expect(h).toContain('data-report-reasons="misleading,offensive,scam"');
     expect(h).toMatch(/data-report-reason="misleading" data-report-reason-count="1"/);

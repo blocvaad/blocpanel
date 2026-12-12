@@ -33,7 +33,7 @@ export async function uploadStudioImage(file: File): Promise<{ ok: true; url: st
 }
 
 /** הסימן של כל צורה (לבורר הצורות ולרשימה): ריבועים קטנים במבנה של הצורה. */
-export function ShapeGlyph({ shape, size = 28, color = "#60a5fa" }: { shape: StudioShape; size?: number; color?: string }) {
+export function ShapeGlyph({ shape, size = 28, color = "var(--brand)" }: { shape: StudioShape; size?: number; color?: string }) {
   const s = size;
   const r = (x: number, y: number, w: number, h: number, rx = 2, o = 1) => <rect x={x} y={y} width={w} height={h} rx={rx} fill={color} opacity={o} />;
   return (

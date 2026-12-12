@@ -3,7 +3,7 @@
 // באנר חדש (טקסט עד 200, חומרה, קהל, תוקף עד שבוע — מחליף את החי, ושואלים לפני), סיום, ו-20 האחרונים. כשל — המשפט של
 // bloc / של הפאנל, לא מסך ריק.
 import { useCallback, useEffect, useState } from "react";
-import { Megaphone, RefreshCw } from "lucide-react";
+import { Megaphone, RefreshCw } from "@/components/icons";
 import {
   AUDIENCE_LABEL, BANNER_DURATIONS, BANNER_MESSAGE_MAX, SEVERITY_COLOR, SEVERITY_LABEL, SEVERITY_TITLE, isLive,
   type BannerAudience, type BannerRecord, type BannerSeverity,
@@ -21,7 +21,7 @@ export function liveSectionState(data: { live: BannerRecord | null } | null, loa
 export function BannerPreview({ b }: { b: Pick<BannerRecord, "message" | "severity"> }) {
   const tone = SEVERITY_COLOR[b.severity];
   return (
-    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderInlineStart: `3px solid ${tone}`, borderRadius: "14px", padding: "12px 14px", maxWidth: "440px" }} data-banner-preview={b.severity}>
+    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderInlineStart: `3px solid ${tone}`, borderRadius: "20px", padding: "12px 14px", maxWidth: "440px" }} data-banner-preview={b.severity}>
       <p style={{ fontSize: "15px", fontWeight: 800, color: "var(--text)" }}>{SEVERITY_TITLE[b.severity]}</p>
       <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "2px", wordBreak: "break-word" }}>{b.message || "הטקסט יופיע כאן"}</p>
     </div>

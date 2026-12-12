@@ -1,27 +1,27 @@
 "use client";
 import { useState } from "react";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight } from "@/components/icons";
 import type { PanelTicket } from "@/types";
 
 const PAGE_SIZE = 20;
 
 const SC: Record<string, { label: string; bg: string; color: string }> = {
-  "פתוח":      { label:"פתוח",   bg:"#ef444418", color:"#ef4444" },
-  open:        { label:"פתוח",   bg:"#ef444418", color:"#ef4444" },
-  "בטיפול":    { label:"בטיפול", bg:"#3b82f618", color:"#3b82f6" },
-  in_progress: { label:"בטיפול", bg:"#3b82f618", color:"#3b82f6" },
-  "טופל":      { label:"טופל",   bg:"#22c55e18", color:"#22c55e" },
-  resolved:    { label:"טופל",   bg:"#22c55e18", color:"#22c55e" },
-  "סגור":      { label:"סגור",   bg:"#52525b18", color:"#52525b" },
-  closed:      { label:"סגור",   bg:"#52525b18", color:"#52525b" },
+  "פתוח":      { label:"פתוח",   bg:"var(--red-soft)", color:"var(--red)" },
+  open:        { label:"פתוח",   bg:"var(--red-soft)", color:"var(--red)" },
+  "בטיפול":    { label:"בטיפול", bg:"var(--brand-soft)", color:"var(--brand)" },
+  in_progress: { label:"בטיפול", bg:"var(--brand-soft)", color:"var(--brand)" },
+  "טופל":      { label:"טופל",   bg:"var(--green-soft)", color:"var(--green)" },
+  resolved:    { label:"טופל",   bg:"var(--green-soft)", color:"var(--green)" },
+  "סגור":      { label:"סגור",   bg:"var(--surface)", color:"var(--text-3)" },
+  closed:      { label:"סגור",   bg:"var(--surface)", color:"var(--text-3)" },
 };
 
 const UC: Record<string, { label: string; color: string }> = {
-  high:     { label:"גבוה",   color:"#f97316" },
-  medium:   { label:"בינוני", color:"#eab308" },
-  low:      { label:"נמוך",   color:"#52525b" },
-  urgent:   { label:"דחוף",   color:"#ef4444" },
-  critical: { label:"קריטי",  color:"#ef4444" },
+  high:     { label:"גבוה",   color:"var(--orange)" },
+  medium:   { label:"בינוני", color:"var(--yellow)" },
+  low:      { label:"נמוך",   color:"var(--text-3)" },
+  urgent:   { label:"דחוף",   color:"var(--red)" },
+  critical: { label:"קריטי",  color:"var(--red)" },
 };
 
 const FILTERS = ["הכל", "פתוח", "בטיפול", "טופל", "סגור"];
@@ -63,11 +63,11 @@ export default function TicketsTable({ initialData }: { initialData: PanelTicket
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "8px" }}>
         {FILTERS.filter(f => f !== "הכל").map(f => {
-          const sc = SC[f] ?? { bg: "#52525b18", color: "#52525b" };
+          const sc = SC[f] ?? { bg: "var(--surface)", color: "var(--text-3)" };
           const active = sf === f;
           return (
             <button key={f} onClick={() => handleFilter(active ? "הכל" : f)} style={{
-              padding: "12px 8px", borderRadius: "10px", border: `1px solid ${active ? sc.color + "60" : "var(--border)"}`,
+              padding: "12px 8px", borderRadius: "var(--pill)", border: `1px solid ${active ? `color-mix(in srgb, ${sc.color} 38%, transparent)` : "var(--border)"}`,
               background: active ? sc.bg : "var(--card)", cursor: "pointer", textAlign: "center",
             }}>
               <div style={{ fontSize: "20px", fontWeight: "700", color: sc.color }}>{counts[f]}</div>
@@ -80,10 +80,10 @@ export default function TicketsTable({ initialData }: { initialData: PanelTicket
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
         {FILTERS.map(f => (
           <button key={f} onClick={() => handleFilter(f)} style={{
-            padding: "8px 18px", borderRadius: "99px", border: "1px solid",
-            borderColor: sf === f ? "var(--text)" : "var(--border)",
-            background: sf === f ? "var(--text)" : "transparent",
-            color: sf === f ? "var(--bg)" : "var(--text-3)",
+            padding: "8px 18px", borderRadius: "var(--pill)", border: "1px solid",
+            borderColor: sf === f ? "var(--brand)" : "var(--border)",
+            background: sf === f ? "var(--brand)" : "transparent",
+            color: sf === f ? "#FFFFFF" : "var(--text-3)",
             fontSize: "14px", fontWeight: "500", cursor: "pointer",
           }}>{f}</button>
         ))}
@@ -110,15 +110,15 @@ export default function TicketsTable({ initialData }: { initialData: PanelTicket
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "10px" }}>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "8px 10px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>מדווח</div>
                   <div style={{ fontSize: "13px", color: "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.reporter_name ?? "—"}</div>
                 </div>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "8px 10px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>עדיפות</div>
                   <div style={{ fontSize: "13px", fontWeight: "600", color: uc.color }}>{uc.label}</div>
                 </div>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "8px 10px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>תאריך</div>
                   <div style={{ fontSize: "12px", color: "var(--text-3)", fontFamily: "var(--mono)" }}>{new Date(t.created_at).toLocaleDateString("he-IL")}</div>
                 </div>
@@ -140,20 +140,20 @@ export default function TicketsTable({ initialData }: { initialData: PanelTicket
       {totalPages > 1 && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
-            style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
+            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
             <ChevronRight size={16}/>
           </button>
           {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
             <button key={p} onClick={() => setPage(p)} style={{
-              width:"34px",height:"34px",borderRadius:"8px",border:"1px solid",
-              borderColor: p === safePage ? "var(--text)" : "var(--border)",
-              background: p === safePage ? "var(--text)" : "transparent",
-              color: p === safePage ? "var(--bg)" : "var(--text-3)",
+              width:"34px",height:"34px",borderRadius: "50%",border:"1px solid",
+              borderColor: p === safePage ? "var(--brand)" : "var(--border)",
+              background: p === safePage ? "var(--brand)" : "transparent",
+              color: p === safePage ? "#FFFFFF" : "var(--text-3)",
               fontSize:"13px",fontWeight:"600",cursor:"pointer",
             }}>{p}</button>
           ))}
           <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-            style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
+            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
             <ChevronLeft size={16}/>
           </button>
         </div>

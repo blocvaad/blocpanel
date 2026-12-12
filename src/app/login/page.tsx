@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Shield, Mail, Eye, EyeOff } from "lucide-react";
+import { Shield, Mail, Eye, EyeOff } from "@/components/icons";
 
 type Step = "password" | "otp";
 
@@ -79,8 +79,8 @@ export default function LoginPage() {
   }
 
   const inp: React.CSSProperties = {
-    width: "100%", background: "var(--surface)", border: "1px solid var(--border)",
-    borderRadius: "8px", padding: "13px 14px", fontSize: "15px",
+    width: "100%", background: "var(--card)", border: "1px solid var(--border-2)",
+    borderRadius: "var(--radius)", padding: "13px 14px", fontSize: "15px",
     color: "var(--text)", outline: "none", fontFamily: "inherit",
     transition: "border-color .15s",
   };
@@ -89,19 +89,16 @@ export default function LoginPage() {
     <div style={{ minHeight: "100dvh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
 
-        {/* Logo */}
-        <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-            {/* MOD-1 (MG-S1177): הלוגו של הפאנל (bloc panel). מה שמייצג את החברה כלפי חוץ — הלוגו של bloc. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/panel-logo.svg" alt="" width={44} height={44} style={{ borderRadius: "11px", display: "block" }} data-panel-logo="" />
-            <span style={{ fontSize: "20px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>blocpanel</span>
-          </div>
-          <p style={{ fontSize: "13px", color: "var(--text-3)" }}>גישה מורשית בלבד · כל פעולה נרשמת</p>
+        {/* Logo: MOD-1 (MG-S1177), panel 65: רק ה-P, בלי המילה (הבעלים 11/12). מה שמייצג את החברה כלפי חוץ, הלוגו של bloc. */}
+        <div style={{ textAlign: "center", marginBottom: "28px" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-panel-192.png" alt="פאנל הניהול" width={88} height={88} style={{ borderRadius: "50%", display: "block", margin: "0 auto 18px", border: "1px solid var(--border)" }} data-panel-logo="" />
+          <h1 style={{ fontSize: "24px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.01em" }}>כניסה לפאנל הניהול</h1>
+          <p style={{ fontSize: "14px", color: "var(--text-3)", marginTop: "6px" }}>גישה מורשית בלבד, וכל פעולה נרשמת</p>
         </div>
 
         {urlError && (
-          <div style={{ padding: "12px 16px", borderRadius: "8px", background: "#ef444418", border: "1px solid #ef444430", fontSize: "13px", color: "var(--red)", textAlign: "center", marginBottom: "16px" }}>
+          <div style={{ padding: "12px 16px", borderRadius: "12px", background: "var(--red-soft)", border: "1px solid var(--red-line)", fontSize: "13px", color: "var(--red)", textAlign: "center", marginBottom: "16px" }}>
             {urlError}
           </div>
         )}
@@ -109,18 +106,18 @@ export default function LoginPage() {
           <div className="card" style={{ padding: "28px" }}>
             <form onSubmit={submitPassword} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ display: "block", fontSize: "11px", fontWeight: "600", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "7px" }}>אימייל</label>
+                <label style={{ display: "block", fontSize: "14px", fontWeight: 600, color: "var(--text)", marginBottom: "8px" }}>אימייל</label>
                 <input className="input" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required placeholder="admin@bloc.app"
                   onFocus={e => (e.target as HTMLInputElement).style.borderColor = "var(--blue)"}
-                  onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border)"} />
+                  onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border-2)"} />
               </div>
               <div>
-                <label style={{ display: "block", fontSize: "11px", fontWeight: "600", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "7px" }}>סיסמה</label>
+                <label style={{ display: "block", fontSize: "14px", fontWeight: 600, color: "var(--text)", marginBottom: "8px" }}>סיסמה</label>
                 <div style={{ position: "relative" }}>
                   <input className="input" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••"
                     style={{ paddingLeft: "44px" }}
                     onFocus={e => (e.target as HTMLInputElement).style.borderColor = "var(--blue)"}
-                    onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border)"} />
+                    onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border-2)"} />
                   <button type="button" onClick={() => setShowPassword(v => !v)}
                     aria-label={showPassword ? "הסתר סיסמה" : "הצג סיסמה"}
                     style={{
@@ -134,23 +131,23 @@ export default function LoginPage() {
                 </div>
                 <button type="button" onClick={() => setForgotOpen(v => !v)} style={{
                   background: "transparent", border: "none", cursor: "pointer", padding: "8px 0 0",
-                  fontSize: "12px", color: "var(--blue)", fontFamily: "inherit",
+                  fontSize: "13.5px", fontWeight: 600, color: "var(--brand)", fontFamily: "inherit",
                 }}>
                   שכחתי סיסמה
                 </button>
                 {forgotOpen && (
-                  <div style={{ marginTop: "8px", padding: "12px 14px", borderRadius: "8px", background: "var(--surface)", border: "1px solid var(--border)", fontSize: "12.5px", color: "var(--text-3)", lineHeight: 1.7 }}>
+                  <div style={{ marginTop: "8px", padding: "12px 14px", borderRadius: "12px", background: "var(--surface)", border: "1px solid var(--border)", fontSize: "12.5px", color: "var(--text-3)", lineHeight: 1.7 }}>
                     איפוס סיסמה לפאנל הניהול מתבצע ידנית מטעמי אבטחה. פנה למנהל המערכת ב-<span style={{ color: "var(--text)", fontWeight: 600 }}>support@bloc.app</span> עם כתובת האימייל שלך, ותקבל קישור איפוס מאובטח.
                   </div>
                 )}
               </div>
               {error && (
-                <div style={{ padding: "10px 14px", borderRadius: "7px", background: "#ef444415", border: "1px solid #ef444430", fontSize: "13px", color: "var(--red)" }}>{error}</div>
+                <div style={{ padding: "10px 14px", borderRadius: "12px", background: "var(--red-soft)", border: "1px solid var(--red-line)", fontSize: "13px", color: "var(--red)" }}>{error}</div>
               )}
               <button type="submit" disabled={loading} style={{
-                padding: "13px", borderRadius: "8px", border: "none",
-                background: loading ? "var(--border)" : "var(--text)",
-                color: loading ? "var(--text-3)" : "var(--bg)",
+                padding: "13px", borderRadius: "var(--pill)", border: "none",
+                background: loading ? "var(--border)" : "var(--brand)",
+                color: loading ? "var(--text-3)" : "#FFFFFF",
                 fontSize: "15px", fontWeight: "700", cursor: loading ? "not-allowed" : "pointer",
                 width: "100%",
               }}>
@@ -162,7 +159,7 @@ export default function LoginPage() {
           <div className="card" style={{ padding: "28px" }}>
             {/* OTP step */}
             <div style={{ textAlign: "center", marginBottom: "24px" }}>
-              <div style={{ width: "52px", height: "52px", borderRadius: "13px", background: "#3b82f620", border: "1px solid #3b82f640", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
+              <div style={{ width: "52px", height: "52px", borderRadius: "50%", background: "var(--brand-soft)", border: "1px solid var(--brand-line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
                 <Mail size={24} color="var(--blue)" />
               </div>
               <div style={{ fontSize: "17px", fontWeight: "700", color: "var(--text)", marginBottom: "6px" }}>אימות דו-שלבי</div>
@@ -181,15 +178,15 @@ export default function LoginPage() {
                   fontFamily: "var(--mono)", padding: "16px",
                 }}
                 onFocus={e => (e.target as HTMLInputElement).style.borderColor = "var(--blue)"}
-                onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border)"}
+                onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border-2)"}
               />
               {error && (
-                <div style={{ padding: "10px 14px", borderRadius: "7px", background: "#ef444415", border: "1px solid #ef444430", fontSize: "13px", color: "var(--red)", textAlign: "center" }}>{error}</div>
+                <div style={{ padding: "10px 14px", borderRadius: "12px", background: "var(--red-soft)", border: "1px solid var(--red-line)", fontSize: "13px", color: "var(--red)", textAlign: "center" }}>{error}</div>
               )}
               <button type="submit" disabled={loading || otp.length !== 6} style={{
-                padding: "13px", borderRadius: "8px", border: "none",
-                background: otp.length === 6 && !loading ? "var(--text)" : "var(--border)",
-                color: otp.length === 6 && !loading ? "var(--bg)" : "var(--text-3)",
+                padding: "13px", borderRadius: "var(--pill)", border: "none",
+                background: otp.length === 6 && !loading ? "var(--brand)" : "var(--border)",
+                color: otp.length === 6 && !loading ? "#FFFFFF" : "var(--text-3)",
                 fontSize: "15px", fontWeight: "700",
                 cursor: otp.length === 6 && !loading ? "pointer" : "not-allowed",
                 width: "100%",
@@ -197,7 +194,7 @@ export default function LoginPage() {
                 {loading ? "מאמת..." : "אמת וכנס"}
               </button>
               <button type="button" onClick={() => { setStep("password"); setOtp(""); setError(""); }} style={{
-                padding: "10px", borderRadius: "8px", border: "1px solid var(--border)",
+                padding: "10px", borderRadius: "var(--pill)", border: "1px solid var(--border)",
                 background: "transparent", color: "var(--text-3)",
                 fontSize: "14px", cursor: "pointer", width: "100%",
               }}>
@@ -209,8 +206,8 @@ export default function LoginPage() {
 
         {/* Security notice */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "16px" }}>
-          <Shield size={12} style={{ color: "var(--text-3)" }} />
-          <span style={{ fontSize: "11px", color: "var(--text-3)" }}>מוגן ב-2FA · session timeout 30 דקות</span>
+          <Shield size={15} style={{ color: "var(--text-3)" }} />
+          <span style={{ fontSize: "12.5px", color: "var(--text-3)" }}>מוגן באימות דו-שלבי, והחיבור נסגר אחרי 30 דקות בלי פעולה</span>
         </div>
       </div>
     </div>

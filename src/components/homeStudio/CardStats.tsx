@@ -30,7 +30,7 @@ export function StatsView({ card, days, today }: { card: Pick<StudioCard, "shape
       <div>
         <div style={{ fontSize: "13.5px", color: "var(--text-2)", marginBottom: "6px" }}>צפיות ביום, 30 הימים האחרונים</div>
         <div role="img" aria-label={`צפיות ביום: ${all.filter((d) => d.views > 0).length} ימים עם צפיות`} data-hs-bars=""
-          style={{ display: "flex", alignItems: "flex-end", gap: "2px", height: "96px", padding: "6px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)" }}>
+          style={{ display: "flex", alignItems: "flex-end", gap: "2px", height: "96px", padding: "6px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--surface)" }}>
           {all.map((d) => (
             <span key={d.day} title={`${d.day.split("-").reverse().join("/")}: ${fmtInt(d.views)} צפיות, ${fmtInt(d.taps)} לחיצות`} data-hs-bar={d.day}
               style={{ flex: 1, minWidth: 0, height: `${Math.max(d.views ? 6 : 2, Math.round((d.views / max) * 84))}px`, borderRadius: "3px 3px 0 0", background: d.views ? "var(--blue)" : "var(--border)" }} />

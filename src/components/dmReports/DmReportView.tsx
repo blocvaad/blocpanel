@@ -7,7 +7,7 @@
 // דף, ולא של /api/. אחרי "נבדק" / "פתיחה מחדש" — קריאה חדשה (גם היא נרשמת).
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Eye, History, Lock, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { ChevronRight, Eye, History, Lock, RefreshCw, ShieldCheck, X } from "@/components/icons";
 import { Banner, Section, Tag, ghostBtn, solidBtn, fieldLabel, textareaStyle } from "@/components/ui/panelKit";
 import { Initials, REASON_TONE, SLA_TONE } from "@/components/dmReports/kit";
 import {
@@ -45,9 +45,9 @@ function MediaBox({ m, opened, canOpen, onOpen, onClose }: { m: DmMedia; opened?
       <div data-dm-media-open={m.kind} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         {opened.kind === "image"
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={opened.url} alt={`${MEDIA_LABEL[m.kind]} מהדיווח`} style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "10px", objectFit: "contain", background: "#000" }} />
+          ? <img src={opened.url} alt={`${MEDIA_LABEL[m.kind]} מהדיווח`} style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px", objectFit: "contain", background: "#000" }} />
           : opened.kind === "video"
-            ? <video src={opened.url} controls playsInline style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "10px", background: "#000" }} />
+            ? <video src={opened.url} controls playsInline style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px", background: "#000" }} />
             : <audio src={opened.url} controls style={{ width: "100%" }} />}
         <div><button type="button" style={ghostBtn} onClick={onClose} data-dm-media-close=""><X size={16} aria-hidden="true" /> לסגור</button></div>
       </div>
@@ -60,7 +60,7 @@ function MediaBox({ m, opened, canOpen, onOpen, onClose }: { m: DmMedia; opened?
           <Lock size={16} aria-hidden="true" /> {opened?.state === "loading" ? "פותחים…" : `לפתוח ${label}`}
         </button>
       </div>
-      {opened?.state === "error" && <div role="alert" style={{ fontSize: "13.5px", color: "#ef4444" }} data-dm-media-error="">{opened.error}</div>}
+      {opened?.state === "error" && <div role="alert" style={{ fontSize: "13.5px", color: "var(--red)" }} data-dm-media-error="">{opened.error}</div>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ function Bubble({ m, names, opened, onOpen, onClose }: {
   return (
     <div data-dm-message={m.from} data-dm-verified={m.verified ? "yes" : "no"} style={{
       alignSelf: reported ? "flex-start" : "flex-end", maxWidth: "min(560px, 92%)", display: "flex", flexDirection: "column", gap: "8px",
-      padding: "12px 14px", borderRadius: "14px", border: `1px solid ${reported ? "#ef444455" : "var(--border)"}`, background: reported ? "#ef44440d" : "var(--surface)",
+      padding: "12px 14px", borderRadius: "20px", border: `1px solid ${reported ? "var(--red-line)" : "var(--border)"}`, background: reported ? "var(--red-soft)" : "var(--surface)",
     }}>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", fontSize: "12.5px", color: "var(--text-2)" }}>
         <bdi style={{ fontWeight: 700, color: "var(--text)" }}>{reported ? names.reported : names.reporter}</bdi>
@@ -131,7 +131,7 @@ export function DmReportDetailView(p: DmReportDetailProps) {
 
       {r.note && (
         <Section title="מה המדווח/ת כתב/ה">
-          <div dir="auto" style={{ fontSize: "15px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 14px", borderRadius: "12px", background: "var(--surface)", border: "1px solid var(--border)" }} data-dm-note="">{r.note}</div>
+          <div dir="auto" style={{ fontSize: "15px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 14px", borderRadius: "20px", background: "var(--surface)", border: "1px solid var(--border)" }} data-dm-note="">{r.note}</div>
         </Section>
       )}
 
@@ -169,7 +169,7 @@ export function DmReportDetailView(p: DmReportDetailProps) {
               {p.note.trim() && (
                 <div data-dm-unsaved-note="">
                   <div style={{ fontSize: "13.5px", color: "var(--text-2)", marginBottom: "4px" }}>ההערה שלך, שלא נשמרה:</div>
-                  <div dir="auto" style={{ fontSize: "14.5px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "10px 12px", borderRadius: "10px", border: "1px dashed var(--border)" }}>{p.note}</div>
+                  <div dir="auto" style={{ fontSize: "14.5px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "10px 12px", borderRadius: "16px", border: "1px dashed var(--border)" }}>{p.note}</div>
                 </div>
               )}
               <div><button type="button" style={ghostBtn} disabled={p.busy} onClick={p.onReopen} data-dm-reopen=""><RefreshCw size={16} aria-hidden="true" /> {p.busy ? "שולחים…" : "להחזיר לתור"}</button></div>

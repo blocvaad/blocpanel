@@ -3,7 +3,7 @@
 // שמראה איפה המודעה יושבת ואיך היא נכנסת, השם, שורה אחת והמידות של התמונה. בחירה מרובה (לפחות אחד) — לכל פורמט נוצרת
 // מודעה משלו. prefers-reduced-motion — בלי תנועה. תצוגה בלבד.
 // ADS-2ב2 (החלטה 394): פורמט שכבר עלה (locked) — מסומן "עלתה" ואי אפשר להסיר אותו מהבחירה.
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { AD_FORMATS, FORMAT_INFO, sizeText, type AdFormat, type BannerPosition } from "@/lib/adsFormats";
 import { STUDIO_CSS } from "./kit";
 

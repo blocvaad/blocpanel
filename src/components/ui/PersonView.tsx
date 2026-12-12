@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown } from "lucide-react";
+import { ArrowRight, Building2, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown } from "@/components/icons";
 import { ContactSquare } from "./contactGlyphs";
 import { Section, Banner, ghostBtn, Tag, postMember } from "./panelKit";
 import { RejectModal, RemoveModal, RoleModal, ApartmentModal, TransferModal, BlockModal, UnblockModal, type Who, type Where } from "./memberModals";
@@ -85,7 +85,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
       {/* ── מי זה ── */}
       <section className="card" style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "14px" }} data-person={p.id}>
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <div aria-hidden style={{ width: "52px", height: "52px", borderRadius: "50%", background: "#3b82f620", border: "1px solid #3b82f640", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: "20px", fontWeight: 800, color: "var(--blue)" }}>
+          <div aria-hidden style={{ width: "52px", height: "52px", borderRadius: "50%", background: "var(--brand-soft)", border: "1px solid var(--brand-line)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: "20px", fontWeight: 800, color: "var(--blue)" }}>
             {name.charAt(0)}
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -134,7 +134,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
                 <ShieldCheck size={16} /> ביטול החסימה
               </button>
             ) : !detail.blocksUnavailable && (
-              <button type="button" onClick={() => setOpen({ kind: "block" })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "#ef444455" }} data-person-block="">
+              <button type="button" onClick={() => setOpen({ kind: "block" })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-person-block="">
                 <ShieldAlert size={16} /> חסימת החשבון
               </button>
             )}
@@ -163,7 +163,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
                     <Building2 size={16} color="var(--text-2)" />{w.name}
                   </Link>
                   <div style={{ fontSize: "14.5px", color: "var(--text-2)", marginTop: "2px", display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-                    {head && <Crown size={14} color="#eab308" aria-hidden />}
+                    {head && <Crown size={14} color="var(--yellow)" aria-hidden />}
                     <span>
                       {roleLabel({ role: m.role, userId: p.id, founderId: m.building?.founder_id ?? null, deputy: m.deputy })}
                       {m.apartment ? `, דירה ${m.apartment}` : ""}{m.floor ? `, קומה ${m.floor}` : ""}
@@ -181,7 +181,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   {m.status === "pending" ? (
                     <>
-                      <button type="button" onClick={() => approve(m)} disabled={approving === m.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "#22c55e55" }} data-membership-approve="">
+                      <button type="button" onClick={() => approve(m)} disabled={approving === m.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "var(--green-line)" }} data-membership-approve="">
                         <Check size={16} /> {approving === m.id ? "מאשרים…" : "אישור"}
                       </button>
                       <button type="button" onClick={() => setOpen({ kind: "reject", m })} style={ghostBtn} data-membership-reject=""><X size={16} /> דחייה</button>
@@ -193,7 +193,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
                         : <button type="button" onClick={() => setOpen({ kind: "promote", m })} style={ghostBtn} data-membership-promote=""><UserPlus size={16} /> מינוי לוועד</button>)}
                       <button type="button" onClick={() => setOpen({ kind: "apartment", m })} style={ghostBtn} data-membership-apartment=""><Home size={16} /> דירה וקומה</button>
                       <button type="button" onClick={() => setOpen({ kind: "transfer", m })} style={ghostBtn} data-membership-transfer=""><ArrowLeftRight size={16} /> מעבר לבניין אחר</button>
-                      <button type="button" onClick={() => setOpen({ kind: "remove", m })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "#ef444455" }} data-membership-remove=""><UserMinus size={16} /> הסרה מהבניין</button>
+                      <button type="button" onClick={() => setOpen({ kind: "remove", m })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-membership-remove=""><UserMinus size={16} /> הסרה מהבניין</button>
                     </>
                   )}
                 </div>
@@ -226,7 +226,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
                 <div style={{ fontSize: "24px", fontWeight: 800, color: "var(--text)" }} data-person-paid="">{ils(totals.paid)}</div>
                 <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>{totals.paidCount} תשלומים</div>
               </div>
-              <div className="card" style={{ padding: "14px", background: "var(--surface)", borderColor: totals.debt > 0 ? "#ef444455" : "var(--border)" }}>
+              <div className="card" style={{ padding: "14px", background: "var(--surface)", borderColor: totals.debt > 0 ? "var(--red-line)" : "var(--border)" }}>
                 <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>פתוח לתשלום</div>
                 <div style={{ fontSize: "24px", fontWeight: 800, color: totals.debt > 0 ? "var(--red)" : "var(--text)" }} data-person-debt="">{ils(totals.debt)}</div>
                 <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>{totals.debtCount} חיובים</div>
@@ -235,7 +235,7 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
             {detail.paymentsTruncated && <Banner tone="warn">יש יותר תשלומים ממה שנטען, ולכן הסכומים חלקיים.</Banner>}
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {detail.payments.slice(0, 50).map((x) => (
-                <div key={x.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--border)" }}>
+                <div key={x.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "16px", border: "1px solid var(--border)" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: "14.5px", color: "var(--text)", fontWeight: 600 }}>{(x.title ?? "").trim() || "תשלום"}</div>
                     <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>

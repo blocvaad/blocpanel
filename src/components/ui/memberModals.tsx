@@ -61,7 +61,7 @@ function ActionModal({ title, children, noteRequired, confirmLabel, submitLabel,
         {/* "סגירה" ולא "ביטול" — ליד "ביטול החסימה" שתי מילים זהות היו מבלבלות */}
         <button type="button" onClick={onClose} disabled={busy} style={{ ...ghostBtn, flex: 1, minHeight: "48px" }}>סגירה</button>
         <button type="button" onClick={submit} disabled={!ready} data-member-submit=""
-          style={{ ...solidBtn(tone === "danger" ? "#ef4444" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
+          style={{ ...solidBtn(tone === "danger" ? "var(--red)" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
           {busy ? "שולחים…" : submitLabel}
         </button>
       </div>

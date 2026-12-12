@@ -3,7 +3,7 @@
 // הקלדה — חיפוש אחרי הפסקה קצרה (300ms), ותשובה ישנה לא דורסת חדשה. כשל — נאמר ("לא הצלחנו לחפש"), לא "לא נמצאו
 // תוצאות"; חלק שנכשל — שורה שאומרת מה לא נבדק. התוצאות מקובצות לפי סוג.
 import { useEffect, useRef, useState } from "react";
-import { Search, Building2, Users, Wrench, Briefcase, BadgeCheck } from "lucide-react";
+import { Search, Building2, Users, Wrench, Briefcase, BadgeCheck } from "@/components/icons";
 import Link from "next/link";
 
 type SearchType = "person" | "building" | "company" | "supplier" | "ticket";
@@ -78,7 +78,7 @@ export default function SearchPage() {
                 return (
                   <Link key={`${r.type}-${r.id}`} href={r.href} style={{ textDecoration: "none" }} data-search-result={r.type}>
                     <div className="card" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: "14px", minHeight: "56px" }}>
-                      <div style={{ width: "36px", height: "36px", borderRadius: "9px", background: color + "18", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: `color-mix(in srgb, ${color} 9%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         <Icon size={17} color={color} />
                       </div>
                       {/* בטלפון (390px) השם והפרטים לא נחתכים: הסוג כבר בכותרת הקבוצה ובאייקון, והסטטוס עובר לשורת השם */}

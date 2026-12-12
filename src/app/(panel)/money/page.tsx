@@ -1,7 +1,7 @@
 "use client";
 // בקרת כסף — כל מה שהמערכת בכוונה לא סוגרת לבד, במקום אחד ובסדר חומרה.
 import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import MoneyBoard, { type MoneyData } from "@/components/ui/MoneyBoard";
 
 const card: React.CSSProperties = { background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "16px" };
@@ -29,7 +29,7 @@ export default function MoneyPage() {
           <h1 style={{ fontSize: "22px", fontWeight: 800 }}>בקרת כסף</h1>
           <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>מה שהמערכת לא סוגרת לבד — ודורש החלטה של אדם</p>
         </div>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
+        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
           <RefreshCw size={14} /> רענון
         </button>
       </div>

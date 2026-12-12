@@ -51,7 +51,7 @@ export default function InviteAcceptForm({ token, name, email, roleLabel, expire
         <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" minLength={12} maxLength={200} required style={box} data-invite-password2="" />
       </label>
       {error && <p role="alert" style={{ fontSize: "14px", color: "var(--red)" }} data-invite-error="">{error}</p>}
-      <button type="submit" disabled={busy} style={{ minHeight: "48px", borderRadius: "10px", border: "none", background: "var(--blue)", color: "white", fontSize: "15px", fontWeight: 700, opacity: busy ? 0.6 : 1, cursor: busy ? "wait" : "pointer" }} data-invite-submit="">
+      <button type="submit" disabled={busy} style={{ minHeight: "48px", borderRadius: "var(--pill)", border: "none", background: "var(--blue)", color: "white", fontSize: "15px", fontWeight: 700, opacity: busy ? 0.6 : 1, cursor: busy ? "wait" : "pointer" }} data-invite-submit="">
         {busy ? "יוצרים חשבון…" : "בחירת סיסמה"}
       </button>
     </form>

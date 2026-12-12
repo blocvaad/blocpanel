@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Sparkles, Star, Crown, Gift, Lightbulb, Calendar, MessageCircle, Shield, Heart, Home, Wrench, Bell, Megaphone, Vote, Clock, Leaf,
   Flame, Smile, Zap, Users, X, ChevronRight, ChevronLeft, CheckCircle2,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   ACCENT_INFO, HOME_MAP, countdownText, itemAlt, type PreviewCard, type StudioAccent, type StudioIcon, type StudioItem, type StudioSlot,
 } from "@/lib/homeStudio";

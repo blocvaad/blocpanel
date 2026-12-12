@@ -6,7 +6,7 @@
 //   • אזהרה כשיותר מ-2 כרטיסים פעילים (687: במסך בית אחד מוצגים עד 2, לפי הסדר במסך).
 //   • "מה חדש ב-bloc" — לשונית משלו. קריאה שנכשלה — במשפט עם "נסו שוב", אף פעם לא "אין כרטיסים"; לפני SQL 256 — אומר את זה.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, BarChart3, Copy, Pencil, RefreshCw } from "lucide-react";
+import { Plus, BarChart3, Copy, Pencil, RefreshCw } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn } from "@/components/ui/panelKit";
 import { Toggle } from "@/components/ui/broadcastKit";
 import { ScrollTabs, Sheet, STUDIO_CSS } from "@/components/ads/studio/kit";
@@ -93,7 +93,7 @@ export function TemplatePicker({ slot, onPick, onClose }: { slot: StudioSlot | n
         ))}
         <button type="button" onClick={() => onPick(null)} data-hs-template="blank" className="card-sm"
           style={{ display: "flex", gap: "10px", alignItems: "center", padding: "12px", textAlign: "start", fontFamily: "inherit", color: "var(--text)", minHeight: "64px", borderStyle: "dashed" }}>
-          <Plus size={28} color="#71717a" />
+          <Plus size={28} color="var(--text-3)" />
           <span><span style={{ display: "block", fontSize: "14.5px", fontWeight: 700 }}>כרטיס ריק</span><span style={{ display: "block", ...hintText }}>מלבן אחד, ממלאים לבד</span></span>
         </button>
       </div>
@@ -108,15 +108,15 @@ export function HomeMap({ cards, now, canManage, onAdd, onOpen }: { cards: Studi
       <div data-hs-zone={slot} style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center", padding: "6px 10px", borderInlineStart: `3px solid ${here.length ? "var(--blue)" : "var(--border)"}`, marginInlineStart: "10px" }}>
         {here.map((c) => (
           <button key={c.id} type="button" onClick={() => onOpen(c)} data-hs-zone-card={c.id}
-            style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "36px", padding: "0 10px", borderRadius: "99px", fontFamily: "inherit", fontSize: "13px", fontWeight: 600,
-              border: `1px solid ${liveNow(c, now) ? "rgba(34,197,94,.6)" : "var(--border)"}`, background: liveNow(c, now) ? "rgba(34,197,94,.10)" : "transparent", color: "var(--text)" }}>
-            <ShapeGlyph shape={c.shape} size={16} color={liveNow(c, now) ? "#22c55e" : "#a1a1aa"} />{c.name}
+            style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "36px", padding: "0 10px", borderRadius: "var(--pill)", fontFamily: "inherit", fontSize: "13px", fontWeight: 600,
+              border: `1px solid ${liveNow(c, now) ? "rgba(21,128,61,.6)" : "var(--border)"}`, background: liveNow(c, now) ? "rgba(21,128,61,.10)" : "transparent", color: "var(--text)" }}>
+            <ShapeGlyph shape={c.shape} size={16} color={liveNow(c, now) ? "var(--green)" : "var(--text-2)"} />{c.name}
             <span style={{ color: "var(--text-3)", fontWeight: 500 }}>{STATUS_LABEL[c.status]}</span>
           </button>
         ))}
         {canManage && (
           <button type="button" onClick={() => onAdd(slot)} data-hs-add={slot} aria-label={`כרטיס חדש ${SLOT_LABEL[slot]}`}
-            style={{ minHeight: "36px", padding: "0 12px", borderRadius: "99px", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "13px", fontWeight: 700, fontFamily: "inherit" }}>
+            style={{ minHeight: "36px", padding: "0 12px", borderRadius: "var(--pill)", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "13px", fontWeight: 700, fontFamily: "inherit" }}>
             + כאן
           </button>
         )}
@@ -124,7 +124,7 @@ export function HomeMap({ cards, now, canManage, onAdd, onOpen }: { cards: Studi
     );
   };
   const row = (label: string, key: string) => (
-    <div data-hs-map-row={key} style={{ padding: "8px 12px", borderRadius: "10px", background: "var(--surface)", border: "1px solid var(--border)", fontSize: "13.5px", color: "var(--text-2)" }}>{label}</div>
+    <div data-hs-map-row={key} style={{ padding: "8px 12px", borderRadius: "16px", background: "var(--surface)", border: "1px solid var(--border)", fontSize: "13.5px", color: "var(--text-2)" }}>{label}</div>
   );
   return (
     <section className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "6px" }} aria-label="המפה של מסך הבית" data-hs-map="">

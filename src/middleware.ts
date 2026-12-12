@@ -29,9 +29,8 @@ export async function middleware(req: NextRequest) {
   if (
     pathname === "/manifest.json" ||
     pathname === "/sw.js" ||
+    // MOD-1, panel 65: הלוגו של הפאנל (icon-panel-192) והאייקונים: גם במסך הכניסה, בהזמנה ובלשונית לפני שיש חיבור (קבצים סטטיים, בלי מידע)
     pathname.startsWith("/icon-") ||
-    // MOD-1: הלוגו של הפאנל — גם במסך הכניסה ובלשונית לפני שיש חיבור (קובץ סטטי, בלי מידע)
-    pathname === "/panel-logo.svg" ||
     // bloc PANEL-OPS-1: "לא לסרוק" — קובץ סטטי, בלי מידע (בלעדיו מנוע החיפוש הופנה למסך הכניסה)
     pathname === "/robots.txt" ||
     pathname.startsWith("/_next/") ||

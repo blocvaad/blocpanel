@@ -8,7 +8,7 @@
 // bloc ENTRY-2 (שלב 11; החלטות 1282, 1287): בקשה שבבדיקה או שלא אושרה — המסמכים (CompanyDocumentsBox), ו"אישור החברה" סגור עד שכל מה
 // שחובה אושר (bloc עוצר גם הוא: DOCS_MISSING). סופר-אדמין רואה גם "אישור חריג בלי כל המסמכים" (שואל "בטוח?" ושולח קוד למייל).
 import { useCallback, useEffect, useState } from "react";
-import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "lucide-react";
+import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
 import StaffNotes from "./StaffNotes";
 import { ContactSquare } from "./contactGlyphs";
@@ -30,8 +30,8 @@ const STATUS_TONE: Record<CompanyStatus, "wait" | "ok" | "danger" | "muted"> = {
 // פעילה — "מאז" (אישור או ביטול השעיה: מהשורה לא ידוע איזה מהם; ההיסטוריה בכרטיס אומרת).
 const DECIDED_VERB: Partial<Record<CompanyStatus, string>> = { active: "פעילה מאז", rejected: "נדחתה", suspended: "הושעתה" };
 const TONE_COLOR: Record<string, { color: string; bg: string }> = {
-  green: { color: "#10b981", bg: "#10b98118" }, blue: { color: "#3b82f6", bg: "#3b82f618" },
-  yellow: { color: "#f59e0b", bg: "#f59e0b18" }, red: { color: "#ef4444", bg: "#ef444418" }, muted: { color: "#6b7280", bg: "#6b728018" },
+  green: { color: "var(--green)", bg: "var(--green-soft)" }, blue: { color: "var(--brand)", bg: "var(--brand-soft)" },
+  yellow: { color: "var(--yellow)", bg: "var(--yellow-soft)" }, red: { color: "var(--red)", bg: "var(--red-soft)" }, muted: { color: "var(--text-3)", bg: "var(--surface)" },
 };
 
 /** שורת הזמן בכותרת: בקשה ממתינה — כמה זמן היא בתור; אחרת — מתי הוחלט (או נפתחה, לחברה מלפני REG-2). */
@@ -148,7 +148,7 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
   };
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "10px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "16px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
       <div style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-3)" }}>מסלול וחיוב</div>
       <div style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.7 }}>
         <div>{lcCfg.label}: {companySummary(c.billing)}</div>
@@ -164,20 +164,20 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
             <Gift size={14} color="var(--text-3)" />
             <select value={grantPlan} onChange={(e) => setGrantPlan(e.target.value)}
-              style={{ minHeight: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }}>
+              style={{ minHeight: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }}>
               {/* PRICING-2b: בלי מסלול קודם שכבר לא נמכר (bloc מסרב להעניק אותו) */}
               {MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free" && !p.legacy).map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
             <input value={grantReason} onChange={(e) => setGrantReason(e.target.value)} placeholder="סיבה (פיילוט, שותפות...)"
-              style={{ flex: 1, minWidth: "140px", minHeight: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }} />
+              style={{ flex: 1, minWidth: "140px", minHeight: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }} />
             <button onClick={() => doGrant("grant")} disabled={!!loading || grantReason.trim().length < 3}
-              style={{ ...solidBtn("#3b82f6"), minHeight: "44px", fontSize: "13.5px", opacity: grantReason.trim().length < 3 ? 0.5 : 1 }}>
+              style={{ ...solidBtn("var(--brand)"), minHeight: "44px", fontSize: "13.5px", opacity: grantReason.trim().length < 3 ? 0.5 : 1 }}>
               {loading === "grant" ? "מעניק..." : "הענקת מסלול ללא תשלום"}
             </button>
           </div>
         ) : null
       )}
-      {grantMsg && <div style={{ fontSize: "13px", color: "#ef4444" }}>{grantMsg}</div>}
+      {grantMsg && <div style={{ fontSize: "13px", color: "var(--red)" }}>{grantMsg}</div>}
     </div>
   );
 }
@@ -196,7 +196,7 @@ export function DocsLock({ docs, onException }: { docs: (Readiness & { canExcept
       <p style={{ fontSize: "13px", color: "var(--text-2)" }}>אפשר לאשר אחרי שהמסמכים שחובה יאושרו.</p>
       {docs?.canException && !docs.ready && (
         <button type="button" onClick={() => onException(docs.missing)} data-company-exception=""
-          style={{ ...ghostBtn, minHeight: "44px", alignSelf: "flex-start", color: "#b45309", borderColor: "#f59e0b66" }}>
+          style={{ ...ghostBtn, minHeight: "44px", alignSelf: "flex-start", color: "#b45309", borderColor: "var(--yellow-line)" }}>
           אישור חריג בלי כל המסמכים
         </button>
       )}
@@ -249,8 +249,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
     <div className="card" style={{ padding: 0, overflow: "hidden" }} data-company={c.id} data-company-status={c.status}>
       <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} data-company-toggle=""
         style={{ width: "100%", minHeight: "64px", padding: "14px 16px", display: "flex", alignItems: "center", gap: "12px", background: "transparent", border: "none", textAlign: "right", color: "var(--text)", cursor: "pointer" }}>
-        <span aria-hidden style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#3b82f618", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <Building2 size={20} color="#3b82f6" strokeWidth={1.7} />
+        <span aria-hidden style={{ width: "40px", height: "40px", borderRadius: "50%", background: "var(--brand-soft)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Building2 size={20} color="var(--brand)" strokeWidth={1.7} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
@@ -285,7 +285,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
               <div style={{ fontSize: "12.5px", color: "var(--text-3)", marginBottom: "6px" }}>ערים ({(c.coverage_areas ?? []).length})</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {(c.coverage_areas ?? []).map((a) => (
-                  <span key={a} style={{ fontSize: "13px", padding: "4px 10px", borderRadius: "99px", background: "#3b82f618", color: "var(--text)" }}>{a}</span>
+                  <span key={a} style={{ fontSize: "13px", padding: "4px 10px", borderRadius: "99px", background: "var(--brand-soft)", color: "var(--text)" }}>{a}</span>
                 ))}
               </div>
             </div>
@@ -299,8 +299,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
           )}
 
           {reason && (
-            <div style={{ display: "flex", gap: "10px", padding: "12px 14px", borderRadius: "10px", background: "#eab30812", border: "1px solid #eab30835" }} data-company-reason="">
-              <AlertTriangle size={16} color="#eab308" style={{ flexShrink: 0, marginTop: "3px" }} />
+            <div style={{ display: "flex", gap: "10px", padding: "12px 14px", borderRadius: "16px", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)" }} data-company-reason="">
+              <AlertTriangle size={16} color="var(--yellow)" style={{ flexShrink: 0, marginTop: "3px" }} />
               <div>
                 <div style={{ fontSize: "12.5px", color: "var(--text-3)" }}>הסיבה שנמסרה לחברה</div>
                 <p style={{ fontSize: "14px", color: "var(--text)", whiteSpace: "pre-line", marginTop: "2px" }}>{reason}</p>
@@ -335,7 +335,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
                 return (
                   <button key={a} type="button" onClick={() => onDecide(c, a)} data-company-action={a} disabled={locked} aria-disabled={locked}
                     title={locked ? "אפשר לאשר אחרי שהמסמכים שחובה יאושרו" : undefined}
-                    style={positive ? { ...solidBtn("var(--blue)"), flex: 1, opacity: locked ? 0.45 : 1 } : { ...ghostBtn, flex: 1, minHeight: "48px", color: "#ef4444", borderColor: "#ef444455" }}>
+                    style={positive ? { ...solidBtn("var(--blue)"), flex: 1, opacity: locked ? 0.45 : 1 } : { ...ghostBtn, flex: 1, minHeight: "48px", color: "var(--red)", borderColor: "var(--red-line)" }}>
                     {buttonLabel(a, c.status)}
                   </button>
                 );

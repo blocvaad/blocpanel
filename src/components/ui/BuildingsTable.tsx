@@ -3,7 +3,7 @@
 // רצות ב-bloc, עם קוד אישור — stepUpFetch פותח את חלון הקוד (עם שם הפעולה) ושולח שוב פעם אחת. הצלחה רק כשהתשובה אומרת
 // שזה קרה (המצב החדש / archived) — אחרת "ייתכן שבוצע, רעננו", לא הודעת הצלחה.
 import { useState } from "react";
-import { Search, Users, Wrench, PauseCircle, PlayCircle, Archive, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Users, Wrench, PauseCircle, PlayCircle, Archive, ChevronLeft, ChevronRight } from "@/components/icons";
 import SuspendBuildingModal from "./SuspendBuildingModal";
 import type { PanelBuilding } from "@/types";
 import { useRouter } from "next/navigation";
@@ -152,8 +152,8 @@ export default function BuildingsTable({ initialData, entitlements = {}, canModi
         {stopFailed && <StopTaskFailedNotice onClose={() => setStopFailed(false)} />}
         {notice && (
           <div role={notice.ok ? "status" : "alert"} data-buildings-notice={notice.ok ? "ok" : "error"}
-            style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "10px", fontSize: "14px", lineHeight: 1.6,
-              background: notice.ok ? "#22c55e14" : "#ef444414", border: `1px solid ${notice.ok ? "#22c55e40" : "#ef444440"}`, color: "var(--text)" }}>
+            style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "16px", fontSize: "14px", lineHeight: 1.6,
+              background: notice.ok ? "var(--green-soft)" : "var(--red-soft)", border: `1px solid ${notice.ok ? "var(--green-line)" : "var(--red-line)"}`, color: "var(--text)" }}>
             <span style={{ flex: 1 }}>{notice.text}</span>
             <button type="button" onClick={() => setNotice(null)} aria-label="סגירה" style={{ background: "none", border: "none", color: "var(--text-2)", minWidth: "44px", minHeight: "44px" }}>סגירה</button>
           </div>
@@ -197,42 +197,42 @@ export default function BuildingsTable({ initialData, entitlements = {}, canModi
               )}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "14px" }}>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "10px 12px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "10px 12px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "4px", textTransform: "uppercase", letterSpacing: ".05em" }}>דיירים</div>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <Users size={13} style={{ color: "var(--blue)" }} />
                     <span style={{ fontSize: "18px", fontWeight: "700", color: "var(--text)" }}>{b.tenant_count}</span>
                   </div>
                 </div>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "10px 12px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "10px 12px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "4px", textTransform: "uppercase", letterSpacing: ".05em" }}>תקלות</div>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <Wrench size={13} style={{ color: b.open_tickets > 0 ? "var(--red)" : "var(--text-3)" }} />
                     <span style={{ fontSize: "18px", fontWeight: "700", color: b.open_tickets > 0 ? "var(--red)" : "var(--text)" }}>{b.open_tickets}</span>
                   </div>
                 </div>
-                <div style={{ background: "var(--surface)", borderRadius: "6px", padding: "10px 12px" }}>
+                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "10px 12px" }}>
                   <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "4px", textTransform: "uppercase", letterSpacing: ".05em" }}>ממתינים</div>
                   <span style={{ fontSize: "18px", fontWeight: "700", color: b.pending_count > 0 ? "var(--yellow)" : "var(--text)" }}>{b.pending_count}</span>
                 </div>
               </div>
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <code style={{ fontSize: "13px", color: "var(--blue)", background: "#3b82f615", padding: "4px 10px", borderRadius: "6px", fontFamily: "var(--mono)" }}>
+                <code style={{ fontSize: "13px", color: "var(--blue)", background: "var(--brand-soft)", padding: "4px 10px", borderRadius: "10px", fontFamily: "var(--mono)" }}>
                   {b.invite_code ?? "—"}
                 </code>
                 <div style={{ display: "flex", gap: "6px" }} onClick={e => e.stopPropagation()}>
                   {canModify && (
                     <button onClick={e => { e.stopPropagation(); setSuspendTarget(b); }} disabled={loading === b.id} title={b.is_active ? "השעיה" : "הפעלה"} aria-label={b.is_active ? `השעיית ${b.name}` : `הפעלת ${b.name}`}
                       data-building-toggle={b.is_active ? "suspend" : "activate"}
-                      style={{ width:"44px",height:"44px",borderRadius:"8px",border:`1px solid ${b.is_active ? "#f9731630" : "#22c55e30"}`,background:b.is_active?"#f9731612":"#22c55e12",color:b.is_active?"#f97316":"var(--green)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:loading===b.id?.5:1 }}>
+                      style={{ width:"44px",height:"44px",borderRadius: "50%",border:`1px solid ${b.is_active ? "var(--orange-line)" : "var(--green-line)"}`,background:b.is_active?"var(--orange-soft)":"var(--green-soft)",color:b.is_active?"var(--orange)":"var(--green)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:loading===b.id?.5:1 }}>
                       {b.is_active ? <PauseCircle size={18}/> : <PlayCircle size={18}/>}
                     </button>
                   )}
                   {canArchive && (
                     <button onClick={e => { e.stopPropagation(); setDeleteTarget(b); }} disabled={loading === b.id} title="העברה לארכיון" aria-label={`העברת ${b.name} לארכיון`}
                       data-building-archive=""
-                      style={{ width:"44px",height:"44px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-2)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:loading===b.id?.5:1 }}>
+                      style={{ width:"44px",height:"44px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-2)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:loading===b.id?.5:1 }}>
                       <Archive size={16}/>
                     </button>
                   )}
@@ -248,20 +248,20 @@ export default function BuildingsTable({ initialData, entitlements = {}, canModi
         {totalPages > 1 && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
-              style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
+              style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
               <ChevronRight size={16}/>
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
               <button key={p} onClick={() => setPage(p)} style={{
-                width:"34px",height:"34px",borderRadius:"8px",border:"1px solid",
-                borderColor: p === safePage ? "var(--text)" : "var(--border)",
-                background: p === safePage ? "var(--text)" : "transparent",
-                color: p === safePage ? "var(--bg)" : "var(--text-3)",
+                width:"34px",height:"34px",borderRadius: "50%",border:"1px solid",
+                borderColor: p === safePage ? "var(--brand)" : "var(--border)",
+                background: p === safePage ? "var(--brand)" : "transparent",
+                color: p === safePage ? "#FFFFFF" : "var(--text-3)",
                 fontSize:"13px",fontWeight:"600",cursor:"pointer",
               }}>{p}</button>
             ))}
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-              style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
+              style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
               <ChevronLeft size={16}/>
             </button>
           </div>

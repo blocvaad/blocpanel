@@ -4,7 +4,7 @@
 // נפתח כשהשרת מבקש. admin / תמיכה — פעם אחת לבניין; סופר-אדמין — גם שוב. ההחלטה ב-bloc: כשל — המשפט שלו, במילים.
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus } from "@/components/icons";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
 import { ROLE_LABELS, isPanelRole } from "@/lib/permissions";
 import {

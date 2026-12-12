@@ -1,6 +1,6 @@
 // PersonStatusCard — "מצב החשבון" בדף אדם (bloc PANEL-OPS-1, החלטה 921). לקריאה בלבד, לתמיכה ומעלה. מה שלא נטען — "לא
 // נטען" (לא 0); מה שתלוי ב-SQL 276 — "יופיע אחרי SQL 276". בלי תוכן של התראות ובלי כתובת של מכשיר.
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons";
 import { LEGAL_VIA_LABEL, denialNext, type PersonStatus } from "@/lib/personStatus";
 
 const date = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Jerusalem" }) : "אין");

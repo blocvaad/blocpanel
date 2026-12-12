@@ -33,7 +33,7 @@ export default async function AnalyticsPage() {
           <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>אנליטיקה</h1>
           <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>תובנות מלאות על הפלטפורמה</p>
         </div>
-        <div role="alert" data-analytics-failed="" className="card" style={{ padding: "16px", fontSize: "13px", color: "var(--red)", borderColor: "#ef444440" }}>
+        <div role="alert" data-analytics-failed="" className="card" style={{ padding: "16px", fontSize: "13px", color: "var(--red)", borderColor: "var(--red-line)" }}>
           <div style={{ fontWeight: 600 }}>{ANALYTICS_FAILED_TEXT}</div>
           <div style={{ marginTop: "4px", color: "var(--text-2)" }}>הסיבה: {r.error}</div>
         </div>
@@ -99,7 +99,7 @@ export default async function AnalyticsPage() {
           <div style={{ fontSize: "26px", fontWeight: "700", color: "var(--green)", letterSpacing: "-.03em" }}>{dash("payments", `₪${totalRevenue.toLocaleString("he-IL")}`)}</div>
           <div style={{ fontSize: "12px", color: "var(--red)", marginTop: "4px" }}>חוב: {dash("payments", `₪${totalDebt.toLocaleString("he-IL")}`)}</div>
         </div>
-        <div className="card" style={{ padding: "18px", borderColor: !gone.has("payments") && collectionRate < 70 ? "#ef444440" : "var(--border)" }}>
+        <div className="card" style={{ padding: "18px", borderColor: !gone.has("payments") && collectionRate < 70 ? "var(--red-line)" : "var(--border)" }}>
           <div style={{ fontSize: "11px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "8px" }}>שיעור גבייה</div>
           <div style={{ fontSize: "26px", fontWeight: "700", color: gone.has("payments") ? "var(--text-3)" : collectionRate >= 80 ? "var(--green)" : collectionRate >= 60 ? "var(--yellow)" : "var(--red)", letterSpacing: "-.03em" }}>{dash("payments", `${collectionRate}%`)}</div>
           <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "4px" }}>{gone.has("payments") ? "לא נטען" : `${paidCount} מתוך ${dueCount} שנדרשו`}</div>

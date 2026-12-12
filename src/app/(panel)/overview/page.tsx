@@ -11,7 +11,8 @@ import RevenueChart from "@/components/charts/RevenueChart";
 import AlertsPanel from "@/components/ui/AlertsPanel";
 import RecentActivity from "@/components/ui/RecentActivity";
 import Link from "next/link";
-import { Building2, Users, CreditCard, Wrench, Clock, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
+import CategoryPills from "@/components/layout/CategoryPills";
+import { Building2, Users, CreditCard, Wrench, Clock, TrendingUp, AlertTriangle, CheckCircle } from "@/components/icons";
 export const dynamic = "force-dynamic";
 
 
@@ -53,46 +54,63 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const now = new Date().toLocaleDateString("he-IL",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Jerusalem"});
   const hour = Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jerusalem"}).format(new Date()));
   const greeting = hour < 12 ? "בוקר טוב" : hour < 17 ? "צהריים טובים" : "ערב טוב";
+  // panel 65: הברכה בשם של מי שנכנס (לא "טל" לכולם), ומה שמחכה: כגלולות בראש; רק מה שנטען ויש בו משהו (לא נטען, לא "0").
+  const firstName = (session.full_name ?? "").trim().split(/\s+/)[0] ?? "";
+  const waiting = [
+    { n: stats ? Number(stats.pending_approvals ?? 0) : null, label: "ממתינים לאישור", href: "/tenants" },
+    { n: stats ? Number(stats.open_tickets ?? 0) : null, label: "תקלות פתוחות", href: "/tickets" },
+    { n: companiesPending === null && linkRequests === null ? null : (companiesPending ?? 0) + (linkRequests ?? 0), label: "חברות ובקשות", href: "/management-companies" },
+    { n: pendingReports, label: "דיווחים לוועד", href: "/debt" },
+  ].filter((w): w is { n: number; label: string; href: string } => typeof w.n === "number" && w.n > 0);
+  const anyLoaded = !!stats || companiesPending !== null || linkRequests !== null || pendingReports !== null;
 
   return (
     <div style={{display:"flex",flexDirection:"column",gap:"24px"}}>
 
       {denied && (
-        <div className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--yellow)",borderColor:"#eab30840"}}>
+        <div className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--yellow)",borderColor:"var(--yellow-line)"}}>
           אין לתפקיד שלך הרשאה לדף שביקשת — הועברת לסקירה.
         </div>
       )}
 
       {!r.ok && (
-        <div role="alert" data-overview-failed="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--red)",borderColor:"#ef444440"}}>
+        <div role="alert" data-overview-failed="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--red)",borderColor:"var(--red-line)"}}>
           <div style={{fontWeight:600}}>{OVERVIEW_FAILED_TEXT}</div>
           <div style={{marginTop:"4px",color:"var(--text-2)"}}>הסיבה: {r.error}</div>
         </div>
       )}
       {d && failed.size > 0 && (
-        <div role="status" data-overview-partial="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--red)",borderColor:"#ef444440"}}>
+        <div role="status" data-overview-partial="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--red)",borderColor:"var(--red-line)"}}>
           {OVERVIEW_PARTIAL_TEXT}
         </div>
       )}
       {d?.partial && (
-        <div role="status" data-overview-capped="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--yellow)",borderColor:"#eab30840"}}>
+        <div role="status" data-overview-capped="" className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--yellow)",borderColor:"var(--yellow-line)"}}>
           {OVERVIEW_CAPPED_TEXT}
         </div>
       )}
 
-      {/* Greeting */}
-      <div style={{padding:"20px",borderRadius:"12px",background:"linear-gradient(135deg,#3b82f610,#22c55e08)",border:"1px solid var(--border)"}}>
-        <h1 style={{fontSize:"24px",fontWeight:"700",color:"var(--text)",letterSpacing:"-.03em",marginBottom:"4px"}}>
-          {greeting}, טל 👋
-        </h1>
-        <p style={{fontSize:"14px",color:"var(--text-3)"}}>{now}</p>
-      </div>
+      {/* panel 65: הראש בסגול של ה-P: הברכה, התאריך ומה שמחכה; אחריו כל הקטגוריות כגלולות */}
+      <section className="hero" data-overview-hero="">
+        <div className="hero-kicker">{now}</div>
+        <h2 className="hero-title">{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
+        <p className="hero-line" data-overview-waiting={waiting.length}>
+          {waiting.length > 0 ? "מה שמחכה לך עכשיו:" : anyLoaded ? "אין שום דבר שמחכה לך עכשיו." : "המספרים לא נטענו כרגע."}
+        </p>
+        {waiting.length > 0 && (
+          <div className="hero-pills">
+            {waiting.map((w) => (
+              <Link key={w.href} href={w.href} className="hero-pill" data-hero-pill={w.href}><b>{w.n}</b>{w.label}</Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <CategoryPills role={session.role} skip={["/overview"]} />
 
       {/* Stats - 2x2 on mobile, 4x2 on desktop */}
       <div>
-        <div style={{fontSize:"11px",fontWeight:"600",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:"12px"}}>
-          נתונים כלליים
-        </div>
+        <h2 className="section-title" style={{marginBottom:"12px"}}>נתונים כלליים</h2>
         <div className="stat-grid">
           <StatCard label="בניינים פעילים" value={value(stats?.active_buildings)} total={stats ? Number(stats.total_buildings ?? 0) : undefined} icon={Building2} color="blue" href="/buildings"/>
           <StatCard label="דיירים פעילים" value={value(stats?.total_tenants)} icon={Users} color="muted" href="/tenants"/>
@@ -113,38 +131,36 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       {/* Recent buildings */}
       <div>
-        <div style={{fontSize:"11px",fontWeight:"600",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:"12px"}}>
-          בניינים אחרונים
-        </div>
-        <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
-          {(buildings??[]).map(b=>(
-            <div key={b.id} className="card" style={{padding:"14px 18px",display:"flex",alignItems:"center",gap:"14px"}}>
-              <div style={{width:"10px",height:"10px",borderRadius:"50%",background:"var(--green)",flexShrink:0}}/>
-              <span style={{flex:1,fontSize:"15px",fontWeight:"500",color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.name}</span>
-              <span className="badge badge-muted" style={{fontFamily:"var(--mono)",fontSize:"12px"}}>{b.plan??"free"}</span>
-              <span style={{fontSize:"12px",color:"var(--text-3)",fontFamily:"var(--mono)",flexShrink:0}}>{b.created_at ? new Date(b.created_at).toLocaleDateString("he-IL") : ""}</span>
-            </div>
-          ))}
-          {buildings===null&&(
-            <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>הבניינים האחרונים לא נטענו</div>
-          )}
-          {buildings!==null&&buildings.length===0&&(
-            <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>אין בניינים עדיין</div>
-          )}
-        </div>
-        <Link href="/buildings" style={{display:"block",textAlign:"center",fontSize:"13px",color:"var(--blue)",marginTop:"10px",padding:"10px"}}>
-          כל הבניינים ←
+        <h2 className="section-title" style={{marginBottom:"12px"}}>בניינים אחרונים</h2>
+        {buildings!==null&&buildings.length>0&&(
+          <div className="card" style={{overflow:"hidden"}} data-recent-buildings="">
+            {buildings.map((b,i)=>(
+              <div key={b.id} style={{padding:"12px 16px",display:"flex",alignItems:"center",gap:"12px",borderTop:i?"1px solid var(--border)":"none"}}>
+                <span className="icon-circle sm" aria-hidden><Building2 size={17}/></span>
+                <span style={{flex:1,fontSize:"15px",fontWeight:600,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.name}</span>
+                <span className="badge badge-blue" style={{fontSize:"12px"}}>{b.plan??"free"}</span>
+                <span style={{fontSize:"12.5px",color:"var(--text-3)",flexShrink:0}}>{b.created_at ? new Date(b.created_at).toLocaleDateString("he-IL") : ""}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {buildings===null&&(
+          <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>הבניינים האחרונים לא נטענו</div>
+        )}
+        {buildings!==null&&buildings.length===0&&(
+          <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>אין בניינים עדיין</div>
+        )}
+        <Link href="/buildings" className="btn btn-ghost" style={{marginTop:"12px",width:"100%"}}>
+          לכל הבניינים
         </Link>
       </div>
 
       {/* Recent activity */}
       <div>
-        <div style={{fontSize:"11px",fontWeight:"600",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:"12px"}}>
-          פעילות אחרונה
-        </div>
+        <h2 className="section-title" style={{marginBottom:"12px"}}>פעילות אחרונה</h2>
         <RecentActivity logs={logs??[]}/>
-        <Link href="/logs" style={{display:"block",textAlign:"center",fontSize:"13px",color:"var(--blue)",marginTop:"10px",padding:"10px"}}>
-          כל הלוגים ←
+        <Link href="/logs" className="btn btn-ghost" style={{marginTop:"12px",width:"100%"}}>
+          לכל הפעולות
         </Link>
       </div>
 

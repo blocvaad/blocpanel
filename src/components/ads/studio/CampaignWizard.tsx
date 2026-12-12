@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronLeft, Plus, Search, Check, X, Send } from "lucide-react";
+import { ArrowRight, ChevronLeft, Plus, Search, Check, X, Send } from "@/components/icons";
 import { Banner, Tag, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { postAds, Field } from "../adsKit";
 import { lockedAfter } from "@/lib/adsUi";
@@ -72,8 +72,8 @@ export function AdvertiserStepView(p: AdvertiserStepProps) {
             const active = a.contracts.filter((x) => x.status === "active").length;
             return (
               <button key={a.id} type="button" role="radio" aria-checked={on} data-wizard-adv={a.id} disabled={p.contractLocked && !on} onClick={() => { if (!on) p.onAdvertiser(a.id); }}
-                style={{ display: "flex", gap: "10px", alignItems: "center", padding: "10px", minHeight: "60px", borderRadius: "14px", textAlign: "right", fontFamily: "inherit", color: "var(--text)",
-                  border: `${on ? 2 : 1}px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.09)" : "var(--card)", opacity: p.contractLocked && !on ? 0.5 : 1 }}>
+                style={{ display: "flex", gap: "10px", alignItems: "center", padding: "10px", minHeight: "60px", borderRadius: "var(--pill)", textAlign: "right", fontFamily: "inherit", color: "var(--text)",
+                  border: `${on ? 2 : 1}px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.09)" : "var(--card)", opacity: p.contractLocked && !on ? 0.5 : 1 }}>
                 <AdvertiserAvatar name={a.name} logo={a.logo_url} color={a.brand_color} size={38} imageBase={p.imageBase} />
                 <span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
                   <span style={{ fontSize: "14.5px", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name}</span>
@@ -83,7 +83,7 @@ export function AdvertiserStepView(p: AdvertiserStepProps) {
             );
           })}
           <button type="button" onClick={p.onNewAdvertiser} data-wizard-new-adv="" disabled={p.contractLocked}
-            style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "center", minHeight: "60px", borderRadius: "14px", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "14.5px", fontWeight: 700, fontFamily: "inherit" }}>
+            style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "center", minHeight: "60px", borderRadius: "var(--pill)", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "14.5px", fontWeight: 700, fontFamily: "inherit" }}>
             <Plus size={17} />מפרסם חדש
           </button>
         </div>
@@ -99,8 +99,8 @@ export function AdvertiserStepView(p: AdvertiserStepProps) {
               const on = x.id === p.contractId;
               return (
                 <button key={x.id} type="button" role="radio" aria-checked={on} disabled={p.contractLocked && !on} data-wizard-contract={x.id} onClick={() => { if (!on) p.onContract(x.id); }}
-                  style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "center", padding: "12px", minHeight: "56px", borderRadius: "12px", textAlign: "right", fontFamily: "inherit", color: "var(--text)",
-                    border: `${on ? 2 : 1}px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.09)" : "transparent" }}>
+                  style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "center", padding: "12px", minHeight: "56px", borderRadius: "var(--pill)", textAlign: "right", fontFamily: "inherit", color: "var(--text)",
+                    border: `${on ? 2 : 1}px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.09)" : "transparent" }}>
                   <span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
                     <span style={{ fontSize: "14.5px", fontWeight: 700 }}>{x.label}</span>
                     <span className="studio-num" style={{ fontSize: "12.5px", color: "var(--text-2)" }}>{fmtIls(x.price_ils)} {PRICING_LABEL[x.pricing]} · {fmtRange(x.starts_on, x.ends_on)}</span>
@@ -165,7 +165,7 @@ export function ReviewStepView(p: ReviewStepProps) {
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
           {p.checklist.map((c) => (
             <li key={c.key} data-check={c.key} data-check-ok={c.ok ? "yes" : "no"}
-              style={{ display: "flex", gap: "10px", alignItems: "center", padding: "10px 12px", borderRadius: "10px", border: `1px solid ${c.ok ? "var(--border)" : "#ef444466"}`, background: c.ok ? "transparent" : "#ef44440d" }}>
+              style={{ display: "flex", gap: "10px", alignItems: "center", padding: "10px 12px", borderRadius: "16px", border: `1px solid ${c.ok ? "var(--border)" : "var(--red-line)"}`, background: c.ok ? "transparent" : "var(--red-soft)" }}>
               <span aria-hidden="true" style={{ width: "22px", height: "22px", borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: c.ok ? "var(--green)" : "var(--red)" }}>
                 {c.ok ? <Check size={14} color="#fff" strokeWidth={3} /> : <X size={14} color="#fff" strokeWidth={3} />}
               </span>
@@ -223,7 +223,7 @@ export function ReviewStepView(p: ReviewStepProps) {
 
       {p.error && <Banner tone="error"><span data-review-error="">{p.error}</span></Banner>}
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-        <button type="button" onClick={p.onPublish} disabled={!ok || p.busy} style={{ ...solidBtn("#16a34a"), opacity: ok && !p.busy ? 1 : 0.6 }} data-review-publish={future ? "scheduled" : "now"}>
+        <button type="button" onClick={p.onPublish} disabled={!ok || p.busy} style={{ ...solidBtn("var(--green)"), opacity: ok && !p.busy ? 1 : 0.6 }} data-review-publish={future ? "scheduled" : "now"}>
           <Send size={17} />{p.busy ? "מפרסמים…" : future ? `פרסום — יתחיל ב-${dayMonth(p.form.starts_on)}` : "פרסום"}
         </button>
         <button type="button" onClick={p.onDraft} disabled={p.busy} style={ghostBtn} data-review-draft="">שמירה כטיוטה</button>
@@ -259,7 +259,7 @@ export function CampaignBarView({ step, id, canNext: canGo, busy, stale, inline,
         <span role="alert" style={{ flex: "1 1 100%", fontSize: "14px", fontWeight: 700, color: "var(--text)", lineHeight: 1.5 }} data-wizard-leave-ask={leaveTo}>
           {leaveText("new", inline.up, inline.rest, to)}
         </span>
-        <button type="button" style={{ ...ghostBtn, color: "var(--red)", borderColor: "rgba(239,68,68,.5)" }} onClick={onLeave} data-wizard-leave-yes="">
+        <button type="button" style={{ ...ghostBtn, color: "var(--red)", borderColor: "rgba(220,38,38,.5)" }} onClick={onLeave} data-wizard-leave-yes="">
           מעבר ל{to} בלי להעלות
         </button>
         <button type="button" style={solidBtn("var(--blue)")} onClick={onStay} data-wizard-leave-no="">המשך עריכה</button>

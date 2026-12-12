@@ -37,7 +37,7 @@ export function actionFromReply(ok: boolean, j: unknown, action: RrAction["actio
 
 const chip = (active: boolean): CSSProperties => ({
   display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 14px", borderRadius: "99px", fontSize: "14px", fontWeight: 600,
-  border: `1px solid ${active ? "var(--text)" : "var(--border)"}`, background: active ? "var(--text)" : "transparent", color: active ? "var(--bg)" : "var(--text-2)",
+  border: `1px solid ${active ? "var(--brand)" : "var(--border)"}`, background: active ? "var(--brand)" : "transparent", color: active ? "#FFFFFF" : "var(--text-2)",
   textDecoration: "none", whiteSpace: "nowrap",
 });
 const href = (status: RrFilter["status"]) => (status === "open" ? "/review-reports" : `/review-reports?status=${status}`);
@@ -90,7 +90,7 @@ export function RrRow({ i, now, canManage, onDone }: { i: RrItem; now: number; c
     finally { setBusy(null); }
   };
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "14px", border: "1px solid var(--border)" }}
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "20px", border: "1px solid var(--border)" }}
       data-rr-row={i.status}>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <Tag tone={i.status === "open" ? "wait" : i.status === "hidden" ? "danger" : "ok"}>{RR_STATUS_LABEL[i.status]}</Tag>
@@ -139,7 +139,7 @@ export function RrRow({ i, now, canManage, onDone }: { i: RrItem; now: number; c
           </label>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {i.review && !i.review.hidden && (
-              <button type="button" onClick={() => { void act("hide") }} disabled={!!busy} style={solidBtn("#ef4444")} data-rr-hide="">
+              <button type="button" onClick={() => { void act("hide") }} disabled={!!busy} style={solidBtn("var(--red)")} data-rr-hide="">
                 {busy === "hide" ? "…" : "להסתיר (מפרה את הכללים)"}
               </button>
             )}

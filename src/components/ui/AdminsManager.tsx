@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Pencil, Trash2, X, Check } from "lucide-react";
+import { Pencil, Trash2, X, Check } from "@/components/icons";
 import { ROLE_LABELS, isPanelRole } from "@/lib/permissions";
 
 interface Admin {
@@ -54,26 +54,26 @@ export default function AdminsManager({ admins: initial, currentId, isSuperAdmin
         const isLoading = loading === a.id;
         const m = msg?.id === a.id ? msg : null;
         return (
-          <div key={a.id} style={{ padding: "14px", borderRadius: "10px", background: "var(--surface)", border: `1px solid ${isEditing ? "var(--border-2)" : "var(--border)"}`, transition: "border-color .15s" }}>
+          <div key={a.id} style={{ padding: "14px", borderRadius: "16px", background: "var(--surface)", border: `1px solid ${isEditing ? "var(--border-2)" : "var(--border)"}`, transition: "border-color .15s" }}>
             {!isEditing ? (
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <div style={{ width: "36px", height: "36px", borderRadius: "50%", flexShrink: 0, background: "#3b82f620", border: "1px solid #3b82f640", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: "36px", height: "36px", borderRadius: "50%", flexShrink: 0, background: "var(--brand-soft)", border: "1px solid var(--brand-line)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <span style={{ fontSize: "15px", fontWeight: "700", color: "var(--blue)" }}>{a.full_name.charAt(0)}</span>
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--text)", display: "flex", alignItems: "center", gap: "6px" }}>
                     {a.full_name}
-                    {isMe && <span style={{ fontSize: "10px", color: "var(--blue)", background: "#3b82f618", padding: "1px 6px", borderRadius: "99px" }}>אתה</span>}
+                    {isMe && <span style={{ fontSize: "10px", color: "var(--blue)", background: "var(--brand-soft)", padding: "1px 6px", borderRadius: "99px" }}>אתה</span>}
                   </div>
                   <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "1px" }}>{a.email}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{ fontSize: "11px", fontFamily: "var(--mono)", padding: "3px 8px", borderRadius: "6px", background: "var(--card)", border: "1px solid var(--border)", color: a.role === "superadmin" ? "var(--yellow)" : a.role === "admin" ? "var(--blue)" : a.role === "support" ? "var(--green)" : "var(--text-3)" }}>{isPanelRole(a.role) ? ROLE_LABELS[a.role] : a.role}</span>
+                  <span style={{ fontSize: "11px", fontFamily: "var(--mono)", padding: "3px 8px", borderRadius: "10px", background: "var(--card)", border: "1px solid var(--border)", color: a.role === "superadmin" ? "var(--yellow)" : a.role === "admin" ? "var(--blue)" : a.role === "support" ? "var(--green)" : "var(--text-3)" }}>{isPanelRole(a.role) ? ROLE_LABELS[a.role] : a.role}</span>
                   <div style={{ width: "7px", height: "7px", borderRadius: "50%", background: a.is_active ? "var(--green)" : "var(--text-3)", flexShrink: 0 }} />
                   {isSuperAdmin && !isMe && (
                     <>
-                      <button onClick={() => startEdit(a)} disabled={isLoading} title="עריכה" style={{ width: "30px", height: "30px", borderRadius: "6px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={13} /></button>
-                      <button onClick={() => deleteAdmin(a)} disabled={isLoading} title="מחיקה" style={{ width: "30px", height: "30px", borderRadius: "6px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} /></button>
+                      <button onClick={() => startEdit(a)} disabled={isLoading} title="עריכה" style={{ width: "30px", height: "30px", borderRadius: "50%", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={13} /></button>
+                      <button onClick={() => deleteAdmin(a)} disabled={isLoading} title="מחיקה" style={{ width: "30px", height: "30px", borderRadius: "50%", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} /></button>
                     </>
                   )}
                 </div>
@@ -108,10 +108,10 @@ export default function AdminsManager({ admins: initial, currentId, isSuperAdmin
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  <button onClick={() => saveEdit(a.id)} disabled={isLoading} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "9px 16px", borderRadius: "7px", border: "none", background: "var(--text)", color: "var(--bg)", fontSize: "13px", fontWeight: "600", cursor: "pointer", opacity: isLoading ? .6 : 1 }}>
+                  <button onClick={() => saveEdit(a.id)} disabled={isLoading} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "9px 16px", borderRadius: "var(--pill)", border: "none", background: "var(--brand)", color: "#FFFFFF", fontSize: "13px", fontWeight: "600", cursor: "pointer", opacity: isLoading ? .6 : 1 }}>
                     <Check size={14} />{isLoading ? "שומר..." : "שמור"}
                   </button>
-                  <button onClick={() => setEditing(null)} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "9px 16px", borderRadius: "7px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", fontSize: "13px", cursor: "pointer" }}>
+                  <button onClick={() => setEditing(null)} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "9px 16px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", fontSize: "13px", cursor: "pointer" }}>
                     <X size={14} />ביטול
                   </button>
                   {m && <span style={{ fontSize: "13px", color: m.ok ? "var(--green)" : "var(--red)", fontWeight: "500" }}>{m.text}</span>}

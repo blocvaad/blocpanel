@@ -7,7 +7,7 @@
 //   • panel 49 (bloc HOME-15, החלטה 998): "חיפוש עכשיו" (מנהל ומעלה) — bloc מריץ מיד את החיפוש של הקרון (עד דקה), ואז המסך אומר
 //     כמה נמצאו (ומה חסר בלי מפתח של YouTube) ומרענן את הרשימה.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Pencil, Trash2, Search } from "lucide-react";
+import { RefreshCw, Pencil, Trash2, Search } from "@/components/icons";
 import { Section, Modal, Banner, Tag, ghostBtn, solidBtn, fieldLabel, inputStyle } from "@/components/ui/panelKit";
 import { readAdsAnswer, connectionFailure, type AdsResult } from "@/lib/adsUi";
 import { youtubeIdOf } from "@/lib/homeMovies";

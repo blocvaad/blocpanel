@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
+import BottomNav from "@/components/layout/BottomNav";
 import SessionTimeout from "@/components/layout/SessionTimeout";
 import { StepUpHost } from "@/components/ui/StepUpDialog";
 import type { PanelAdmin } from "@/lib/auth";
@@ -22,6 +23,8 @@ export default function PanelShell({ admin, children }: { admin: PanelAdmin; chi
       <div className="main">
         <TopBar admin={admin} onMenuClick={() => setOpen(true)} />
         <main className="content fade-up">{children}</main>
+        {/* panel 65: בטלפון: הסרגל התחתון; "הכל" פותח את התפריט המלא */}
+        <BottomNav admin={admin} onAll={() => setOpen(true)} menuOpen={open} />
       </div>
     </div>
   );

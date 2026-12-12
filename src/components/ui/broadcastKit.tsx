@@ -2,7 +2,7 @@
 // broadcastKit — חלקים משותפים לשליחת הודעה לבניינים ולניהול מה שנשלח (bloc UI-R5a):
 // כרטיס עם כותרת, חלון, מתג, בחירת עדיפות, בחירת "כמה זמן תוצג", הודעה, ובקשה ל-API.
 import { useEffect, useRef } from "react";
-import { X, AlertTriangle, Info, CheckCircle2 } from "lucide-react";
+import { X, AlertTriangle, Info, CheckCircle2 } from "@/components/icons";
 import { ilDateTime } from "@/lib/committee";
 import {
   PRIORITIES, DURATIONS, MAX_DAYS, expiryFor, ilTodayKey, addDaysKey,
@@ -40,10 +40,10 @@ export function Modal({ title, onClose, children, width = 520, busy = false }: {
     };
   }, []);
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", background: "rgba(0,0,0,0.8)", backdropFilter: "blur(4px)" }}
+    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", background: "rgba(28,10,60,.32)", backdropFilter: "blur(4px)" }}
       onClick={() => { if (!busy) onClose(); }}>
       <div ref={box} dir="rtl" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: `${width}px`, maxHeight: "92dvh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "16px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
+        style={{ width: "100%", maxWidth: `${width}px`, maxHeight: "92dvh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "22px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
           <h2 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text)" }}>{title}</h2>
           <button type="button" data-modal-close="" onClick={onClose} disabled={busy} aria-label="סגירה"
@@ -60,7 +60,7 @@ export function Modal({ title, onClose, children, width = 520, busy = false }: {
 export function Toggle({ checked, onChange, label, hint, name }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; name: string }) {
   return (
     <button type="button" role="switch" aria-checked={checked} data-toggle={name} onClick={() => onChange(!checked)}
-      style={{ width: "100%", minHeight: "48px", display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "10px", border: `1px solid ${checked ? "var(--blue)" : "var(--border)"}`, background: checked ? "#3b82f612" : "transparent", textAlign: "right", color: "var(--text)" }}>
+      style={{ width: "100%", minHeight: "48px", display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "var(--pill)", border: `1px solid ${checked ? "var(--blue)" : "var(--border)"}`, background: checked ? "var(--brand-soft)" : "transparent", textAlign: "right", color: "var(--text)" }}>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: "14.5px", fontWeight: 600 }}>{label}</span>
         {hint && <span style={{ display: "block", fontSize: "13px", color: "var(--text-2)", marginTop: "2px", lineHeight: 1.5 }}>{hint}</span>}
@@ -79,7 +79,7 @@ export function PriorityPicker({ value, onChange }: { value: Priority; onChange:
         const on = value === p.key;
         return (
           <button key={p.key} type="button" role="radio" aria-checked={on} data-priority={p.key} onClick={() => onChange(p.key)}
-            style={{ minHeight: "56px", padding: "10px 12px", borderRadius: "10px", border: `2px solid ${on ? p.color : "var(--border)"}`, background: on ? `${p.color}1f` : "transparent", textAlign: "right", color: "var(--text)" }}>
+            style={{ minHeight: "56px", padding: "10px 12px", borderRadius: "var(--pill)", border: `2px solid ${on ? p.color : "var(--border)"}`, background: on ? `color-mix(in srgb, ${p.color} 12%, transparent)` : "transparent", textAlign: "right", color: "var(--text)" }}>
             <span style={{ display: "block", fontSize: "15px", fontWeight: 700, color: on ? p.color : "var(--text)" }}>{p.label}</span>
             <span style={{ display: "block", fontSize: "12.5px", color: "var(--text-2)", marginTop: "2px" }}>{p.hint}</span>
           </button>
@@ -113,9 +113,9 @@ export function DurationPicker({ value, date, keepNone, onChange, onDate, onKeep
         </label>
       )}
       {value === "none" ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px 14px", borderRadius: "10px", background: "#eab30812", border: "1px solid #eab30835" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px 14px", borderRadius: "16px", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)" }}>
           <div style={{ display: "flex", gap: "8px", fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.6 }}>
-            <AlertTriangle size={16} color="#eab308" style={{ flexShrink: 0, marginTop: "3px" }} />
+            <AlertTriangle size={16} color="var(--yellow)" style={{ flexShrink: 0, marginTop: "3px" }} />
             ההודעה תישאר אצל הדיירים עד שמורידים אותה כאן, בלשונית &quot;מוצגות עכשיו&quot;.
           </div>
           <label style={{ display: "flex", gap: "10px", alignItems: "center", minHeight: "44px", fontSize: "14px", color: "var(--text)", cursor: "pointer" }}>
@@ -133,10 +133,10 @@ export function DurationPicker({ value, date, keepNone, onChange, onDate, onKeep
 }
 
 export function Banner({ tone, children, action }: { tone: "ok" | "error" | "warn" | "info"; children: React.ReactNode; action?: React.ReactNode }) {
-  const c = tone === "ok" ? "#22c55e" : tone === "error" ? "#ef4444" : tone === "warn" ? "#eab308" : "#3b82f6";
+  const c = tone === "ok" ? "var(--green)" : tone === "error" ? "var(--red)" : tone === "warn" ? "var(--yellow)" : "var(--brand)";
   const Icon = tone === "ok" ? CheckCircle2 : tone === "info" ? Info : AlertTriangle;
   return (
-    <div role={tone === "error" ? "alert" : "status"} style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "10px", background: `${c}14`, border: `1px solid ${c}40`, fontSize: "14px", color: "var(--text)", lineHeight: 1.6 }}>
+    <div role={tone === "error" ? "alert" : "status"} style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "16px", background: `color-mix(in srgb, ${c} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${c} 25%, transparent)`, fontSize: "14px", color: "var(--text)", lineHeight: 1.6 }}>
       <Icon size={17} color={c} style={{ flexShrink: 0, marginTop: "3px" }} />
       <div style={{ flex: 1, minWidth: 0 }}>{children}{action && <div style={{ marginTop: "8px" }}>{action}</div>}</div>
     </div>
@@ -169,6 +169,6 @@ export async function sendBroadcastApi<T = Record<string, unknown>>(method: "POS
   }
 }
 
-export const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "10px", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px", fontWeight: 600 };
-export const solidBtn = (bg: string, fg = "white"): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "48px", padding: "0 18px", borderRadius: "10px", border: "none", background: bg, color: fg, fontSize: "15px", fontWeight: 700 });
+export const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px", fontWeight: 600 };
+export const solidBtn = (bg: string, fg = "white"): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "48px", padding: "0 18px", borderRadius: "var(--pill)", border: "none", background: bg, color: fg, fontSize: "15px", fontWeight: 700 });
 export const fieldLabel: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "6px", fontSize: "13.5px", color: "var(--text-2)" };

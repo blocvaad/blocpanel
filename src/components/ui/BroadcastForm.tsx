@@ -9,7 +9,7 @@
 //   • הצמדה ובקשת אישור קריאה; תצוגה של מה שהדיירים יראו; אישור לפני שליחה.
 //   • מזהה שידור לכל טיוטה: שליחה חוזרת / המשך לא שולחים פעמיים. התוצאה — כמה קיבלו, כמה לא, וניסיון נוסף.
 import { useMemo, useRef, useState } from "react";
-import { Send, Users, Building2, Search, RefreshCw } from "lucide-react";
+import { Send, Users, Building2, Search, RefreshCw } from "@/components/icons";
 import { ilDateTime } from "@/lib/committee";
 import {
   DEFAULT_DURATION, expiryFor, expiryText, hasBlanks, priorityColor, priorityLabel, sendOutcomeText,
@@ -157,13 +157,13 @@ export default function BroadcastForm({ buildings, configured, onSent }: {
               </button>
               {selected.size > 0 && <button type="button" style={ghostBtn} onClick={() => setSelected(new Set())}>ניקוי הבחירה</button>}
             </div>
-            <ul style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid var(--border)", borderRadius: "10px", listStyle: "none" }} aria-label="בניינים">
+            <ul style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid var(--border)", borderRadius: "16px", listStyle: "none" }} aria-label="בניינים">
               {shown.map((b) => (
                 <li key={b.id} style={{ borderBottom: "1px solid var(--border)" }}>
                   <label style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "46px", padding: "0 12px", cursor: b.suspended ? "not-allowed" : "pointer", opacity: b.suspended ? 0.55 : 1 }}>
                     <input type="checkbox" checked={selected.has(b.id) && !b.suspended} disabled={b.suspended} onChange={() => toggle(b.id)} data-building-option={b.id} style={{ width: "18px", height: "18px" }} />
                     <span style={{ flex: 1, fontSize: "14.5px", color: "var(--text)" }}>{b.name}</span>
-                    {b.suspended && <span className="badge" style={{ color: "var(--text-2)", background: "#52525b40" }}>מושעה</span>}
+                    {b.suspended && <span className="badge" style={{ color: "var(--text-2)", background: "var(--border-2)" }}>מושעה</span>}
                   </label>
                 </li>
               ))}
@@ -207,7 +207,7 @@ export default function BroadcastForm({ buildings, configured, onSent }: {
       {problem && (title || content) && !error && <p style={{ fontSize: "13.5px", color: "var(--text-2)" }} data-broadcast-problem="">{problem}</p>}
 
       <button type="button" disabled={!!problem || busy} onClick={() => setConfirming(true)} data-broadcast-submit=""
-        style={{ ...solidBtn(problem ? "var(--border)" : "var(--text)", problem ? "var(--text-2)" : "var(--bg)"), width: "100%", minHeight: "52px", cursor: problem ? "not-allowed" : "pointer" }}>
+        style={{ ...solidBtn(problem ? "var(--border)" : "var(--brand)", problem ? "var(--text-2)" : "#FFFFFF"), width: "100%", minHeight: "52px", cursor: problem ? "not-allowed" : "pointer" }}>
         <Send size={18} />
         {target === "all" ? `שליחה לכל הבניינים הפעילים (${active.length})` : chosen.length === 1 ? "שליחה לבניין אחד" : `שליחה ל-${chosen.length} בניינים`}
       </button>
@@ -230,7 +230,7 @@ export default function BroadcastForm({ buildings, configured, onSent }: {
           {error && <ApiErrorBanner error={error} login={login} />}
           <div style={{ display: "flex", gap: "10px" }}>
             <button type="button" style={{ ...ghostBtn, flex: 1, minHeight: "48px" }} onClick={() => setConfirming(false)} disabled={busy}>ביטול</button>
-            <button type="button" style={{ ...solidBtn("var(--text)", "var(--bg)"), flex: 1 }} onClick={submit} disabled={busy} data-broadcast-confirm="">
+            <button type="button" style={{ ...solidBtn("var(--brand)", "#FFFFFF"), flex: 1 }} onClick={submit} disabled={busy} data-broadcast-confirm="">
               <Send size={17} />{busy ? "שולחים…" : "שליחה"}
             </button>
           </div>
@@ -248,8 +248,8 @@ function namesText(names: string[]): string {
 function TargetOption({ on, onClick, icon, label, sub, name }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; sub: string; name: string }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick} data-target={name}
-      style={{ minHeight: "64px", padding: "12px 14px", borderRadius: "10px", border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "#3b82f612" : "transparent", display: "flex", alignItems: "center", gap: "12px", textAlign: "right", color: "var(--text)" }}>
-      <span style={{ width: "40px", height: "40px", borderRadius: "10px", background: on ? "#3b82f625" : "var(--surface)", color: on ? "var(--blue)" : "var(--text-2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{icon}</span>
+      style={{ minHeight: "64px", padding: "12px 14px", borderRadius: "var(--pill)", border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "var(--brand-soft)" : "transparent", display: "flex", alignItems: "center", gap: "12px", textAlign: "right", color: "var(--text)" }}>
+      <span style={{ width: "40px", height: "40px", borderRadius: "50%", background: on ? "var(--brand-line)" : "var(--surface)", color: on ? "var(--blue)" : "var(--text-2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{icon}</span>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: "15px", fontWeight: 700 }}>{label}</span>
         <span style={{ display: "block", fontSize: "13px", color: "var(--text-2)", marginTop: "2px" }}>{sub}</span>
@@ -262,14 +262,14 @@ function TargetOption({ on, onClick, icon, label, sub, name }: { on: boolean; on
 function Preview({ title, content, priority, pinned, ack, end }: { title: string; content: string; priority: Priority; pinned: boolean; ack: boolean; end: string | null | undefined }) {
   const urgent = priority === "urgent";
   return (
-    <div data-broadcast-preview="" style={{ background: "#ffffff", color: "#0f172a", borderRadius: "16px", padding: "16px", border: `1px solid ${urgent ? "#fecaca" : "#e2e8f0"}`, display: "flex", flexDirection: "column", gap: "8px" }}>
+    <div data-broadcast-preview="" style={{ background: "#ffffff", color: "#0f172a", borderRadius: "22px", padding: "16px", border: `1px solid ${urgent ? "#fecaca" : "#e2e8f0"}`, display: "flex", flexDirection: "column", gap: "8px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", fontSize: "13px", fontWeight: 700 }}>
         <span style={{ color: priority === "low" || priority === "normal" ? "#475569" : priorityColor(priority) }}>{priorityLabel(priority)}</span>
-        {pinned && <span style={{ color: "#1d4ed8" }}>מוצמדת</span>}
+        {pinned && <span style={{ color: "var(--brand)" }}>מוצמדת</span>}
       </div>
       <div style={{ fontSize: "16.5px", fontWeight: 800, lineHeight: 1.4 }}>{title.trim() || "כותרת ההודעה"}</div>
       <div style={{ fontSize: "14.5px", lineHeight: 1.6, whiteSpace: "pre-wrap", color: "#334155" }}>{content.trim() || "התוכן יופיע כאן."}</div>
-      {ack && <div style={{ alignSelf: "flex-start", marginTop: "4px", padding: "8px 14px", borderRadius: "10px", background: "#1d4ed8", color: "#fff", fontSize: "14px", fontWeight: 700 }}>קראתי ואישרתי</div>}
+      {ack && <div style={{ alignSelf: "flex-start", marginTop: "4px", padding: "8px 14px", borderRadius: "16px", background: "var(--brand)", color: "#fff", fontSize: "14px", fontWeight: 700 }}>קראתי ואישרתי</div>}
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px", fontSize: "13px", color: "#64748b" }}>
         {/* MOD-1 (MG-S1177): הלוגו של bloc (BRAND-2), כמו שהדיירים רואים את ההודעה — לא ה-b בגופן */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

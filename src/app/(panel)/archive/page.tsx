@@ -1,6 +1,6 @@
 import { adminClient } from "@/lib/supabase";
 import { requirePageSession } from "@/lib/pageAuth";
-import { Archive, Users, Calendar, FileText } from "lucide-react";
+import { Archive, Users, Calendar, FileText } from "@/components/icons";
 export const dynamic = "force-dynamic";
 
 export default async function ArchivePage() {
@@ -49,7 +49,7 @@ export default async function ArchivePage() {
       </div>
 
       {/* Legal notice */}
-      <div style={{ background: "#3b82f610", border: "1px solid #3b82f630", borderRadius: "12px", padding: "16px 18px" }}>
+      <div style={{ background: "var(--brand-soft)", border: "1px solid var(--brand-line)", borderRadius: "20px", padding: "16px 18px" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
           <FileText size={18} style={{ color: "var(--blue)", flexShrink: 0, marginTop: "1px" }} />
           <div>
@@ -65,8 +65,8 @@ export default async function ArchivePage() {
       {/* Empty state */}
       {(buildings ?? []).length === 0 ? (
         <div className="card" style={{ padding: "56px 24px", textAlign: "center" }}>
-          <div style={{ width: "64px", height: "64px", borderRadius: "16px", background: "#eab30818", border: "1px solid #eab30830", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-            <Archive size={28} color="#eab308" />
+          <div style={{ width: "64px", height: "64px", borderRadius: "22px", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Archive size={28} color="var(--yellow)" />
           </div>
           <div style={{ fontSize: "17px", fontWeight: "700", color: "var(--text-2)", marginBottom: "6px" }}>הארכיב ריק</div>
           <div style={{ fontSize: "13px", color: "var(--text-3)", lineHeight: 1.6 }}>
@@ -78,12 +78,12 @@ export default async function ArchivePage() {
           {(buildings ?? []).map(b => {
             const bTenants = byBuilding[b.id] ?? [];
             return (
-              <div key={b.id} className="card" style={{ padding: "20px", borderColor: "#eab30830" }}>
+              <div key={b.id} className="card" style={{ padding: "20px", borderColor: "var(--yellow-line)" }}>
 
                 {/* Building header */}
                 <div style={{ display: "flex", alignItems: "flex-start", gap: "14px", marginBottom: "16px" }}>
-                  <div style={{ width: "44px", height: "44px", borderRadius: "11px", background: "#eab30818", border: "1px solid #eab30830", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <Archive size={20} color="#eab308" />
+                  <div style={{ width: "44px", height: "44px", borderRadius: "50%", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <Archive size={20} color="var(--yellow)" />
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "var(--text-2)", marginBottom: "3px" }}>{b.name}</div>
@@ -94,11 +94,11 @@ export default async function ArchivePage() {
 
                 {/* Info grid */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "16px" }}>
-                  <div style={{ background: "var(--surface)", borderRadius: "8px", padding: "10px 12px" }}>
+                  <div style={{ background: "var(--surface)", borderRadius: "12px", padding: "10px 12px" }}>
                     <div style={{ fontSize: "10px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".05em", marginBottom: "4px" }}>סיבה</div>
                     <div style={{ fontSize: "12px", color: "var(--text-2)" }}>{b.archived_reason ?? "—"}</div>
                   </div>
-                  <div style={{ background: "var(--surface)", borderRadius: "8px", padding: "10px 12px" }}>
+                  <div style={{ background: "var(--surface)", borderRadius: "12px", padding: "10px 12px" }}>
                     <div style={{ fontSize: "10px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".05em", marginBottom: "4px" }}>תאריך</div>
                     <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                       <Calendar size={12} style={{ color: "var(--text-3)" }} />
@@ -107,7 +107,7 @@ export default async function ArchivePage() {
                       </span>
                     </div>
                   </div>
-                  <div style={{ background: "var(--surface)", borderRadius: "8px", padding: "10px 12px" }}>
+                  <div style={{ background: "var(--surface)", borderRadius: "12px", padding: "10px 12px" }}>
                     <div style={{ fontSize: "10px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".05em", marginBottom: "4px" }}>דיירים</div>
                     <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                       <Users size={13} style={{ color: "var(--text-3)" }} />
@@ -124,7 +124,7 @@ export default async function ArchivePage() {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                       {bTenants.map(t => (
-                        <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "8px", background: "var(--surface)" }}>
+                        <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "12px", background: "var(--surface)" }}>
                           <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "var(--border)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                             <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-3)" }}>{t.full_name.charAt(0)}</span>
                           </div>

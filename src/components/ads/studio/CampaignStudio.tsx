@@ -11,7 +11,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Pause, Play, Square, Copy, Trash2, Download, Printer, ShieldAlert } from "lucide-react";
+import { ArrowRight, Pause, Play, Square, Copy, Trash2, Download, Printer, ShieldAlert } from "@/components/icons";
 import { Banner, Tag, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { postAds, Field } from "../adsKit";
 import { duplicateHref, lockedAfter, isOurAdImage } from "@/lib/adsUi";
@@ -136,14 +136,14 @@ export function PerformanceTabView({ campaign, report, creatives, imageBase }: {
             const f = formatOf(r.creative_id);
             const ok = c && c.image_url && /^https:\/\//.test(c.image_url) && isOurAdImage(c.image_url, imageBase) !== false;
             return (
-              <div key={r.creative_id} className="card" data-report-creative={r.creative_id} style={{ padding: "10px 12px", display: "flex", gap: "10px", alignItems: "center", borderColor: best === r.creative_id ? "rgba(34,197,94,.5)" : undefined }}>
-                <div style={{ width: "48px", height: "48px", borderRadius: "10px", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)" }}>
+              <div key={r.creative_id} className="card" data-report-creative={r.creative_id} style={{ padding: "10px 12px", display: "flex", gap: "10px", alignItems: "center", borderColor: best === r.creative_id ? "rgba(21,128,61,.5)" : undefined }}>
+                <div style={{ width: "48px", height: "48px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {ok && <img src={c!.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(c!.focal_x, c!.focal_y) }} />}
                 </div>
                 <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
                   <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-                    {f && <span data-report-format={f} style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "#93c5fd" }}><FormatGlyph format={f} size={12} />{FORMAT_INFO[f].label}</span>}
+                    {f && <span data-report-format={f} style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--brand)" }}><FormatGlyph format={f} size={12} />{FORMAT_INFO[f].label}</span>}
                     {best === r.creative_id && <span data-report-best=""><Tag tone="ok">הכי טובה</Tag></span>}
                   </div>
                   <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c?.headline ?? "מודעה"}</span>
@@ -369,7 +369,7 @@ export default function CampaignStudio({ today, campaign, creatives, report, ser
         {value !== null && contract && <span className="studio-num" style={{ fontSize: "12.5px", color: "var(--text-2)" }} data-campaign-value="">שווי עד עכשיו ({PRICING_LABEL[contract.pricing]}): <b style={{ color: "var(--text)" }}>{fmtIls(value)}</b></span>}
         {canManage && (
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            {c.status === "paused" && <button type="button" style={{ ...solidBtn("#16a34a"), minHeight: "44px", opacity: busy ? 0.6 : 1 }} disabled={!!busy} onClick={() => void status("active", byReports ? RESUME_REPORTED_CONFIRM : undefined)} data-campaign-action="resume"><Play size={16} />המשך</button>}
+            {c.status === "paused" && <button type="button" style={{ ...solidBtn("var(--green)"), minHeight: "44px", opacity: busy ? 0.6 : 1 }} disabled={!!busy} onClick={() => void status("active", byReports ? RESUME_REPORTED_CONFIRM : undefined)} data-campaign-action="resume"><Play size={16} />המשך</button>}
             {c.status === "active" && <button type="button" style={ghostBtn} disabled={!!busy} onClick={() => void status("paused")} data-campaign-action="pause"><Pause size={15} />השהיה</button>}
             {c.status !== "ended" && c.status !== "draft" && (
               <button type="button" style={ghostBtn} disabled={!!busy} onClick={() => void status("ended", "לסיים את הקמפיין? קמפיין שהסתיים לא חוזר לפעול (אפשר לשכפל אותו).")} data-campaign-action="end"><Square size={15} />סיום</button>

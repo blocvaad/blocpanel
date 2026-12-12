@@ -49,7 +49,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
         </div>
         {!error && (total ?? 0) > 0 && (
           <a href={`/api/logs/export${logsQuery({ ...f, page: 1 })}`} data-logs-export=""
-            style={{ minHeight: "44px", display: "inline-flex", alignItems: "center", padding: "0 14px", borderRadius: "10px", border: "1px solid var(--border)", color: "var(--text)", textDecoration: "none", fontSize: "14px" }}>
+            style={{ minHeight: "44px", display: "inline-flex", alignItems: "center", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", color: "var(--text)", textDecoration: "none", fontSize: "14px" }}>
             ייצוא CSV
           </a>
         )}
@@ -68,7 +68,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
         <label style={label}>מתאריך<input type="date" name="from" defaultValue={f.from ?? ""} style={input} /></label>
         <label style={label}>עד תאריך<input type="date" name="to" defaultValue={f.to ?? ""} style={input} /></label>
         <div style={{ display: "flex", gap: "8px" }}>
-          <button type="submit" style={{ ...input, width: "auto", background: "var(--text)", color: "var(--bg)", fontWeight: 600, cursor: "pointer" }}>סינון</button>
+          <button type="submit" style={{ ...input, width: "auto", background: "var(--brand)", color: "#FFFFFF", fontWeight: 600, cursor: "pointer" }}>סינון</button>
           {hasFilters(f) && <Link href="/logs" style={{ ...input, width: "auto", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>ניקוי</Link>}
         </div>
       </form>
@@ -83,7 +83,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
             const meta = AL[log.action];
             return (
               <div key={log.id} className="card" style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-                <div style={{ padding: "6px 12px", borderRadius: "6px", flexShrink: 0, background: meta?.bg ?? "#52525b18", color: meta?.color ?? "var(--text-3)", fontSize: "13px", fontWeight: "600" }}>
+                <div style={{ padding: "6px 12px", borderRadius: "10px", flexShrink: 0, background: meta?.bg ?? "var(--surface)", color: meta?.color ?? "var(--text-3)", fontSize: "13px", fontWeight: "600" }}>
                   {meta?.label ?? log.action}
                 </div>
                 <div style={{ flex: 1, minWidth: "180px" }}>

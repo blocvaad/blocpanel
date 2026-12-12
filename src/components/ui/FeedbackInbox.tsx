@@ -5,7 +5,7 @@
 // כל תצוגה (פתוחים / חדשים / דירוג נמוך / עם מילים / טופלו / הכל) מסוננת ונספרת במסד (review #4); "הצגת עוד" — עד 900.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, CheckCheck, MessageCircle, Pencil, RefreshCw, Star } from "lucide-react";
+import { Check, CheckCheck, MessageCircle, Pencil, RefreshCw, Star } from "@/components/icons";
 import { agoLabel } from "@/lib/ops";
 import {
   face, FACES, FEEDBACK_FILTERS, FEEDBACK_LIST_LIMIT, FEEDBACK_LIST_MAX, ROLE_LABEL, STAFF_NOTE_MAX, STATUS_BADGE, STATUS_LABEL,
@@ -78,7 +78,7 @@ function Item({ r, p }: { r: FeedbackRow; p: FeedbackInboxViewProps }) {
   const isBusy = p.busy === r.id;
   const editing = p.editing?.id === r.id ? p.editing : null;
   return (
-    <li className="card" style={{ padding: 16, display: "flex", gap: 14, borderInlineStart: r.rating !== null && r.rating <= 2 ? "4px solid var(--red)" : undefined }}
+    <li className="card" style={{ padding: 16, display: "flex", gap: 14, background: r.rating !== null && r.rating <= 2 ? "var(--red-soft)" : undefined, borderColor: r.rating !== null && r.rating <= 2 ? "var(--red-line)" : undefined }}
       data-fb-item={r.id} data-fb-status={r.status}>
       <div style={{ width: 60, flexShrink: 0, textAlign: "center" }} data-fb-face={r.rating ?? "none"}>
         <div style={{ fontSize: 30, lineHeight: 1 }} aria-hidden>{f ? f.emoji : "💬"}</div>
@@ -159,7 +159,7 @@ export function FeedbackInboxView(p: FeedbackInboxViewProps) {
         <button type="button" className="btn btn-ghost" onClick={onRefresh} disabled={loading} data-fb-refresh=""><RefreshCw size={14} />{loading ? "טוען…" : "רענון"}</button>
       </div>
 
-      {loadError && !data && <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "#ef444440" }} data-fb-load-error="">{loadError}</div>}
+      {loadError && !data && <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "var(--red-line)" }} data-fb-load-error="">{loadError}</div>}
       {loadError && current && (
         <div role="status" className="card-sm" style={{ padding: "8px 12px", fontSize: 13, color: "var(--yellow)" }} data-fb-stale="">
           {`התיבה לא רועננה (${loadError}). מה שמוצג — מהטעינה הקודמת.`}

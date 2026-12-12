@@ -3,7 +3,7 @@
 //     הקישורים לדיווח — בלי prefetch (פתיחה נרשמת, רק לחיצה פותחת); הפעמון מקשר לדיווח.
 //   • הלוגו: של הפאנל — בתוך הפאנל (התפריט, הכניסה, הלשונית); של bloc — במה שמייצג את החברה (תצוגת ההודעה לדיירים, הדוחות להדפסה).
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { can, permissionsFor } from "../permissions";
 import { NAV_GROUPS } from "../nav";
@@ -95,20 +95,27 @@ describe("MOD-1 — private-message reports in the panel", () => {
 });
 
 describe("MOD-1 — the logos (MG-S1177)", () => {
-  it("the panel logo inside the panel: the menu, the sign-in and the tab", () => {
-    expect(read("src/components/layout/Sidebar.tsx")).toContain('src="/panel-logo.svg"');
-    expect(read("src/app/login/page.tsx")).toContain('src="/panel-logo.svg"');
-    expect(read("src/app/layout.tsx")).toContain('{ url: "/panel-logo.svg", type: "image/svg+xml" }');
-    expect(read("public/panel-logo.svg")).toContain("<title id=\"bp-title\">bloc panel</title>");
+  it("the panel logo inside the panel: the menu, the sign-in, the invite and the tab (panel 65: the purple P)", () => {
+    for (const f of ["src/components/layout/Sidebar.tsx", "src/app/login/page.tsx", "src/app/invite/[token]/page.tsx"]) {
+      expect(read(f), f).toContain('src="/icon-panel-192.png"');
+      expect(read(f), f).not.toContain("/panel-logo.svg");
+    }
+    // the tab: the small files the owner sent, no SVG (the old dark mark is gone)
+    expect(read("src/app/layout.tsx")).toContain('{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }');
+    expect(read("src/app/layout.tsx")).not.toContain("image/svg+xml");
+    expect(existsSync(join(ROOT, "public/panel-logo.svg"))).toBe(false);
     expect(read("src/components/layout/Sidebar.tsx")).not.toContain(">B</span>");
-    // the sign-in screen has no session yet: the logo must pass the middleware like the PWA icons
-    expect(read("src/middleware.ts")).toContain('pathname === "/panel-logo.svg" ||');
+    // the sign-in screen and the invite have no session yet: the logo passes the middleware like the PWA icons
+    expect(read("src/middleware.ts")).toContain('pathname.startsWith("/icon-") ||');
+    expect(read("src/middleware.ts")).toContain('pathname.startsWith("/favicon") ||');
+    expect(read("src/middleware.ts")).not.toContain("panel-logo");
   });
   it("what represents the company carries the bloc logo, never the panel one: the message preview, the advertiser report, the building report", () => {
     for (const f of ["src/components/ui/BroadcastForm.tsx", "src/app/(panel)/ads/campaigns/[id]/print/page.tsx", "src/app/(panel)/buildings/[id]/report/page.tsx"]) {
       const s = read(f);
       expect(s, f).toMatch(/src="\/brand\/bloc-(icon|wordmark-blue)\.svg"/);
       expect(s, f).not.toContain("panel-logo");
+      expect(s, f).not.toContain("icon-panel");
     }
     expect(read("src/app/(panel)/buildings/[id]/report/page.tsx")).toContain("<span>bloc · ניהול בניינים</span>");
     expect(read("src/app/(panel)/buildings/[id]/report/page.tsx")).not.toContain("blocpanel — ניהול בניינים");

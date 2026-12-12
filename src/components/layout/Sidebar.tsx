@@ -9,12 +9,12 @@ import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
   ScrollText, Settings, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
   BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star, Film, Receipt,
-} from "lucide-react";
-import { NAV_GROUPS, activeHref, badgeCount, type NavCounts } from "@/lib/nav";
-import { can } from "@/lib/permissions";
+} from "@/components/icons";
+import { activeHref, badgeCount, navFor, type NavCounts } from "@/lib/nav";
+import { ROLE_LABELS } from "@/lib/permissions";
 import LogoutButton from "./LogoutButton";
 
-const ICONS: Record<string, typeof LayoutDashboard> = {
+export const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
   Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet, Receipt, BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, Film,
   LayoutTemplate, Activity, FileText, Sparkles, Star,
@@ -40,11 +40,12 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
     window.location.href = "/login";
   }
 
+  // panel 65: התפריט מאפס: לבן, הלוגו (ה-P) למעלה, כל קטגוריה גלולה עם האייקון בעיגול; הפעילה בסגול רך והאייקון שלה סגול מלא.
   return (
     <aside style={{
-      width: "280px",
+      width: "var(--sidebar-w)",
       flexShrink: 0,
-      background: "var(--surface)",
+      background: "var(--bg)",
       borderLeft: "1px solid var(--border)",
       display: "flex",
       flexDirection: "column",
@@ -54,85 +55,68 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
     className={!isOpen ? "sidebar closed" : "sidebar"}>
 
       {/* Header */}
-      <div style={{ padding: "20px 18px 16px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          {/* MOD-1 (MG-S1177): הלוגו של הפאנל (bloc panel) */}
+      <div style={{ padding: "20px 18px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+        <Link href="/overview" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", minWidth: 0 }}>
+          {/* MOD-1 (MG-S1177), panel 65: הלוגו של הפאנל, ה-P הסגול (אותו קובץ של האפליקציה המותקנת) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/panel-logo.svg" alt="" width={36} height={36} style={{ borderRadius: "9px", display: "block", flexShrink: 0 }} data-panel-logo="" />
-          <div>
-            <div style={{ fontSize: "16px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.02em" }}>blocpanel</div>
-            <div style={{ fontSize: "11px", color: "var(--text-3)", marginTop: "1px", fontFamily: "var(--mono)" }}>super admin</div>
+          <img src="/icon-panel-192.png" alt="" width={44} height={44} style={{ borderRadius: "50%", display: "block", flexShrink: 0, border: "1px solid var(--border)" }} data-panel-logo="" />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: "17px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.01em" }}>פאנל הניהול</div>
+            <div style={{ fontSize: "12.5px", color: "var(--text-3)", marginTop: "1px" }}>{ROLE_LABELS[admin.role] ?? admin.role}</div>
           </div>
-        </div>
-        <button onClick={onClose} style={{
-          background: "none", border: "none", color: "var(--text-3)",
-          padding: "6px", cursor: "pointer", borderRadius: "6px",
-          display: "flex", alignItems: "center", justifyContent: "center",
+        </Link>
+        <button type="button" onClick={onClose} aria-label="סגירת התפריט" className="mobile-close" style={{
+          display: "none", width: "40px", height: "40px", borderRadius: "50%", border: "none",
+          background: "var(--surface)", color: "var(--text-2)", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0,
         }}>
           <X size={18} />
         </button>
       </div>
 
       {/* Nav */}
-      <nav style={{ flex: 1, padding: "10px", overflowY: "auto" }}>
-        {NAV_GROUPS.map((group) => {
-          const items = group.items.filter((it) =>
-            (!it.superadminOnly || admin.role === "superadmin") && (!it.permission || can(admin.role, it.permission)));
-          if (!items.length) return null;
-          return (
-            <div key={group.title} style={{ marginBottom: "8px" }}>
-              <div style={{ padding: "8px 10px 4px", fontSize: "11px", fontWeight: "600", color: "var(--text-3)", letterSpacing: ".08em" }}>
-                {group.title}
-              </div>
-              {items.map(({ href, label, icon, badge }) => {
-                const Icon = ICONS[icon] ?? LayoutDashboard;
-                const active = href === activeNav;
-                const n = badgeCount(badge, counts);
-                return (
-                  <Link key={href} href={href} style={{
-                    display: "flex", alignItems: "center", gap: "13px",
-                    padding: "10px 12px", borderRadius: "9px", marginBottom: "2px",
-                    color: active ? "var(--text)" : "var(--text-3)",
-                    background: active ? "var(--card)" : "transparent",
-                    border: `1px solid ${active ? "var(--border-2)" : "transparent"}`,
-                    fontWeight: active ? "600" : "400",
-                    fontSize: "15px", transition: "all .15s",
-                    textDecoration: "none",
-                  }}>
-                    <Icon size={18} strokeWidth={active ? 2.2 : 1.7} style={{ flexShrink: 0 }} />
-                    {label}
-                    {n !== null && n > 0 && (
-                      <span data-nav-badge={href} aria-label={`${n} ממתינים`} style={{
-                        marginInlineStart: "auto", minWidth: "22px", height: "22px", padding: "0 7px", borderRadius: "99px",
-                        background: "#f59e0b", color: "#111", fontSize: "12.5px", fontWeight: 700,
-                        display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      }}>{n}</span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          );
-        })}
+      <nav style={{ flex: 1, padding: "4px 12px 12px", overflowY: "auto" }} aria-label="הקטגוריות של הפאנל">
+        {navFor(admin.role).map((group) => (
+          <div key={group.title} style={{ marginBottom: "6px" }}>
+            <div className="nav-group-title">{group.title}</div>
+            {group.items.map(({ href, label, icon, badge }) => {
+              const Icon = ICONS[icon] ?? LayoutDashboard;
+              const active = href === activeNav;
+              const n = badgeCount(badge, counts);
+              return (
+                <Link key={href} href={href} className={active ? "nav-pill active" : "nav-pill"} aria-current={active ? "page" : undefined}>
+                  <span className="nav-dot"><Icon size={19} /></span>
+                  <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
+                  {n !== null && n > 0 && (
+                    <span data-nav-badge={href} aria-label={`${n} ממתינים`} style={{
+                      minWidth: "24px", height: "24px", padding: "0 8px", borderRadius: "99px",
+                      background: "var(--brand)", color: "#FFFFFF", fontSize: "12.5px", fontWeight: 800,
+                      display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                    }}>{n}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* User footer */}
-      <div style={{ padding: "12px", borderTop: "1px solid var(--border)" }}>
+      <div style={{ padding: "12px 14px 16px", borderTop: "1px solid var(--border)" }}>
         <div style={{
-          padding: "12px 14px", borderRadius: "10px",
-          background: "var(--card)", border: "1px solid var(--border)",
-          marginBottom: "8px", display: "flex", alignItems: "center", gap: "12px",
+          padding: "8px 8px 8px 14px", borderRadius: "var(--pill)",
+          background: "var(--surface)",
+          marginBottom: "10px", display: "flex", alignItems: "center", gap: "12px",
         }}>
           <div style={{
-            width: "36px", height: "36px", borderRadius: "50%",
-            background: "#3b82f620", border: "1px solid #3b82f640",
+            width: "40px", height: "40px", borderRadius: "50%",
+            background: "var(--brand)", color: "#FFFFFF",
             display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           }}>
-            <span style={{ fontSize: "15px", fontWeight: "700", color: "var(--blue)" }}>{admin.full_name.charAt(0)}</span>
+            <span style={{ fontSize: "16px", fontWeight: 800 }}>{admin.full_name.charAt(0)}</span>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{admin.full_name}</div>
-            <div style={{ fontSize: "12px", color: "var(--text-3)", fontFamily: "var(--mono)" }}>{admin.role}</div>
+            <div style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{admin.full_name}</div>
+            <div style={{ fontSize: "12.5px", color: "var(--text-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} dir="ltr">{admin.email}</div>
           </div>
         </div>
         {/* bloc LAUNCH-UX (1229): כפתור ההתנתקות של bloc — כמו בהגדרות (לבן, מסגרת אדומה, האייקון והמילה באדום) */}

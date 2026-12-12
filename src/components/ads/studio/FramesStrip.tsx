@@ -4,7 +4,7 @@
 // כיתוב (עד 60) ובקרוסלה — קישור משלה. הראשונה — השער. תמונה מאתר אחר לא נטענת. תצוגה בלבד (הכל דרך onChange).
 // ADS-2ב2 (החלטה 397): על כל תמונה קטנה ✓ או כמה חסרים בה; בתמונה שנבחרה — השדה החסר מסומן; "העלאת כמה תמונות" (עד המקומות
 // הפנויים) ו"מילוי תיאור חסר מהכותרת" (רק לתמונות שיש בהן תמונה ואין תיאור).
-import { ChevronRight, ChevronLeft, Trash2, Plus, Check, Upload, Sparkles } from "lucide-react";
+import { ChevronRight, ChevronLeft, Trash2, Plus, Check, Upload, Sparkles } from "@/components/icons";
 import { ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { Field } from "../adsKit";
 import CreativeImageField from "../CreativeImageField";
@@ -81,9 +81,9 @@ export default function FramesStrip({ formats, frames, selected, onSelect, onCha
               onDragStart={(e: DragLike) => { e.dataTransfer.setData("text/plain", String(i)); e.dataTransfer.effectAllowed = "move"; }}
               onDragOver={(e: DragLike) => { if (!off) e.preventDefault(); }}
               onDrop={(e: DragLike) => { e.preventDefault(); if (off) return; const from = Number(e.dataTransfer.getData("text/plain")); if (!Number.isInteger(from)) return; const next = dropFrame(frames, from, i); onChange(next, indexOfKey(next, frames[cur]?.key, cur)); }}
-              style={{ position: "relative", width: `${thumbW + 8}px`, padding: "4px", borderRadius: "12px", flexShrink: 0, fontFamily: "inherit", cursor: off ? "default" : "grab",
-                border: `2px solid ${refused ? "#ef4444" : on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.1)" : "var(--card)" }}>
-              <span style={{ display: "block", width: `${thumbW}px`, height: `${thumbH}px`, borderRadius: "8px", overflow: "hidden", background: "var(--surface)" }}>
+              style={{ position: "relative", width: `${thumbW + 8}px`, padding: "4px", borderRadius: "20px", flexShrink: 0, fontFamily: "inherit", cursor: off ? "default" : "grab",
+                border: `2px solid ${refused ? "var(--red)" : on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.1)" : "var(--card)" }}>
+              <span style={{ display: "block", width: `${thumbW}px`, height: `${thumbH}px`, borderRadius: "12px", overflow: "hidden", background: "var(--surface)" }}>
                 {ok
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={fr.image_url} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(fr.focal[0], fr.focal[1]) }} />
@@ -92,7 +92,7 @@ export default function FramesStrip({ formats, frames, selected, onSelect, onCha
               <span className="studio-num" style={{ position: "absolute", top: "8px", right: "8px", minWidth: "20px", height: "20px", borderRadius: "99px", background: "rgba(11,18,32,.82)", color: "#fff", fontSize: "11.5px", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--mono)" }}>{i + 1}</span>
               {issues && (issues[i]?.length
                 ? <span className="studio-num" data-frame-missing={issues[i].length} style={{ position: "absolute", bottom: "8px", left: "8px", minWidth: "20px", height: "20px", padding: "0 5px", borderRadius: "99px", background: "var(--yellow)", color: "#111", fontSize: "11.5px", fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--mono)" }}>!{issues[i].length > 1 ? issues[i].length : ""}</span>
-                : ok ? <span data-frame-ready="" style={{ position: "absolute", bottom: "8px", left: "8px", width: "20px", height: "20px", borderRadius: "99px", background: "var(--green)", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Check size={13} /></span> : null)}
+                : ok ? <span data-frame-ready="" style={{ position: "absolute", bottom: "8px", left: "8px", width: "20px", height: "20px", borderRadius: "50%", background: "var(--green)", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Check size={13} /></span> : null)}
             </button>
           );
         })}
@@ -119,7 +119,7 @@ export default function FramesStrip({ formats, frames, selected, onSelect, onCha
       {manyNote && <span role="status" style={{ fontSize: "12.5px", color: "var(--text-2)", lineHeight: 1.5 }} data-frame-many-note="">{manyNote}</span>}
 
       {f && (
-        <div data-frame={cur} style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px", borderRadius: "12px", border: `1px solid ${refusedFrame === cur ? "#ef444488" : "var(--border)"}`, background: refusedFrame === cur ? "#ef44440d" : "transparent" }}>
+        <div data-frame={cur} style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px", borderRadius: "20px", border: `1px solid ${refusedFrame === cur ? "var(--red)" : "var(--border)"}`, background: refusedFrame === cur ? "var(--red-soft)" : "transparent" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text)", flex: 1 }}>{one} {cur + 1}{cur === 0 ? " (השער)" : ""}</span>
             <button type="button" style={{ ...iconBtn, opacity: off || cur === 0 ? 0.45 : 1 }} disabled={off || cur === 0} aria-label={`הזזת ${one} ${cur + 1} קודם`} data-frame-up={cur}

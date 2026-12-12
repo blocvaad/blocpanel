@@ -1,7 +1,7 @@
 "use client";
 // src/components/ui/StepUpNote.tsx — שורה בחלונות האישור (ארכוב, השעיה / הפעלה, אימות ספק): הפעולה מאושרת גם בקוד
 // חד-פעמי מהמייל (PANEL-PAY א2, החלטה 369). אומרים מראש — כדי שחלון הקוד שנפתח אחרי "אישור" לא יפתיע.
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons";
 import { STEP_UP_NOTE } from "@/lib/blocActionsUi";
 
 export default function StepUpNote({ text = STEP_UP_NOTE, style }: { text?: string; style?: React.CSSProperties }) {

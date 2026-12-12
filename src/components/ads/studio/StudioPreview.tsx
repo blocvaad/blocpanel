@@ -53,9 +53,9 @@ export function StudioPreviewView({ formats, active, onActive, width, onWidth, a
         <div role="tablist" aria-label="תצוגה לפי פורמט" className="studio-scroll" style={{ maxWidth: "100%" }} data-preview-tabs="">
           {formats.map((f) => (
             <button key={f} type="button" role="tab" aria-selected={f === cur} data-preview-tab={f} onClick={() => { if (f !== cur) onActive(f); }}
-              style={{ minHeight: "40px", padding: "0 12px", borderRadius: "99px", whiteSpace: "nowrap", flexShrink: 0, fontSize: "13.5px", fontWeight: 600, fontFamily: "inherit",
+              style={{ minHeight: "40px", padding: "0 12px", borderRadius: "var(--pill)", whiteSpace: "nowrap", flexShrink: 0, fontSize: "13.5px", fontWeight: 600, fontFamily: "inherit",
                 display: "inline-flex", alignItems: "center", gap: "6px",
-                border: `1px solid ${f === cur ? "var(--blue)" : "var(--border)"}`, background: f === cur ? "rgba(59,130,246,.14)" : "transparent", color: f === cur ? "var(--text)" : "var(--text-2)" }}>
+                border: `1px solid ${f === cur ? "var(--blue)" : "var(--border)"}`, background: f === cur ? "rgba(118,5,233,.14)" : "transparent", color: f === cur ? "var(--text)" : "var(--text-2)" }}>
               <FormatGlyph format={f} size={14} />{FORMAT_INFO[f].label}
             </button>
           ))}

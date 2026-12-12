@@ -65,7 +65,8 @@ describe("the feedback inbox", () => {
     expect(one).toContain("לפני 3 שעות");
     expect(one).toContain("גרסה 1.0.0");
     expect(one).toContain(">חדש<");
-    expect(one).toContain("border-inline-start:4px solid var(--red)");
+    expect(one).toContain("background:var(--red-soft)");
+    expect(one).toContain("border-color:var(--red-line)");
   });
   it("no building, no words, who handled it; a note", () => {
     const h = html();
@@ -73,7 +74,8 @@ describe("the feedback inbox", () => {
     expect(two).toContain("בלי בניין");
     expect(two).toContain("בלי מילים, רק דירוג");
     expect(two).toContain("נקרא ע״י dana@bloc.co.il");
-    expect(two).not.toContain("border-inline-start");
+    expect(two).not.toContain("var(--red-soft)");
+    expect(two).not.toContain("border-color");
     expect(item(h, "f3")).toContain("נכנס לרשימה");
     expect(item(h, "f3")).toContain("בלי דירוג");
   });

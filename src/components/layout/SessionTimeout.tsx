@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock } from "@/components/icons";
 import LogoutButton from "./LogoutButton";
 
 const TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
@@ -59,16 +59,16 @@ export default function SessionTimeout() {
     <div style={{
       position: "fixed", inset: 0, zIndex: 200,
       display: "flex", alignItems: "center", justifyContent: "center",
-      padding: "20px", background: "rgba(0,0,0,0.85)", backdropFilter: "blur(4px)",
+      padding: "20px", background: "rgba(28,10,60,.32)", backdropFilter: "blur(4px)",
     }}>
       <div style={{
         width: "100%", maxWidth: "360px",
-        background: "var(--surface)", border: "1px solid #eab30840",
-        borderRadius: "16px", padding: "28px", textAlign: "center",
-        boxShadow: "0 32px 80px rgba(0,0,0,0.8)",
+        background: "var(--surface)", border: "1px solid var(--yellow-line)",
+        borderRadius: "22px", padding: "28px", textAlign: "center",
+        boxShadow: "var(--pop-shadow)",
       }}>
-        <div style={{ width: "56px", height: "56px", borderRadius: "14px", background: "#eab30820", border: "1px solid #eab30840", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-          <Clock size={26} color="#eab308" />
+        <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+          <Clock size={26} color="var(--yellow)" />
         </div>
         <div style={{ fontSize: "18px", fontWeight: "700", color: "var(--text)", marginBottom: "8px" }}>
           פג תוקף הסשן בקרוב
@@ -76,13 +76,13 @@ export default function SessionTimeout() {
         <div style={{ fontSize: "13px", color: "var(--text-3)", marginBottom: "20px", lineHeight: 1.6 }}>
           תנותק אוטומטית בעוד
         </div>
-        <div style={{ fontSize: "48px", fontWeight: "800", color: "#eab308", fontFamily: "var(--mono)", letterSpacing: "-.03em", marginBottom: "24px" }}>
+        <div style={{ fontSize: "48px", fontWeight: "800", color: "var(--yellow)", fontFamily: "var(--mono)", letterSpacing: "-.03em", marginBottom: "24px" }}>
           {String(mins).padStart(2,"0")}:{String(secs).padStart(2,"0")}
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
           {/* bloc LAUNCH-UX (1229): אותו כפתור התנתקות כמו בסרגל ובהגדרות של bloc */}
           <LogoutButton onClick={logout} style={{ flex: 1, width: "auto" }} />
-          <button onClick={reset} style={{ flex: 2, padding: "12px", borderRadius: "8px", border: "none", background: "#eab308", color: "#000", fontSize: "14px", fontWeight: "700", cursor: "pointer" }}>
+          <button onClick={reset} style={{ flex: 2, padding: "12px", borderRadius: "var(--pill)", border: "none", background: "var(--brand)", color: "#FFFFFF", fontSize: "14px", fontWeight: "700", cursor: "pointer" }}>
             המשך סשן
           </button>
         </div>

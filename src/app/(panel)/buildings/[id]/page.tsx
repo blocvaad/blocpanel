@@ -2,7 +2,7 @@ import { adminClient } from "@/lib/supabase";
 import { requirePageSession } from "@/lib/pageAuth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Users, Wrench, CreditCard, Lock, Calendar, Hash, FileText } from "lucide-react";
+import { ArrowRight, Users, Wrench, CreditCard, Lock, Calendar, Hash, FileText } from "@/components/icons";
 import BuildingActions from "@/components/ui/BuildingActions";
 import { buildingEntitlementView, type BuildingBillingFacts, type Tone } from "@/lib/entitlementView";
 import { paymentStatusLabel, paymentStatusBadge } from "@/lib/paymentStatus";
@@ -96,14 +96,14 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
   const reportedPayments = (payments ?? []).filter(p => p.status === "pending_approval");
 
   const SC: Record<string, { label:string; bg:string; color:string }> = {
-    "פתוח":       {label:"פתוח",bg:"#ef444418",color:"#ef4444"},
-    open:        {label:"פתוח",   bg:"#ef444418",color:"#ef4444"},
-    "בטיפול":    {label:"בטיפול", bg:"#3b82f618",color:"#3b82f6"},
-    in_progress: {label:"בטיפול", bg:"#3b82f618",color:"#3b82f6"},
-    "טופל":      {label:"טופל",   bg:"#22c55e18",color:"#22c55e"},
-    resolved:    {label:"טופל",   bg:"#22c55e18",color:"#22c55e"},
-    "סגור":      {label:"סגור",   bg:"#52525b18",color:"#52525b"},
-    closed:      {label:"סגור",   bg:"#52525b18",color:"#52525b"},
+    "פתוח":       {label:"פתוח",bg:"var(--red-soft)",color:"var(--red)"},
+    open:        {label:"פתוח",   bg:"var(--red-soft)",color:"var(--red)"},
+    "בטיפול":    {label:"בטיפול", bg:"var(--brand-soft)",color:"var(--brand)"},
+    in_progress: {label:"בטיפול", bg:"var(--brand-soft)",color:"var(--brand)"},
+    "טופל":      {label:"טופל",   bg:"var(--green-soft)",color:"var(--green)"},
+    resolved:    {label:"טופל",   bg:"var(--green-soft)",color:"var(--green)"},
+    "סגור":      {label:"סגור",   bg:"var(--surface)",color:"var(--text-3)"},
+    closed:      {label:"סגור",   bg:"var(--surface)",color:"var(--text-3)"},
   };
 
 
@@ -127,14 +127,14 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
           <div style={{ display: "flex", gap: "8px" }}>
             <Link href={`/buildings/${id}/edit`} style={{
               display: "flex", alignItems: "center", gap: "6px",
-              padding: "8px 14px", borderRadius: "8px",
+              padding: "8px 14px", borderRadius: "var(--pill)",
               border: "1px solid var(--border)", background: "transparent",
               color: "var(--text-3)", fontSize: "13px", fontWeight: "500",
               textDecoration: "none",
             }}>עריכה</Link>
             <Link href={`/buildings/${id}/report`} style={{
               display: "flex", alignItems: "center", gap: "6px",
-              padding: "8px 14px", borderRadius: "8px",
+              padding: "8px 14px", borderRadius: "var(--pill)",
               border: "1px solid var(--border)", background: "transparent",
               color: "var(--text-3)", fontSize: "13px", fontWeight: "500",
               textDecoration: "none",
@@ -147,20 +147,20 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
 
         {/* Building info */}
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
-          <div style={{background:"var(--surface)",borderRadius:"8px",padding:"12px 14px"}}>
+          <div style={{background:"var(--surface)",borderRadius: "12px",padding:"12px 14px"}}>
             <div style={{fontSize:"10px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:"5px"}}>קוד הזמנה</div>
             <code style={{fontSize:"16px",fontWeight:"700",color:"var(--blue)",fontFamily:"var(--mono)"}}>{building.invite_code ?? "—"}</code>
           </div>
-          <div style={{background:"var(--surface)",borderRadius:"8px",padding:"12px 14px"}}>
+          <div style={{background:"var(--surface)",borderRadius: "12px",padding:"12px 14px"}}>
             <div style={{fontSize:"10px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:"5px"}}>מסלול בפועל</div>
             <span className={`badge ${TONE_BADGE[ent?.tone ?? "muted"]}`} style={{fontSize:"13px"}}>{ent?.label ?? planLabel(building.plan)}</span>
             {ent?.note && <div style={{fontSize:"11px",color:"var(--text-3)",marginTop:"6px"}}>{ent.note}</div>}
           </div>
-          <div style={{background:"var(--surface)",borderRadius:"8px",padding:"12px 14px"}}>
+          <div style={{background:"var(--surface)",borderRadius: "12px",padding:"12px 14px"}}>
             <div style={{fontSize:"10px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:"5px"}}>מקסימום דיירים</div>
             <span style={{fontSize:"16px",fontWeight:"700",color:"var(--text)"}}>{building.max_tenants ?? "∞"}</span>
           </div>
-          <div style={{background:"var(--surface)",borderRadius:"8px",padding:"12px 14px"}}>
+          <div style={{background:"var(--surface)",borderRadius: "12px",padding:"12px 14px"}}>
             <div style={{fontSize:"10px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:"5px"}}>נוצר</div>
             <span style={{fontSize:"13px",color:"var(--text-2)",fontFamily:"var(--mono)"}}>{new Date(building.created_at).toLocaleDateString("he-IL")}</span>
           </div>
@@ -185,10 +185,10 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
 
       {/* ועד: ראש ועד, ממלא מקום, בקשה פתוחה */}
       {committeeKnown && (
-        <Link href={`/committee?building=${id}`} className="card" style={{padding:"14px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"10px",textDecoration:"none",color:"var(--text)",borderColor:pendingRes.data?"#eab30850":!deputyRes.data?"#f9731630":"var(--border)"}}>
+        <Link href={`/committee?building=${id}`} className="card" style={{padding:"14px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"10px",textDecoration:"none",color:"var(--text)",borderColor:pendingRes.data?"var(--yellow-line)":!deputyRes.data?"var(--orange-line)":"var(--border)"}}>
           <div style={{minWidth:0,fontSize:"13px",lineHeight:1.7}}>
             <div><span style={{color:"var(--text-3)"}}>ראש הוועד: </span><b>{headRes.data?.full_name ?? (building.founder_id ? "—" : "אין")}</b></div>
-            <div><span style={{color:"var(--text-3)"}}>ממלא מקום: </span>{deputyName ? `${deputyName}${deputyRes.data?.status === "pending" ? " (טרם אישר)" : ""}` : <span style={{color:"#f97316"}}>אין</span>}</div>
+            <div><span style={{color:"var(--text-3)"}}>ממלא מקום: </span>{deputyName ? `${deputyName}${deputyRes.data?.status === "pending" ? " (טרם אישר)" : ""}` : <span style={{color:"var(--orange)"}}>אין</span>}</div>
           </div>
           <span className={`badge ${pendingRes.data ? "badge-yellow" : "badge-muted"}`} style={{flexShrink:0}}>
             {pendingRes.data ? "בקשת החלפה פתוחה" : "המשכיות ועד ←"}
@@ -198,42 +198,42 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
 
       {/* Stats */}
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}}>
-        <div className="card" style={{padding:"18px",borderColor:openTickets.length>0?"#ef444440":"var(--border)"}}>
-          {openTickets.length>0&&<div style={{position:"absolute",top:0,right:0,left:0,height:"2px",background:"linear-gradient(90deg,transparent,#ef4444,transparent)",borderRadius:"12px 12px 0 0"}}/>}
+        <div className="card" style={{padding:"18px",borderColor:openTickets.length>0?"var(--red-line)":"var(--border)"}}>
+          {openTickets.length>0&&<div style={{position:"absolute",top:0,right:0,left:0,height:"2px",background:"linear-gradient(90deg,transparent,var(--red),transparent)",borderRadius:"12px 12px 0 0"}}/>}
           <div style={{fontSize:"11px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".07em",marginBottom:"8px"}}>תקלות פתוחות</div>
-          <div style={{fontSize:"32px",fontWeight:"700",color:openTickets.length>0?"#ef4444":"var(--text)",letterSpacing:"-.03em"}}>{openTickets.length}</div>
-          {urgentTickets.length>0&&<div style={{fontSize:"12px",color:"#f97316",marginTop:"4px"}}>{urgentTickets.length} דחופות</div>}
+          <div style={{fontSize:"32px",fontWeight:"700",color:openTickets.length>0?"var(--red)":"var(--text)",letterSpacing:"-.03em"}}>{openTickets.length}</div>
+          {urgentTickets.length>0&&<div style={{fontSize:"12px",color:"var(--orange)",marginTop:"4px"}}>{urgentTickets.length} דחופות</div>}
         </div>
-        <div className="card" style={{padding:"18px",borderColor:pendingTenants.length>0?"#eab30840":"var(--border)"}}>
+        <div className="card" style={{padding:"18px",borderColor:pendingTenants.length>0?"var(--yellow-line)":"var(--border)"}}>
           <div style={{fontSize:"11px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".07em",marginBottom:"8px"}}>דיירים</div>
           <div style={{fontSize:"32px",fontWeight:"700",color:"var(--text)",letterSpacing:"-.03em"}}>{membersRes.error ? "—" : members.length}</div>
-          {pendingTenants.length>0&&<div style={{fontSize:"12px",color:"#eab308",marginTop:"4px"}}>{pendingTenants.length} ממתינים לאישור</div>}
+          {pendingTenants.length>0&&<div style={{fontSize:"12px",color:"var(--yellow)",marginTop:"4px"}}>{pendingTenants.length} ממתינים לאישור</div>}
         </div>
         <div className="card" style={{padding:"18px"}}>
           <div style={{fontSize:"11px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".07em",marginBottom:"8px"}}>נגבה מהדיירים</div>
-          <div style={{fontSize:"28px",fontWeight:"700",color:"#22c55e",letterSpacing:"-.03em"}}>₪{(paidAmount).toLocaleString("he-IL")}</div>
+          <div style={{fontSize:"28px",fontWeight:"700",color:"var(--green)",letterSpacing:"-.03em"}}>₪{(paidAmount).toLocaleString("he-IL")}</div>
           <div style={{fontSize:"12px",color:"var(--text-3)",marginTop:"4px"}}>מ-{(payments??[]).length} תשלומים</div>
         </div>
-        <div className="card" style={{padding:"18px",borderColor:reportedPayments.length>0?"#eab30840":"var(--border)"}}>
+        <div className="card" style={{padding:"18px",borderColor:reportedPayments.length>0?"var(--yellow-line)":"var(--border)"}}>
           <div style={{fontSize:"11px",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:".07em",marginBottom:"8px"}}>דיווחי תשלום ממתינים לוועד</div>
-          <div style={{fontSize:"32px",fontWeight:"700",color:reportedPayments.length>0?"#eab308":"var(--text)",letterSpacing:"-.03em"}}>{reportedPayments.length}</div>
+          <div style={{fontSize:"32px",fontWeight:"700",color:reportedPayments.length>0?"var(--yellow)":"var(--text)",letterSpacing:"-.03em"}}>{reportedPayments.length}</div>
         </div>
       </div>
 
       {/* Open tickets - PRIORITY SECTION */}
       {openTickets.length > 0 && (
         <div>
-          <div style={{fontSize:"11px",fontWeight:"600",color:"#ef4444",textTransform:"uppercase",letterSpacing:".08em",marginBottom:"10px",display:"flex",alignItems:"center",gap:"8px"}}>
+          <div style={{fontSize:"11px",fontWeight:"600",color:"var(--red)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:"10px",display:"flex",alignItems:"center",gap:"8px"}}>
             <Wrench size={14}/>
             תקלות פתוחות — דורשות טיפול
           </div>
           <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
             {openTickets.map(t => {
               const sc = SC[t.status] ?? SC.open;
-              const urgColors: Record<string,string> = {high:"#f97316",urgent:"#ef4444",medium:"#eab308",low:"#52525b"};
+              const urgColors: Record<string,string> = {high:"var(--orange)",urgent:"var(--red)",medium:"var(--yellow)",low:"var(--text-3)"};
                 const urgLabels: Record<string,string> = {high:"גבוה",urgent:"דחוף",medium:"בינוני",low:"נמוך",critical:"קריטי"};
               return (
-                <div key={t.id} className="card" style={{padding:"16px",borderColor:"#ef444430"}}>
+                <div key={t.id} className="card" style={{padding:"16px",borderColor:"var(--red-line)"}}>
                   <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:"10px",marginBottom:"10px"}}>
                     <span style={{fontSize:"15px",fontWeight:"600",color:"var(--text)",flex:1}}>{t.title}</span>
                     <span className="badge" style={{background:sc.bg,color:sc.color,flexShrink:0}}>{sc.label}</span>
@@ -264,12 +264,12 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
           <div role="alert" className="card" style={{padding:"16px",color:"var(--red)",fontSize:"14.5px"}}>לא הצלחנו לטעון את החברים בבניין. רעננו את הדף.</div>
         ) : (
         <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
-          {membersRes.truncated&&<div className="card" style={{padding:"12px 16px",fontSize:"14px",color:"#eab308"}}>יש יותר חברים ממה שנטען, ולכן הרשימה חלקית.</div>}
+          {membersRes.truncated&&<div className="card" style={{padding:"12px 16px",fontSize:"14px",color:"var(--yellow)"}}>יש יותר חברים ממה שנטען, ולכן הרשימה חלקית.</div>}
           {members.map(m => {
             const role = m.head ? "ראש הוועד" : m.role === "admin" ? "חבר/ת ועד" : m.deputy ? "דייר/ת, ממלא/ת מקום" : "דייר/ת";
             return (
-              <Link key={m.id} href={`/tenants/${m.id}`} className="card" style={{padding:"12px 16px",minHeight:"56px",display:"flex",alignItems:"center",gap:"12px",textDecoration:"none",color:"var(--text)",borderColor:m.status==="pending"?"#eab30840":m.blocked?"#ef444440":"var(--border)"}} data-building-member={m.id}>
-                <div aria-hidden style={{width:"36px",height:"36px",borderRadius:"50%",background:"#3b82f620",border:"1px solid #3b82f640",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:"15px",fontWeight:"700",color:"var(--blue)"}}>
+              <Link key={m.id} href={`/tenants/${m.id}`} className="card" style={{padding:"12px 16px",minHeight:"56px",display:"flex",alignItems:"center",gap:"12px",textDecoration:"none",color:"var(--text)",borderColor:m.status==="pending"?"var(--yellow-line)":m.blocked?"var(--red-line)":"var(--border)"}} data-building-member={m.id}>
+                <div aria-hidden style={{width:"36px",height:"36px",borderRadius:"50%",background:"var(--brand-soft)",border:"1px solid var(--brand-line)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:"15px",fontWeight:"700",color:"var(--blue)"}}>
                   {m.full_name.charAt(0)}
                 </div>
                 <div style={{flex:1,minWidth:0}}>
@@ -324,7 +324,7 @@ export default async function BuildingDetailPage({ params }: { params: Promise<{
           </div>
           <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
             {(tickets??[]).filter(t=>t.status!=="פתוח"&&t.status!=="open").map(t=>{
-              const sc = SC[t.status] ?? {label:t.status,bg:"#52525b18",color:"#52525b"};
+              const sc = SC[t.status] ?? {label:t.status,bg:"var(--surface)",color:"var(--text-3)"};
               return (
                 <div key={t.id} className="card" style={{padding:"14px 16px",display:"flex",alignItems:"center",gap:"12px",opacity:.8}}>
                   <div style={{flex:1,minWidth:0}}>

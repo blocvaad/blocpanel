@@ -8,7 +8,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { RefreshCw, ShieldAlert, ShieldCheck, ChevronLeft } from "lucide-react";
+import { RefreshCw, ShieldAlert, ShieldCheck, ChevronLeft } from "@/components/icons";
 import { Banner, Tag, solidBtn, ghostBtn } from "@/components/ui/panelKit";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { postAds } from "../adsKit";
@@ -33,7 +33,7 @@ function Thumb({ g, imageBase }: { g: ReportGroup; imageBase: string | null }) {
   const c = g.creative;
   const ok = c && c.image_url && /^https:\/\//.test(c.image_url) && isOurAdImage(c.image_url, imageBase) !== false;
   return (
-    <div style={{ width: "56px", height: "56px", borderRadius: "12px", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}
+    <div style={{ width: "56px", height: "56px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}
       data-report-thumb={ok ? "image" : "none"}>
       {ok
         // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +61,7 @@ export function ReportGroupCard({ g, filter, canManage, imageBase, busy, anyBusy
     : `${g.total === 1 ? "דיווח אחד" : `${g.total} דיווחים`}${g.open ? ` · ${g.open === 1 ? "פתוח אחד" : `${g.open} פתוחים`}` : " · כולם נבדקו"}`;
   return (
     <article className="card" data-report-group={g.campaignId} data-report-state={g.state} aria-busy={busy || undefined}
-      style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "12px", minWidth: 0, ...(red ? { borderColor: "rgba(239,68,68,.6)", background: "rgba(239,68,68,.05)" } : {}) }}>
+      style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "12px", minWidth: 0, ...(red ? { borderColor: "rgba(220,38,38,.6)", background: "rgba(220,38,38,.05)" } : {}) }}>
       <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
         <Thumb g={g} imageBase={imageBase} />
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -84,7 +84,7 @@ export function ReportGroupCard({ g, filter, canManage, imageBase, busy, anyBusy
             return (
               <span key={x.reason} data-report-reason={x.reason} data-report-reason-count={n}
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 10px", borderRadius: "99px", fontSize: "13px", fontWeight: 600,
-                  border: `1px solid ${serious ? "rgba(239,68,68,.45)" : "var(--border)"}`, background: serious ? "rgba(239,68,68,.1)" : "transparent", color: "var(--text)" }}>
+                  border: `1px solid ${serious ? "rgba(220,38,38,.45)" : "var(--border)"}`, background: serious ? "rgba(220,38,38,.1)" : "transparent", color: "var(--text)" }}>
                 {REASON_LABEL[x.reason]}<b className="studio-num" style={{ fontFamily: "var(--mono)" }}>{n}</b>
               </span>
             );
@@ -94,7 +94,7 @@ export function ReportGroupCard({ g, filter, canManage, imageBase, busy, anyBusy
       {shown.length > 0 && (
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "6px" }} data-report-notes={shown.length}>
           {shown.map((n) => (
-            <li key={n.id} data-report-note={n.reason} style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)", display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
+            <li key={n.id} data-report-note={n.reason} style={{ padding: "8px 10px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--surface)", display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
               <span style={{ fontSize: "12px", color: "var(--text-3)" }}>
                 {REASON_LABEL[n.reason]} · {ilWhen(n.created_at, now)}{n.status !== "new" ? <> · <span data-report-note-status={n.status}>{REPORT_STATUS_LABEL[n.status]}</span></> : null}
               </span>
@@ -106,10 +106,10 @@ export function ReportGroupCard({ g, filter, canManage, imageBase, busy, anyBusy
       )}
       {asked ? (
         <div role="alertdialog" aria-label="אישור ההחלטה" data-report-confirm={asked.decision}
-          style={{ padding: "12px", borderRadius: "12px", border: `1px solid ${asked.danger ? "rgba(239,68,68,.5)" : "var(--border-2)"}`, background: asked.danger ? "rgba(239,68,68,.08)" : "var(--surface)", display: "flex", flexDirection: "column", gap: "10px" }}>
+          style={{ padding: "12px", borderRadius: "20px", border: `1px solid ${asked.danger ? "rgba(220,38,38,.5)" : "var(--border-2)"}`, background: asked.danger ? "rgba(220,38,38,.08)" : "var(--surface)", display: "flex", flexDirection: "column", gap: "10px" }}>
           <span style={{ fontSize: "14.5px", color: "var(--text)", lineHeight: 1.6 }}>{asked.confirm}</span>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button type="button" onClick={onConfirm} disabled={busy} style={solidBtn(asked.danger ? "#dc2626" : "var(--blue)")} data-report-yes="">{busy ? "שומרים…" : `כן, ${asked.label}`}</button>
+            <button type="button" onClick={onConfirm} disabled={busy} style={solidBtn(asked.danger ? "var(--red)" : "var(--blue)")} data-report-yes="">{busy ? "שומרים…" : `כן, ${asked.label}`}</button>
             <button type="button" onClick={onCancel} disabled={busy} style={ghostBtn} data-report-no="">ביטול</button>
           </div>
         </div>
@@ -117,7 +117,7 @@ export function ReportGroupCard({ g, filter, canManage, imageBase, busy, anyBusy
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }} data-report-decisions={options.map((o) => o.decision).join(",")}>
           {options.map((o) => (
             <button key={o.decision} type="button" disabled={anyBusy} onClick={() => onAsk(o.decision)} data-report-decision={o.decision}
-              style={o.primary ? { ...solidBtn("var(--blue)"), opacity: anyBusy ? 0.6 : 1 } : { ...ghostBtn, ...(o.danger ? { color: "var(--red)", borderColor: "rgba(239,68,68,.5)" } : {}) }}>
+              style={o.primary ? { ...solidBtn("var(--blue)"), opacity: anyBusy ? 0.6 : 1 } : { ...ghostBtn, ...(o.danger ? { color: "var(--red)", borderColor: "rgba(220,38,38,.5)" } : {}) }}>
               {o.decision === "dismiss" && <ShieldCheck size={16} aria-hidden="true" />}{o.label}
             </button>
           ))}

@@ -5,7 +5,7 @@
 // חיוב" בדף הבניין — סופר-אדמין, עם קוד אישור, דרך bloc. הטופס אומר לאן זה עבר, עם קישור.
 // BuildingEditFormView — התצוגה בלבד (props → markup), לבדיקה בשרת ולצילומי המסך.
 import Link from "next/link";
-import { ArrowRight, Save, Gift } from "lucide-react";
+import { ArrowRight, Save, Gift } from "@/components/icons";
 
 export type EditFormValues = { name: string; address: string; max_tenants: string };
 export type BuildingEditFormViewProps = {
@@ -60,18 +60,18 @@ export function BuildingEditFormView({ id, form, loading, error, success, onChan
         </div>
 
         {/* PANEL-PAY א1: המסלול לא כאן — מהכרטיס בדף הבניין */}
-        <Link href={`/buildings/${id}`} data-plan-moved-note="" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)", textDecoration: "none", color: "var(--text-2)", fontSize: "13.5px", lineHeight: 1.6 }}>
+        <Link href={`/buildings/${id}`} data-plan-moved-note="" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "var(--surface)", textDecoration: "none", color: "var(--text-2)", fontSize: "13.5px", lineHeight: 1.6 }}>
           <Gift size={16} color="var(--blue)" style={{ flexShrink: 0, marginTop: "3px" }} />
           <span>המסלול לא נערך כאן. מסלול בלי חיוב מוענק ומסתיים מהכרטיס <b style={{ color: "var(--text)" }}>&quot;מסלול בלי חיוב&quot;</b> בדף הבניין (סופר-אדמין).</span>
         </Link>
 
-        {error && <div role="alert" style={{ padding: "12px", borderRadius: "8px", background: "#ef444418", border: "1px solid #ef444430", fontSize: "13px", color: "var(--red)" }}>{error}</div>}
-        {success && <div role="status" style={{ padding: "12px", borderRadius: "8px", background: "#22c55e18", border: "1px solid #22c55e30", fontSize: "13px", color: "var(--green)", textAlign: "center" }}>עודכן בהצלחה</div>}
+        {error && <div role="alert" style={{ padding: "12px", borderRadius: "12px", background: "var(--red-soft)", border: "1px solid var(--red-line)", fontSize: "13px", color: "var(--red)" }}>{error}</div>}
+        {success && <div role="status" style={{ padding: "12px", borderRadius: "12px", background: "var(--green-soft)", border: "1px solid var(--green-line)", fontSize: "13px", color: "var(--green)", textAlign: "center" }}>עודכן בהצלחה</div>}
 
         <button type="submit" disabled={loading} style={{
-          padding: "14px", borderRadius: "10px", border: "none",
-          background: loading ? "var(--border)" : "var(--text)",
-          color: loading ? "var(--text-3)" : "var(--bg)",
+          padding: "14px", borderRadius: "var(--pill)", border: "none",
+          background: loading ? "var(--border)" : "var(--brand)",
+          color: loading ? "var(--text-3)" : "#FFFFFF",
           fontSize: "15px", fontWeight: "700", cursor: loading ? "not-allowed" : "pointer",
           display: "flex", alignItems: "center", justifyContent: "center", gap: "10px",
         }}>

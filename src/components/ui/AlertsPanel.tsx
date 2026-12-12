@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, XCircle, AlertTriangle, ChevronLeft, BadgeCheck, Receipt, Briefcase } from "lucide-react";
+import { Clock, XCircle, AlertTriangle, ChevronLeft, BadgeCheck, Receipt, Briefcase } from "@/components/icons";
 
 interface Props {
   /** null — המונים לא נטענו (שני הסוגים שלהם לא ידועים). */
@@ -20,14 +20,14 @@ export const ALERTS_MISSING_PREFIX = "לא נטען כרגע:";
 export default function AlertsPanel({ stats, extra }: Props) {
   const known = (v: number | null | undefined) => (v === null ? null : v ?? 0);
   const rows = [
-    { value: stats ? stats.pending_approvals ?? 0 : null, icon:Clock,         label:"דיירים ממתינים לאישור",      href:"/tenants",   color:"#eab308" },
-    { value: known(extra?.pendingReports),               icon:Receipt,       label:"דיווחי תשלום ממתינים לוועד", href:"/debt",      color:"#eab308" },
-    { value: known(extra?.supplierQueue),                icon:BadgeCheck,    label:"ספקים ממתינים לאימות",       href:"/suppliers", color:"#3b82f6" },
+    { value: stats ? stats.pending_approvals ?? 0 : null, icon:Clock,         label:"דיירים ממתינים לאישור",      href:"/tenants",   color:"var(--yellow)" },
+    { value: known(extra?.pendingReports),               icon:Receipt,       label:"דיווחי תשלום ממתינים לוועד", href:"/debt",      color:"var(--yellow)" },
+    { value: known(extra?.supplierQueue),                icon:BadgeCheck,    label:"ספקים ממתינים לאימות",       href:"/suppliers", color:"var(--brand)" },
     // bloc COMPANY-1: שורות רק כשהקורא מעביר אותן (undefined — לא חלק מהלוח שלו; null — לא נטען).
-    ...(extra?.companiesPending !== undefined ? [{ value: known(extra.companiesPending), icon:Briefcase, label:"חברות ניהול ממתינות לאישור", href:"/management-companies", color:"#f59e0b" }] : []),
-    ...(extra?.linkRequests !== undefined ? [{ value: known(extra.linkRequests), icon:Briefcase, label:"בקשות לנהל בניין בלי ועד", href:"/management-companies#links", color:"#f59e0b" }] : []),
-    { value: known(extra?.declined30),                   icon:XCircle,       label:"סליקות שנדחו (30 יום)",      href:"/money",     color:"#ef4444" },
-    { value: stats ? stats.open_tickets ?? 0 : null,     icon:AlertTriangle, label:"תקלות פתוחות",               href:"/tickets",   color:"#ef4444" },
+    ...(extra?.companiesPending !== undefined ? [{ value: known(extra.companiesPending), icon:Briefcase, label:"חברות ניהול ממתינות לאישור", href:"/management-companies", color:"var(--yellow)" }] : []),
+    ...(extra?.linkRequests !== undefined ? [{ value: known(extra.linkRequests), icon:Briefcase, label:"בקשות לנהל בניין בלי ועד", href:"/management-companies#links", color:"var(--yellow)" }] : []),
+    { value: known(extra?.declined30),                   icon:XCircle,       label:"סליקות שנדחו (30 יום)",      href:"/money",     color:"var(--red)" },
+    { value: stats ? stats.open_tickets ?? 0 : null,     icon:AlertTriangle, label:"תקלות פתוחות",               href:"/tickets",   color:"var(--red)" },
   ];
   const alerts = rows.filter(a => (a.value ?? 0) > 0);
   const missing = rows.filter(a => a.value === null).map(a => a.label);
@@ -55,11 +55,11 @@ export default function AlertsPanel({ stats, extra }: Props) {
           {alerts.map(a => (
             <Link key={a.label} href={a.href} style={{
               display: "flex", alignItems: "center", gap: "14px",
-              padding: "14px", borderRadius: "10px",
-              background: "var(--surface)", border: `1px solid ${a.color}30`,
+              padding: "12px 14px", borderRadius: "20px",
+              background: "var(--surface)", border: `1px solid color-mix(in srgb, ${a.color} 19%, transparent)`,
               textDecoration: "none", transition: "border-color .15s",
             }}>
-              <div style={{ width: "36px", height: "36px", borderRadius: "9px", background: a.color+"18", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: `color-mix(in srgb, ${a.color} 9%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 <a.icon size={18} color={a.color} />
               </div>
               <div style={{ flex: 1 }}>

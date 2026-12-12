@@ -11,7 +11,7 @@
 // BuildingPlanView — התצוגה בלבד (props → markup), כדי שהבדיקה תרנדר כל מצב בשרת (בפאנל אין happy-dom).
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Gift, History, RefreshCw } from "lucide-react";
+import { Gift, History, RefreshCw } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn, inputStyle } from "./panelKit";
 import { planLabel } from "@/lib/plans";
 import {
@@ -126,7 +126,7 @@ function Timeline({ history }: { history: PlanHistory }) {
       </div>
       <ol style={{ display: "flex", flexDirection: "column", gap: "10px", listStyle: "none", padding: 0, margin: 0 }}>
         {events.slice(0, 4).map((e, i) => (
-          <li key={`${e.at}-${i}`} data-plan-event={e.kind} style={{ borderInlineStart: `2px solid ${e.kind === "ended" ? "#f9731666" : "var(--border-2)"}`, paddingInlineStart: "10px" }}>
+          <li key={`${e.at}-${i}`} data-plan-event={e.kind} style={{ borderInlineStart: `2px solid ${e.kind === "ended" ? "var(--orange-line)" : "var(--border-2)"}`, paddingInlineStart: "10px" }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px", alignItems: "baseline" }}>
               <b style={{ fontSize: "14px", color: "var(--text)" }}>{EVENT_LABEL[e.kind]}{e.plan && e.kind !== "ended" ? ` · ${planLabel(e.plan)}` : ""}</b>
               {e.who && <bdi dir="ltr" style={{ fontSize: "12.5px", color: "var(--text-2)" }}>{e.who}</bdi>}
@@ -152,7 +152,7 @@ function GrantForm({ p, documenting, dated }: { p: BuildingPlanViewProps; docume
           const on = p.plan === o.value;
           return (
             <button key={o.value} type="button" role="radio" aria-checked={on} data-plan-option={o.value} onClick={() => p.onPlan?.(o.value)} disabled={busy}
-              style={{ minHeight: "58px", padding: "8px 10px", borderRadius: "10px", border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "#3b82f61f" : "var(--card)", textAlign: "right", color: "var(--text)", cursor: busy ? "default" : "pointer" }}>
+              style={{ minHeight: "58px", padding: "8px 10px", borderRadius: "var(--pill)", border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "var(--brand-soft)" : "var(--card)", textAlign: "right", color: "var(--text)", cursor: busy ? "default" : "pointer" }}>
               <span style={{ display: "block", fontSize: "15px", fontWeight: 700, color: on ? "var(--blue)" : "var(--text)" }}>{o.label}</span>
               <span style={{ display: "block", fontSize: "12px", color: "var(--text-3)", marginTop: "2px" }}>במקום ₪{o.price} לחודש</span>
             </button>
@@ -166,7 +166,7 @@ function GrantForm({ p, documenting, dated }: { p: BuildingPlanViewProps; docume
           aria-describedby={p.reasonError ? "plan-reason-error" : undefined} style={inputStyle} />
       </label>
       {p.reasonError && <p id="plan-reason-error" role="alert" data-plan-reason-error="" style={{ fontSize: "13.5px", color: "var(--red)" }}>{p.reasonError}</p>}
-      <button type="submit" disabled={busy || !reasonOk} data-plan-grant="" style={solidOn(!busy && reasonOk, dated ? "#d97706" : "var(--blue)")}>
+      <button type="submit" disabled={busy || !reasonOk} data-plan-grant="" style={solidOn(!busy && reasonOk, dated ? "var(--yellow)" : "var(--blue)")}>
         <Gift size={16} aria-hidden />
         {p.busy === "grant" ? "מעניקים…"
           : dated ? `הענקת ${label} בלי חיוב — בלי תאריך סיום`
@@ -190,14 +190,14 @@ function EndConfirm({ p }: { p: BuildingPlanViewProps }) {
   return (
     <div role="alertdialog" aria-labelledby="plan-end-title" aria-describedby="plan-end-body" data-plan-end-confirm=""
       onKeyDown={(e) => { if (escapeCloses(e.key, busy)) { e.stopPropagation(); p.onCloseEnd?.(); } }}
-      style={{ ...box, background: "var(--card)", borderColor: "#f9731655" }}>
+      style={{ ...box, background: "var(--card)", borderColor: "var(--orange-line)" }}>
       <div id="plan-end-title" style={{ fontSize: "15px", fontWeight: 700, color: "var(--text)" }}>לסיים את מסלול {label}?</div>
       <p id="plan-end-body" style={muted}>
         הבניין יחזור מיד ל&quot;ללא מסלול&quot;: היכולות של {label} ייסגרו לוועד ולדיירים. אין כאן חיוב או החזר — המסלול ניתן בלי
         תשלום. אפשר להעניק שוב אחר כך.
       </p>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-        <button type="button" ref={goRef} onClick={p.onEnd} disabled={busy} data-plan-end-go="" style={{ ...solidOn(!busy, "#ef4444"), flex: "1 1 160px" }}>
+        <button type="button" ref={goRef} onClick={p.onEnd} disabled={busy} data-plan-end-go="" style={{ ...solidOn(!busy, "var(--red)"), flex: "1 1 160px" }}>
           {p.busy === "end_grant" ? "מסיימים…" : "סיום המסלול"}
         </button>
         <button type="button" onClick={p.onCloseEnd} disabled={busy} data-plan-end-cancel="" style={{ ...ghostBtn, flex: "0 1 110px", minHeight: "48px" }}>ביטול</button>
@@ -233,7 +233,7 @@ export function BuildingPlanView(p: BuildingPlanViewProps) {
     <section className="card" aria-labelledby="plan-card-title" data-plan-card="" data-plan-mode={mode}
       style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "14px" }}>
       <header style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-        <span aria-hidden style={{ width: "34px", height: "34px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", background: "#3b82f618", color: "var(--blue)", flexShrink: 0 }}>
+        <span aria-hidden style={{ width: "34px", height: "34px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--brand-soft)", color: "var(--blue)", flexShrink: 0 }}>
           <Gift size={17} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -262,7 +262,7 @@ export function BuildingPlanView(p: BuildingPlanViewProps) {
           {grantVisible && <GrantForm p={p} documenting={mode === "undocumented" && p.plan === p.info.plan} dated={mode === "dated"} />}
           {endable && !p.confirmEnd && (
             <button type="button" ref={endRef} onClick={p.onOpenEnd} disabled={!!p.busy} data-plan-end=""
-              style={{ ...ghostBtn, minHeight: "48px", color: "#ef4444", borderColor: "#ef444455", alignSelf: "stretch" }}>
+              style={{ ...ghostBtn, minHeight: "48px", color: "var(--red)", borderColor: "var(--red-line)", alignSelf: "stretch" }}>
               סיום המסלול המוענק
             </button>
           )}

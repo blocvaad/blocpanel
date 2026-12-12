@@ -5,7 +5,7 @@
 // חלק שלא נטען — "לא נטען", אף פעם 0 או "אין"; רענון שנכשל כשיש לוח על המסך — אומרים שהוא לא רוענן (review #15).
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Building2, Clock, RefreshCw, Sparkles, Star, Users } from "lucide-react";
+import { AlertTriangle, Building2, Clock, RefreshCw, Sparkles, Star, Users } from "@/components/icons";
 import { agoLabel } from "@/lib/ops";
 import {
   activityLine, checkoutLabel, dayLabel, FAILED_LABEL, progressMissingLabel, progressPct, SKIPPED_LABEL, STATE_BADGE, STATE_FILTERS,
@@ -64,7 +64,7 @@ export function feedbackLine(f: NewBuildingCard["feedback"]): string {
 function Card({ b, now }: { b: NewBuildingCard; now: number }) {
   const pct = progressPct(b.progress);
   return (
-    <li className="card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10, borderInlineStart: b.state === "quiet" ? "4px solid var(--yellow)" : undefined }} data-nb-card={b.id} data-nb-state={b.state}>
+    <li className="card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10, background: b.state === "quiet" ? "var(--yellow-soft)" : undefined, borderColor: b.state === "quiet" ? "var(--yellow-line)" : undefined }} data-nb-card={b.id} data-nb-state={b.state}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
         <div style={{ minWidth: 0 }}>
           <Link href={`/buildings/${encodeURIComponent(b.id)}`} style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", textDecoration: "none" }} data-nb-name="">{b.name}</Link>
@@ -131,7 +131,7 @@ export function NewBuildingsBoardView({ data, loadError, loading, now, filter, o
         </button>
       </div>
 
-      {loadError && !data && <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "#ef444440" }} data-nb-load-error="">{loadError}</div>}
+      {loadError && !data && <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "var(--red-line)" }} data-nb-load-error="">{loadError}</div>}
       {loadError && data && (
         <div role="status" className="card-sm" style={{ padding: "8px 12px", fontSize: 13, color: "var(--yellow)", display: "flex", gap: 6, alignItems: "center" }} data-nb-stale="">
           <AlertTriangle size={14} />{`הלוח לא רוענן (${loadError}). מה שמוצג — מהטעינה הקודמת${snap ? `, ${agoLabel(snap.generatedAt, now)}` : ""}.`}

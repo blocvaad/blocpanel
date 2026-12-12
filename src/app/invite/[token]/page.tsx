@@ -15,11 +15,9 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div dir="rtl" style={{ minHeight: "100dvh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
       <div style={{ width: "100%", maxWidth: "400px" }}>
         <div style={{ textAlign: "center", marginBottom: "28px" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/panel-logo.svg" alt="" width={40} height={40} style={{ borderRadius: "10px", display: "block" }} />
-            <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text)" }}>blocpanel</span>
-          </div>
+          {/* panel 65: רק ה-P, כמו במסך הכניסה */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-panel-192.png" alt="פאנל הניהול" width={72} height={72} style={{ borderRadius: "50%", display: "block", margin: "0 auto", border: "1px solid var(--border)" }} data-panel-logo="" />
         </div>
         {children}
       </div>

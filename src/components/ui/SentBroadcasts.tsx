@@ -9,7 +9,7 @@
 //   • מחיקה — סופר-אדמין, עם ההתראות שהובילו אליה.
 // גם הודעות שנשלחו לפני העדכון (בלי מזהה שידור) מופיעות ומנוהלות — מקובצות לפי כותרת וזמן שליחה.
 import { useState } from "react";
-import { EyeOff, Pencil, Calendar, Trash2, ChevronDown, RefreshCw } from "lucide-react";
+import { EyeOff, Pencil, Calendar, Trash2, ChevronDown, RefreshCw } from "@/components/icons";
 import { ilDateTime } from "@/lib/committee";
 import {
   DEFAULT_DURATION, buildingsText, inBuildingsText, expiryFor, expiryShort, expiryText, priorityColor, priorityLabel, readersText,
@@ -67,8 +67,8 @@ const STATE: Record<Sent["state"], { label: string; cls: string }> = {
   partial: { label: "מוצגת בחלק מהבניינים", cls: "badge-yellow" },
   ended: { label: "הסתיימה", cls: "badge-muted" },
 };
-/** badge-muted של הפאנל (#52525b על #18181b) כמעט לא נקרא — כאן בניגודיות קריאה. */
-const muted: React.CSSProperties = { color: "var(--text-2)", background: "#52525b40" };
+/** badge-muted של הפאנל (var(--text-3) על var(--card)) כמעט לא נקרא: כאן בניגודיות קריאה. */
+const muted: React.CSSProperties = { color: "var(--text-2)", background: "var(--border-2)" };
 
 function SentCard({ x, manage, canDelete, ack, onAct }: { x: Sent; manage: boolean; canDelete: boolean; ack: boolean; onAct: (m: Mode) => void }) {
   const [more, setMore] = useState(false);
@@ -79,7 +79,7 @@ function SentCard({ x, manage, canDelete, ack, onAct }: { x: Sent; manage: boole
     <article className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", opacity: ended ? 0.85 : 1 }} data-sent={x.key}>
       <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
         <span className={`badge ${STATE[x.state].cls}`} style={x.state === "ended" ? muted : undefined} data-sent-state={x.state}>{STATE[x.state].label}</span>
-        <span className="badge" style={{ background: `${priorityColor(x.priority)}1f`, color: priorityColor(x.priority) }}>{priorityLabel(x.priority)}</span>
+        <span className="badge" style={{ background: `color-mix(in srgb, ${priorityColor(x.priority)} 12%, transparent)`, color: priorityColor(x.priority) }}>{priorityLabel(x.priority)}</span>
         {x.isPinned && <span className="badge badge-blue">מוצמדת</span>}
         {x.requiresAck && <span className="badge badge-blue">בקשת אישור קריאה</span>}
       </div>
@@ -111,7 +111,7 @@ function SentCard({ x, manage, canDelete, ack, onAct }: { x: Sent; manage: boole
           <summary style={{ minHeight: "44px", display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "14px", fontWeight: 600, color: "var(--text-2)", listStyle: "none" }}>
             <ChevronDown size={16} />לפי בניין ({x.buildings.length})
           </summary>
-          <ul style={{ listStyle: "none", border: "1px solid var(--border)", borderRadius: "10px" }} data-sent-buildings="">
+          <ul style={{ listStyle: "none", border: "1px solid var(--border)", borderRadius: "16px" }} data-sent-buildings="">
             {x.buildings.map((b) => (
               <li key={b.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderBottom: "1px solid var(--border)", fontSize: "14px" }}>
                 <span style={{ flex: 1, minWidth: 0, color: "var(--text)" }}>{b.name}</span>
@@ -130,7 +130,7 @@ function SentCard({ x, manage, canDelete, ack, onAct }: { x: Sent; manage: boole
 
       {manage && (
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          {!ended && <button type="button" style={{ ...ghostBtn, borderColor: "#ef444455", color: "#fca5a5" }} onClick={() => onAct("end")} data-sent-action="end"><EyeOff size={16} />הורדה עכשיו</button>}
+          {!ended && <button type="button" style={{ ...ghostBtn, borderColor: "var(--red-line)", color: "var(--red)" }} onClick={() => onAct("end")} data-sent-action="end"><EyeOff size={16} />הורדה עכשיו</button>}
           <button type="button" style={ghostBtn} onClick={() => onAct("expiry")} data-sent-action="expiry"><Calendar size={16} />{ended ? "הצגה מחדש" : "שינוי תוקף"}</button>
           <button type="button" style={ghostBtn} onClick={() => onAct("edit")} data-sent-action="edit"><Pencil size={16} />עריכה</button>
           {canDelete && <button type="button" style={{ ...ghostBtn, color: "var(--text-2)" }} onClick={() => onAct("delete")} data-sent-action="delete"><Trash2 size={16} />מחיקה</button>}
@@ -142,7 +142,7 @@ function SentCard({ x, manage, canDelete, ack, onAct }: { x: Sent; manage: boole
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 12px" }}>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "12px", padding: "8px 12px" }}>
       <dt style={{ fontSize: "12.5px", color: "var(--text-2)" }}>{label}</dt>
       <dd style={{ fontSize: "14.5px", fontWeight: 600, color: "var(--text)", marginTop: "2px", overflowWrap: "anywhere" }}>{value}</dd>
     </div>
@@ -185,7 +185,7 @@ function EndModal({ x, onClose, onDone }: { x: Sent; onClose: () => void; onDone
         &quot;{x.title}&quot; תרד מיד מהמסך של הדיירים {where}. היא תישאר כאן, ב&quot;הסתיימו&quot;, ואפשר להציג אותה מחדש.
       </p>
       {a.error && <ApiErrorBanner error={a.error} login={a.login} />}
-      <Buttons name="end" busy={a.busy} onCancel={onClose} okLabel="הורדה עכשיו" okColor="#ef4444"
+      <Buttons name="end" busy={a.busy} onCancel={onClose} okLabel="הורדה עכשיו" okColor="var(--red)"
         onOk={() => void a.run("PATCH", { action: "end", ...targetOf(x) }, `"${x.title}" ירדה מכל הבניינים.`)} />
     </Modal>
   );
@@ -221,7 +221,7 @@ function EditModal({ x, ack: ackKnown, onClose, onDone }: { x: Sent; ack: boolea
       <Toggle name="edit-pinned" checked={pinned} onChange={setPinned} label="הצמדה לראש הרשימה" />
       {ackKnown && <Toggle name="edit-ack" checked={ack} onChange={setAck} label="בקשת אישור קריאה" />}
       {a.error && <ApiErrorBanner error={a.error} login={a.login} />}
-      <Buttons name="edit" busy={a.busy} onCancel={onClose} okLabel="שמירה" okColor="var(--text)" okFg="var(--bg)" disabled={empty || !Object.keys(changes).length}
+      <Buttons name="edit" busy={a.busy} onCancel={onClose} okLabel="שמירה" okColor="var(--brand)" okFg="#FFFFFF" disabled={empty || !Object.keys(changes).length}
         onOk={() => void a.run("PATCH", { action: "update", ...targetOf(x), ...changes }, "השינויים נשמרו.")} />
     </Modal>
   );
@@ -242,7 +242,7 @@ function ExpiryModal({ x, onClose, onDone }: { x: Sent; onClose: () => void; onD
       </p>
       <DurationPicker value={duration} date={date} keepNone={keepNone} onChange={(d) => { setDuration(d); setKeepNone(false); }} onDate={setDate} onKeepNone={setKeepNone} />
       {a.error && <ApiErrorBanner error={a.error} login={a.login} />}
-      <Buttons name="expiry" busy={a.busy} onCancel={onClose} okLabel={ended ? "הצגה מחדש" : "שמירה"} okColor="var(--text)" okFg="var(--bg)" disabled={!ready}
+      <Buttons name="expiry" busy={a.busy} onCancel={onClose} okLabel={ended ? "הצגה מחדש" : "שמירה"} okColor="var(--brand)" okFg="#FFFFFF" disabled={!ready}
         onOk={() => void a.run("PATCH", { action: "update", ...targetOf(x), duration, ...(duration === "date" ? { date } : {}) },
           end ? `"${x.title}" מוצגת עד ${ilDateTime(end)}.` : `"${x.title}" מוצגת בלי תאריך סיום.`)} />
     </Modal>
@@ -263,7 +263,7 @@ function DeleteModal({ x, onClose, onDone }: { x: Sent; onClose: () => void; onD
         מחיקה סופית
       </label>
       {a.error && <ApiErrorBanner error={a.error} login={a.login} />}
-      <Buttons name="delete" busy={a.busy} onCancel={onClose} okLabel="מחיקה" okColor="#ef4444" disabled={!sure}
+      <Buttons name="delete" busy={a.busy} onCancel={onClose} okLabel="מחיקה" okColor="var(--red)" disabled={!sure}
         onOk={() => void a.run("DELETE", { ...targetOf(x), confirm: true }, `"${x.title}" נמחקה.`)} />
     </Modal>
   );

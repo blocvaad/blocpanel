@@ -7,7 +7,7 @@
 // חלק שלא נטען — "לא נטען", אף פעם "תקין" או 0.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, BookOpen, CheckCircle2, Clock, DatabaseBackup, ListChecks, RefreshCw, ShieldAlert, X } from "lucide-react";
+import { Activity, AlertTriangle, BookOpen, CheckCircle2, Clock, DatabaseBackup, ListChecks, RefreshCw, ShieldAlert, X } from "@/components/icons";
 import {
   agoLabel, bytesLabel, LEVEL_COLOR, LEVEL_LABEL, METHOD_LABEL, RESULT_LABEL, STATUS_LABEL, yesterdayIL,
   type Incident, type IncidentUpdate, type OpsItem, type OpsLevel, type OpsResponse,
@@ -113,11 +113,11 @@ export function OpsBoardView({ data, loadError, loading, now, onRefresh, onSheet
       </div>
 
       {loadError && !data && (
-        <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "#ef444440" }} data-ops-load-error="">{loadError}</div>
+        <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "var(--red-line)" }} data-ops-load-error="">{loadError}</div>
       )}
 
       {data && (
-        <div className="card" style={{ padding: "16px 18px", borderInlineStart: `4px solid ${LEVEL_COLOR[snap?.overall ?? "unknown"]}` }} data-ops-overall={snap?.overall ?? "unknown"}>
+        <div className="card" style={{ padding: "16px 18px", background: `color-mix(in srgb, ${LEVEL_COLOR[snap?.overall ?? "unknown"]} 7%, var(--card))`, borderColor: `color-mix(in srgb, ${LEVEL_COLOR[snap?.overall ?? "unknown"]} 35%, transparent)` }} data-ops-overall={snap?.overall ?? "unknown"}>
           {snap ? (
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               {snap.overall === "ok" ? <CheckCircle2 size={22} color="var(--green)" /> : <AlertTriangle size={22} color={LEVEL_COLOR[snap.overall]} />}

@@ -1,7 +1,7 @@
 "use client";
 // פיד חי — משיכה מ-/api/live כל 15 שניות (לא Realtime עם anon; ראה lib/liveEvents).
 import { useState, useRef, useCallback } from "react";
-import { Users, Wrench, Bell, RefreshCw, Wifi, WifiOff, Receipt, BadgeCheck } from "lucide-react";
+import { Users, Wrench, Bell, RefreshCw, Wifi, WifiOff, Receipt, BadgeCheck } from "@/components/icons";
 import Link from "next/link";
 import { usePoll } from "@/hooks/usePoll";
 import { mergeLiveEvents, LIVE_POLL_MS, type LiveEvent } from "@/lib/liveEvents";
@@ -13,11 +13,11 @@ interface Stats { pending_approvals: number | null; open_tickets: number | null;
 export const LIVE_PARTIAL_TEXT = "חלק מהנתונים לא נטענו מ-bloc. מה שמסומן בקו (—) לא ידוע כרגע, ואירועים שחסרו יגיעו בעדכון הבא.";
 
 const TYPE_STYLE: Record<string, { bg: string; color: string; icon: string }> = {
-  new_tenant:       { bg: "#3b82f618", color: "#3b82f6", icon: "👤" },
-  urgent_ticket:    { bg: "#ef444418", color: "#ef4444", icon: "🚨" },
-  new_ticket:       { bg: "#eab30818", color: "#eab308", icon: "🔧" },
-  declined_payment: { bg: "#ef444418", color: "#ef4444", icon: "💳" },
-  webhook_error:    { bg: "#ef444418", color: "#ef4444", icon: "⚠️" },
+  new_tenant:       { bg: "var(--brand-soft)", color: "var(--brand)", icon: "👤" },
+  urgent_ticket:    { bg: "var(--red-soft)", color: "var(--red)", icon: "🚨" },
+  new_ticket:       { bg: "var(--yellow-soft)", color: "var(--yellow)", icon: "🔧" },
+  declined_payment: { bg: "var(--red-soft)", color: "var(--red)", icon: "💳" },
+  webhook_error:    { bg: "var(--red-soft)", color: "var(--red)", icon: "⚠️" },
 };
 
 function ago(iso: string) {
@@ -70,10 +70,10 @@ export type LiveDashboardViewProps = {
 /** התצוגה בלי state — נבדקת ברינדור לשרת (בפאנל אין happy-dom). */
 export function LiveDashboardView({ stats, events, lastOk, failed, partial, onRefresh }: LiveDashboardViewProps) {
   const tiles = [
-    { label: "דיירים ממתינים", value: stats?.pending_approvals, icon: Users, color: "var(--yellow)", border: "#eab30840", href: "/tenants" },
-    { label: "תקלות פתוחות", value: stats?.open_tickets, icon: Wrench, color: "var(--red)", border: "#ef444440", href: "/tickets" },
-    { label: "דיווחים לוועד", value: stats?.pending_reports, icon: Receipt, color: "var(--yellow)", border: "#eab30840", href: "/debt" },
-    { label: "ספקים לאימות", value: stats?.supplier_queue, icon: BadgeCheck, color: "var(--blue)", border: "#3b82f640", href: "/suppliers" },
+    { label: "דיירים ממתינים", value: stats?.pending_approvals, icon: Users, color: "var(--yellow)", border: "var(--yellow-line)", href: "/tenants" },
+    { label: "תקלות פתוחות", value: stats?.open_tickets, icon: Wrench, color: "var(--red)", border: "var(--red-line)", href: "/tickets" },
+    { label: "דיווחים לוועד", value: stats?.pending_reports, icon: Receipt, color: "var(--yellow)", border: "var(--yellow-line)", href: "/debt" },
+    { label: "ספקים לאימות", value: stats?.supplier_queue, icon: BadgeCheck, color: "var(--blue)", border: "var(--brand-line)", href: "/suppliers" },
   ];
 
   return (
@@ -87,14 +87,14 @@ export function LiveDashboardView({ stats, events, lastOk, failed, partial, onRe
         </div>
         <button onClick={onRefresh} style={{
           display: "flex", alignItems: "center", gap: "6px", background: "none", border: "1px solid var(--border)",
-          borderRadius: "6px", padding: "6px 10px", fontSize: "12px", color: "var(--text-3)", cursor: "pointer",
+          borderRadius: "var(--pill)", padding: "6px 10px", fontSize: "12px", color: "var(--text-3)", cursor: "pointer",
         }}>
           <RefreshCw size={12} />רענן
         </button>
       </div>
 
       {partial && !failed && (
-        <div role="status" data-live-partial="" className="card" style={{ padding: "10px 14px", fontSize: "12px", color: "var(--red)", borderColor: "#ef444440" }}>
+        <div role="status" data-live-partial="" className="card" style={{ padding: "10px 14px", fontSize: "12px", color: "var(--red)", borderColor: "var(--red-line)" }}>
           {LIVE_PARTIAL_TEXT}
         </div>
       )}
@@ -133,10 +133,10 @@ export function LiveDashboardView({ stats, events, lastOk, failed, partial, onRe
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             {events.map((ev) => {
-              const st = TYPE_STYLE[ev.type] ?? { bg: "#52525b18", color: "#52525b", icon: "•" };
+              const st = TYPE_STYLE[ev.type] ?? { bg: "var(--surface)", color: "var(--text-3)", icon: "•" };
               return (
                 <Link key={ev.id} href={ev.href} style={{ textDecoration: "none" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "8px", background: st.bg, border: `1px solid ${st.color}20` }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "12px", background: st.bg, border: `1px solid color-mix(in srgb, ${st.color} 13%, transparent)` }}>
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{st.icon}</span>
                     <span style={{ flex: 1, fontSize: "13px", color: "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ev.message}</span>
                     <span style={{ fontSize: "11px", color: "var(--text-3)", fontFamily: "var(--mono)", flexShrink: 0 }}>{ago(ev.at)}</span>

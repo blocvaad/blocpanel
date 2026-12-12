@@ -174,7 +174,8 @@ describe("one report", () => {
   it("what happened shows by the button (the head of a long page is off the phone screen); already checked by someone else is a warning, and the note stays", () => {
     const ok = d({ done: "הדיווח סומן כנבדק." });
     expect(ok.indexOf("הדיווח סומן כנבדק.")).toBeGreaterThan(ok.indexOf("data-dm-review-go"));
-    const warns = (h: string) => h.split("#eab308").length;
+    // panel 65: the warning is drawn in the yellow of the new tokens
+    const warns = (h: string) => h.split("var(--yellow").length;
     // as it is after the reload: the report is checked (by the colleague), the form is gone — the note that was not saved is shown
     const checked = { ...report, status: "reviewed" as const, reviewed_at: "2026-11-22T11:00:00Z" };
     const already = d({ report: checked, done: ALREADY_CHECKED_TEXT, note: "דיברנו עם הוועד" });

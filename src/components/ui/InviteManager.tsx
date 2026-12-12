@@ -3,7 +3,7 @@
 // שם, מייל ותפקיד (מנהל / תמיכה / צפייה) → קוד אישור (step-up) → קישור של 72 שעות: נשלח במייל ומוצג כאן פעם אחת להעתקה.
 // מתחת — ההזמנות האחרונות ומצבן, וביטול של הזמנה פתוחה. סופר-אדמין לא מוזמן בקישור: מקדמים איש צוות קיים ברשימה.
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Send } from "lucide-react";
+import { Copy, Send } from "@/components/icons";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
 import { ROLE_LABELS, isPanelRole } from "@/lib/permissions";
 import { Banner, ghostBtn, solidBtn, inputStyle, fieldLabel } from "@/components/ui/panelKit";
@@ -99,7 +99,7 @@ export default function InviteManager() {
           <p style={{ fontSize: "14px", color: "var(--text)" }}>
             {link.emailed ? "ההזמנה נשלחה במייל." : "המייל לא נשלח, אז העבירו את הקישור בעצמכם."} הקישור תקף עד {when(link.until)} ומשמש פעם אחת. הוא מוצג רק עכשיו.
           </p>
-          <code dir="ltr" style={{ fontSize: "12.5px", wordBreak: "break-all", background: "var(--surface)", padding: "8px 10px", borderRadius: "8px" }}>{link.url}</code>
+          <code dir="ltr" style={{ fontSize: "12.5px", wordBreak: "break-all", background: "var(--surface)", padding: "8px 10px", borderRadius: "12px" }}>{link.url}</code>
           <button type="button" onClick={() => void copy()} style={{ ...ghostBtn, alignSelf: "flex-start" }} data-invite-copy=""><Copy size={14} /> {copied ? "הועתק" : "העתקת הקישור"}</button>
         </div>
       )}

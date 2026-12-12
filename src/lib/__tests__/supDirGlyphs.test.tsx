@@ -65,7 +65,7 @@ describe("where it is used", () => {
     for (const f of ["src/components/ui/PersonView.tsx", "src/components/ui/CompanyCard.tsx", "src/app/(panel)/committee/page.tsx"]) {
       const src = read(f);
       expect([f, /<ContactSquare kind="call" size=\{\d+\} \/>/.test(src)]).toEqual([f, true]);
-      expect([f, /\bPhone\b[,} ]/.test(src.split("\n").filter((l) => l.includes("lucide-react")).join("\n"))]).toEqual([f, false]);
+      expect([f, /\bPhone\b[,} ]/.test(src.split("\n").filter((l) => l.includes("lucide-react") || l.includes("@/components/icons")).join("\n"))]).toEqual([f, false]);
     }
     for (const f of ["src/components/ads/studio/AdPreview.tsx", "src/components/ads/studio/CtaEditor.tsx"]) {
       expect([f, read(f).includes("MessageCircle")]).toEqual([f, false]);

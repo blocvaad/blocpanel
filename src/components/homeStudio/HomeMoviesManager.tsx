@@ -6,7 +6,7 @@
 //   • צופה רואה בלי עריכה. קריאה שנכשלה — במשפט עם "נסו שוב", אף פעם לא "אין סרטים"; לפני SQL 278 — אומר את זה.
 //   • תשובה לא ברורה לשמירה — רק רענון (bloc מחזיק סרט אחד ליום, אבל לא שולחים שוב בעיוורון).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, RefreshCw, Pencil, Trash2 } from "lucide-react";
+import { Plus, RefreshCw, Pencil, Trash2 } from "@/components/icons";
 import { Section, Modal, Banner, Tag, ghostBtn, solidBtn, fieldLabel, inputStyle, textareaStyle } from "@/components/ui/panelKit";
 import { readAdsAnswer, connectionFailure, type AdsResult } from "@/lib/adsUi";
 import { addDaysKey, ilTodayKey } from "@/lib/broadcasts";

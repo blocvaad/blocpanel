@@ -2,7 +2,7 @@
 // ספקים ואימות — תור בקשות אימות, ודירוג ומחלוקות לכל ספק.
 // PANEL-PAY א2 (החלטות 368–369): אימות / דחייה / הסרת אימות רצים ב-bloc, עם קוד אישור (components/ui/SupplierVerifyCard).
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import { DisputesFailedNotice } from "@/components/ui/SupplierDisputes";
 import SupplierVerifyCard, { type Supplier } from "@/components/ui/SupplierVerifyCard";
 import StaffNotes from "@/components/ui/StaffNotes";
@@ -61,7 +61,7 @@ export default function SuppliersPage() {
             {counts.pending ?? 0} ממתינים לאימות · {counts.verified ?? 0} מאומתים · {rows.length} סה״כ
           </p>}
         </div>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
+        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
           <RefreshCw size={14} /> רענון
         </button>
       </div>
@@ -75,11 +75,11 @@ export default function SuppliersPage() {
           ))}
         </div>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש שם / תחום / טלפון"
-          style={{ flex: 1, minWidth: "160px", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" }} />
+          style={{ flex: 1, minWidth: "160px", padding: "8px 12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" }} />
       </div>
 
       {done && (
-        <div role="status" data-suppliers-done="" style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "10px", fontSize: "14px", lineHeight: 1.6, background: "#22c55e14", border: "1px solid #22c55e40", color: "var(--text)" }}>
+        <div role="status" data-suppliers-done="" style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "16px", fontSize: "14px", lineHeight: 1.6, background: "var(--green-soft)", border: "1px solid var(--green-line)", color: "var(--text)" }}>
           <span style={{ flex: 1 }}>{done}</span>
           <button type="button" onClick={() => setDone(null)} aria-label="סגירה" style={{ background: "none", border: "none", color: "var(--text-2)", minWidth: "44px", minHeight: "44px" }}>סגירה</button>
         </div>
@@ -91,7 +91,7 @@ export default function SuppliersPage() {
 
       {focusId && (
         <button type="button" onClick={() => setFocusId(null)} data-suppliers-show-all=""
-          style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "10px", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px" }}>
+          style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px" }}>
           מוצג ספק אחד מהחיפוש. הצגת כל הספקים
         </button>
       )}

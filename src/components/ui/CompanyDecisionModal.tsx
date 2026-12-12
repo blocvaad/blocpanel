@@ -196,7 +196,7 @@ export default function CompanyDecisionModal({ company, action, exception, onClo
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
         <button type="button" onClick={onClose} disabled={busy} style={{ ...ghostBtn, flex: 1, minHeight: "48px" }}>סגירה</button>
         <button type="button" onClick={submit} disabled={!ready} data-decision-submit={action}
-          style={{ ...solidBtn(copy.tone === "danger" ? "#ef4444" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
+          style={{ ...solidBtn(copy.tone === "danger" ? "var(--red)" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
           {busy ? "שולחים…" : ex ? (sentTo === null ? "שליחת קוד למייל" : "אישור החברה") : copy.submit}
         </button>
       </div>

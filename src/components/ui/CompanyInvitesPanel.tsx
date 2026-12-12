@@ -52,11 +52,11 @@ export function InviteResult({ inv, copied, onCopy }: { inv: CreatedInvite; copi
         <div style={{ fontSize: "12.5px", color: "var(--text-3)" }}>הקישור</div>
         <div dir="ltr" style={{ fontSize: "13px", color: "var(--text-2)", wordBreak: "break-all", textAlign: "right" }} data-invite-url="">{inv.url}</div>
       </div>
-      <div style={{ padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--border)", whiteSpace: "pre-line", fontSize: "14px", color: "var(--text)", lineHeight: 1.7 }} data-invite-message="">
+      <div style={{ padding: "12px 14px", borderRadius: "16px", border: "1px solid var(--border)", whiteSpace: "pre-line", fontSize: "14px", color: "var(--text)", lineHeight: 1.7 }} data-invite-message="">
         {text}
       </div>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-        <a href={whatsappHref(inv.contact_phone, text)} target="_blank" rel="noopener noreferrer" style={{ ...solidBtn("#16a34a"), flex: 1, textDecoration: "none" }} data-invite-whatsapp="">
+        <a href={whatsappHref(inv.contact_phone, text)} target="_blank" rel="noopener noreferrer" style={{ ...solidBtn("var(--green)"), flex: 1, textDecoration: "none" }} data-invite-whatsapp="">
           שליחה בוואטסאפ
         </a>
         <a href={mailtoHref(inv.contact_email, INVITE_MAIL_SUBJECT, text)} style={{ ...ghostBtn, minHeight: "48px", flex: 1, textDecoration: "none" }} data-invite-mail="">
@@ -187,7 +187,7 @@ function CloseLeadModal({ lead, onClose, onDone }: { lead: PanelLead; onClose: (
       {error && <Banner tone="error">{error}</Banner>}
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
         <button type="button" onClick={onClose} disabled={busy} style={{ ...ghostBtn, flex: 1, minHeight: "48px" }}>ביטול</button>
-        <button type="button" onClick={submit} disabled={busy} data-lead-close-submit="" style={{ ...solidBtn("#6b7280"), flex: 2 }}>
+        <button type="button" onClick={submit} disabled={busy} data-lead-close-submit="" style={{ ...solidBtn("var(--text-3)"), flex: 2 }}>
           {busy ? "שולחים…" : "סגירת הפנייה"}
         </button>
       </div>
@@ -211,7 +211,7 @@ export function CompanyInvitesView({ leads, invites, canDecide, canInvite, error
         <div>
           <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text)" }}>הזמנות ופניות</h2>
           <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "2px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
-            {fresh > 0 && <span style={{ color: "#f59e0b", fontWeight: 700 }} data-leads-new={fresh}>{fresh === 1 ? "פנייה חדשה אחת" : `${fresh} פניות חדשות`}</span>}
+            {fresh > 0 && <span style={{ color: "var(--yellow)", fontWeight: 700 }} data-leads-new={fresh}>{fresh === 1 ? "פנייה חדשה אחת" : `${fresh} פניות חדשות`}</span>}
             <span>{openInvites === 1 ? "הזמנה פתוחה אחת" : `${openInvites} הזמנות פתוחות`}</span>
           </p>
         </div>
@@ -294,7 +294,7 @@ export function CompanyInvitesView({ leads, invites, canDecide, canInvite, error
                 )}
                 {st === "open" && canDecide && (
                   <div>
-                    <button type="button" onClick={() => onRevoke(i)} disabled={busyId === i.id} style={{ ...ghostBtn, color: "#ef4444", borderColor: "#ef444455" }} data-invite-revoke={i.id}>
+                    <button type="button" onClick={() => onRevoke(i)} disabled={busyId === i.id} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-invite-revoke={i.id}>
                       {busyId === i.id ? "מבטלים…" : "ביטול ההזמנה"}
                     </button>
                   </div>

@@ -3,7 +3,7 @@
 // קריאה בלבד. אין "סמן כשולם": תשלום מאושר רק ע"י PayPlus דרך ה-webhook.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RefreshCw, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { RefreshCw, AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { anyPlanLabel } from "@/lib/plans";
 import { BillingTasks, BillingRefunds, StuckEvents, type BillingTask, type BillingRefund, type ResolveFn, type StuckEvent, type CloseStuckFn } from "@/components/ui/BillingTasks";
 import { STATUS_LABELS, ENDED_LABELS, taskResultText, PAYPLUS_STATE_TEXT, type BillingSummary, type PayPlusEvidence } from "@/lib/billing";
@@ -78,7 +78,7 @@ export default function BillingPage() {
   if (!data) return <div dir="rtl" style={card}>טוען…</div>;
 
   const { payplus, summary } = data;
-  const stateColor = payplus.state === "working" ? "#22c55e" : payplus.state === "checkout_created" ? "#eab308" : "#71717a";
+  const stateColor = payplus.state === "working" ? "var(--green)" : payplus.state === "checkout_created" ? "var(--yellow)" : "var(--text-3)";
   const risky = summary.alerts.recurringNotStopped.length;
   const manualStop = summary.alerts.manualStop?.length ?? 0;
 
@@ -88,7 +88,7 @@ export default function BillingPage() {
         <h1 style={{ fontSize: "22px", fontWeight: 800 }}>חיוב ומנויים</h1>
         {/* bloc PAY-HYP-2b (1113–1114): מי שילם ל-bloc ב-Hyp, כמה נוצל וכמה מגיע — ורישום החזר */}
         <Link href="/billing/payers" data-billing-payers-link="" style={{ marginInlineStart: "auto", marginInlineEnd: "8px", fontSize: "13px", fontWeight: 700 }}>משלמים והחזרים</Link>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
+        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
           <RefreshCw size={14}/> רענון
         </button>
       </div>
@@ -118,21 +118,21 @@ export default function BillingPage() {
       </div>
 
       {(risky > 0 || manualStop > 0 || summary.alerts.stuckCheckouts.length > 0 || summary.alerts.pastDue.length > 0) && (
-        <div style={{ ...card, borderColor: risky ? "#ef4444" : "var(--border)" }}>
+        <div style={{ ...card, borderColor: risky ? "var(--red)" : "var(--border)" }}>
           <div style={h2}>לטיפול</div>
           {risky > 0 && (
-            <Row icon={<AlertTriangle size={16} color="#ef4444"/>}
+            <Row icon={<AlertTriangle size={16} color="var(--red)"/>}
                  text={`${risky} מנויים שבוטלו או הוחלפו, והוראת הקבע לא אושרה כעצורה ב-PayPlus — סיכון לחיוב כפול. לבדוק ב-PayPlus ידנית.`}/>
           )}
           {manualStop > 0 && (
-            <Row icon={<AlertTriangle size={16} color="#ef4444"/>}
+            <Row icon={<AlertTriangle size={16} color="var(--red)"/>}
                  text={`${manualStop} ביטולים בלי הוראת קבע ידועה — לעצור ב-PayPlus ידנית ולסגור את המשימה למטה.`}/>
           )}
           {summary.alerts.stuckCheckouts.length > 0 && (
-            <Row icon={<AlertTriangle size={16} color="#eab308"/>} text={`${summary.alerts.stuckCheckouts.length} דפי תשלום פתוחים יותר מיממה`}/>
+            <Row icon={<AlertTriangle size={16} color="var(--yellow)"/>} text={`${summary.alerts.stuckCheckouts.length} דפי תשלום פתוחים יותר מיממה`}/>
           )}
           {summary.alerts.pastDue.length > 0 && (
-            <Row icon={<AlertTriangle size={16} color="#eab308"/>} text={`${summary.alerts.pastDue.length} מנויים בפיגור תשלום`}/>
+            <Row icon={<AlertTriangle size={16} color="var(--yellow)"/>} text={`${summary.alerts.pastDue.length} מנויים בפיגור תשלום`}/>
           )}
         </div>
       )}
@@ -254,7 +254,7 @@ function Row({ icon, text }: { icon: React.ReactNode; text: string }) {
 
 function Kpi({ label, value, alert }: { label: string; value: string | number; alert?: boolean }) {
   return (
-    <div style={{ ...card, borderColor: alert ? "#eab308" : "var(--border)" }}>
+    <div style={{ ...card, borderColor: alert ? "var(--yellow)" : "var(--border)" }}>
       <div style={{ fontSize: "11px", color: "var(--text-3)", marginBottom: "8px" }}>{label}</div>
       <div style={{ fontSize: "20px", fontWeight: 800 }}>{value}</div>
     </div>

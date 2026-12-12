@@ -4,7 +4,7 @@
 // תצוגה בלבד — בלי state (הגיליון — רק מיקוד ו-Escape); מגעים של 44px לפחות.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, AlertTriangle, RefreshCw, X } from "lucide-react";
+import { Check, AlertTriangle, RefreshCw, X } from "@/components/icons";
 import { FORMAT_INFO, type AdFormat } from "@/lib/adsFormats";
 import { avatarOf, sparkPath, type SaveState } from "@/lib/adsStudio";
 import { isOurAdImage, adsImageBase } from "@/lib/adsUi";
@@ -37,10 +37,10 @@ export function StudioNav({ active, reports = null }: { active: StudioArea; repo
         <Link key={n.key} href={n.href} aria-current={n.key === active ? "page" : undefined} data-studio-nav-item={n.key}
           style={{
             // ADS-2ב1: four areas now — a little narrower, so all four fit at 390 and the active one is never cut at 320
-            minHeight: "44px", padding: "0 12px", borderRadius: "99px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", flexShrink: 0,
+            minHeight: "44px", padding: "0 12px", borderRadius: "var(--pill)", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", flexShrink: 0,
             fontSize: "14px", fontWeight: 600, textDecoration: "none",
-            border: `1px solid ${n.key === active ? "var(--text)" : "var(--border)"}`,
-            background: n.key === active ? "var(--text)" : "transparent", color: n.key === active ? "var(--bg)" : "var(--text-2)",
+            border: `1px solid ${n.key === active ? "var(--brand)" : "var(--border)"}`,
+            background: n.key === active ? "var(--brand)" : "transparent", color: n.key === active ? "#FFFFFF" : "var(--text-2)",
           }}>
           {n.label}
           {n.key === "reports" && reports !== null && reports > 0 && (
@@ -75,12 +75,12 @@ export function AdvertiserAvatar({ name, logo, color, size = 40, imageBase = nul
 }
 
 /** סימן קטן לכל פורמט — טלפון עם המקום של המודעה. */
-export function FormatGlyph({ format, size = 16, color = "#60a5fa" }: { format: AdFormat; size?: number; color?: string }) {
+export function FormatGlyph({ format, size = 16, color = "var(--brand)" }: { format: AdFormat; size?: number; color?: string }) {
   const w = Math.round(size * 0.64);
   const fills: React.CSSProperties[] =
     format === "fullscreen" || format === "story" ? [{ inset: "1px" }]
     : format === "card" ? [{ top: "28%", right: "1px", left: "1px", height: "38%" }]
-    : format === "dialog" ? [{ top: "30%", right: "1px", left: "1px", height: "30%" }, { inset: 0, background: "rgba(96,165,250,.25)" }]
+    : format === "dialog" ? [{ top: "30%", right: "1px", left: "1px", height: "30%" }, { inset: 0, background: "rgba(177,5,251,.25)" }]
     : format === "banner" ? [{ bottom: "1px", right: "1px", left: "1px", height: "18%" }]
     : format === "native" ? [{ top: "36%", right: "1px", left: "1px", height: "26%" }]
     : [{ top: "36%", right: "1px", width: "34%", height: "24%" }, { top: "36%", left: "1px", width: "30%", height: "24%" }];
@@ -98,7 +98,7 @@ export function PlacementIcons({ formats }: { formats: AdFormat[] }) {
     <span style={{ display: "inline-flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }} data-placements={formats.join(",")}
       aria-label={`מוצג כ: ${formats.map((f) => FORMAT_INFO[f].label).join(", ")}`} role="img">
       {formats.map((f) => (
-        <span key={f} title={FORMAT_INFO[f].label} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "#3b82f614", color: "#93c5fd", fontSize: "12px", fontWeight: 600 }}>
+        <span key={f} title={FORMAT_INFO[f].label} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "var(--brand-soft)", color: "var(--brand)", fontSize: "12px", fontWeight: 600 }}>
           <FormatGlyph format={f} size={14} />{FORMAT_INFO[f].label}
         </span>
       ))}
@@ -151,19 +151,19 @@ export function SaveIndicator({ state, error, onRetry, onRefresh }: { state: Sav
     </span>
   );
 }
-export const linkBtn: React.CSSProperties = { minHeight: "32px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "13px", fontWeight: 600 };
+export const linkBtn: React.CSSProperties = { minHeight: "32px", padding: "0 10px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "13px", fontWeight: 600 };
 
 /** בחירה אחת מכמה (radiogroup). */
 export function Segmented<T extends string | number>({ label, options, value, onChange, testId, disabled }: {
   label: string; options: Array<{ key: T; label: string }>; value: T; onChange: (v: T) => void; testId?: string; disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} data-segmented={testId} style={{ display: "inline-flex", padding: "3px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface)", gap: "2px", maxWidth: "100%", overflowX: "auto" }}>
+    <div role="radiogroup" aria-label={label} data-segmented={testId} style={{ display: "inline-flex", padding: "3px", borderRadius: "20px", border: "1px solid var(--border)", background: "var(--surface)", gap: "2px", maxWidth: "100%", overflowX: "auto" }}>
       {options.map((o) => {
         const on = o.key === value;
         return (
           <button key={String(o.key)} type="button" role="radio" aria-checked={on} disabled={disabled} data-segment={String(o.key)} onClick={() => { if (!on) onChange(o.key); }}
-            style={{ minHeight: "40px", padding: "0 14px", borderRadius: "9px", border: `1px solid ${on ? "var(--border-2)" : "transparent"}`, whiteSpace: "nowrap", fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
+            style={{ minHeight: "40px", padding: "0 14px", borderRadius: "var(--pill)", border: `1px solid ${on ? "var(--border-2)" : "transparent"}`, whiteSpace: "nowrap", fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
               background: on ? "var(--card)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" }}>
             {o.label}
           </button>
@@ -238,17 +238,17 @@ export function Sheet({ title, onClose, children, busy = false, testId, wide = f
 export function SheetGuard({ text, yes, busy, onLeave, onStay }: { text: string; yes: string; busy: boolean; onLeave: () => void; onStay: () => void }) {
   return (
     <div role="alertdialog" aria-label={`${yes}?`} data-sheet-guard=""
-      style={{ position: "sticky", top: 0, zIndex: 3, margin: "0", padding: "10px 16px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", background: "var(--surface)", borderBottom: "1px solid rgba(234,179,8,.5)" }}>
+      style={{ position: "sticky", top: 0, zIndex: 3, margin: "0", padding: "10px 16px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", background: "var(--surface)", borderBottom: "1px solid rgba(161,98,7,.5)" }}>
       <span style={{ flex: "1 1 100%", fontSize: "14px", fontWeight: 700, color: "var(--text)", lineHeight: 1.5 }}>{text}</span>
       <button type="button" onClick={onLeave} disabled={busy} data-sheet-guard-close=""
-        style={{ minHeight: "44px", padding: "0 14px", borderRadius: "10px", border: "1px solid rgba(239,68,68,.5)", background: "transparent", color: "var(--red)", fontSize: "14px", fontWeight: 700, fontFamily: "inherit", opacity: busy ? 0.5 : 1 }}>{yes}</button>
+        style={{ minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid rgba(220,38,38,.5)", background: "transparent", color: "var(--red)", fontSize: "14px", fontWeight: 700, fontFamily: "inherit", opacity: busy ? 0.5 : 1 }}>{yes}</button>
       <button type="button" onClick={onStay} data-sheet-guard-stay=""
-        style={{ minHeight: "44px", padding: "0 14px", borderRadius: "10px", border: "none", background: "var(--blue)", color: "#fff", fontSize: "14px", fontWeight: 700, fontFamily: "inherit" }}>המשך עריכה</button>
+        style={{ minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "none", background: "var(--blue)", color: "#fff", fontSize: "14px", fontWeight: 700, fontFamily: "inherit" }}>המשך עריכה</button>
     </div>
   );
 }
 const SHEET_CSS = `
-.studio-sheet-wrap { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.72); }
+.studio-sheet-wrap { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(28,10,60,.32); }
 .studio-sheet { width: 100%; max-height: 94dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 @media (min-width: 720px) { .studio-sheet-wrap { align-items: center; padding: 16px; } .studio-sheet { max-width: 560px; border-radius: 16px; } .studio-sheet-wide { max-width: 980px; } }
 `;
@@ -278,9 +278,9 @@ export function ScrollTabs<T extends string>({ label, tabs, value, onChange, tes
         const on = t.key === value;
         return (
           <button key={t.key} type="button" role="tab" aria-selected={on} data-tab={t.key} onClick={() => { if (!on) onChange(t.key); }}
-            style={{ minHeight: "44px", padding: "0 14px", borderRadius: "99px", whiteSpace: "nowrap", fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
+            style={{ minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", whiteSpace: "nowrap", fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
               display: "inline-flex", alignItems: "center", gap: "6px", flexShrink: 0,
-              border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" }}>
+              border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" }}>
             {t.label}
             {t.count !== undefined && <span className="studio-num" data-tab-count={t.count} style={{ fontSize: "12.5px", color: on ? "var(--text)" : "var(--text-3)", fontFamily: "var(--mono)" }}>{t.count}</span>}
           </button>

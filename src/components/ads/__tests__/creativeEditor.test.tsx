@@ -407,9 +407,9 @@ describe("the content step — texts, the button's colour, the final link", () =
   });
   it("review #4 / #10 — the jump's highlight is a box-shadow (an inline outline:none cannot hide it); reduced motion: still, and the progress bar too", () => {
     const html = view({ step: "content" });
-    expect(html).toContain("box-shadow: 0 0 0 4px rgba(234,179,8,.85)");
+    expect(html).toContain("box-shadow: 0 0 0 4px rgba(161,98,7,.85)");
     expect(html).not.toMatch(/\.wiz-flash \{[^}]*outline/);
-    expect(html).toContain("box-shadow: 0 0 0 3px rgba(234,179,8,.85) !important");
+    expect(html).toContain("box-shadow: 0 0 0 3px rgba(161,98,7,.85) !important");
     expect(html).toContain("[data-wizard-progress] { transition: none !important; }");
   });
   it("review #5 — a format's pill is \"ready\" only when it can go up: missing shared content counts on every format", () => {

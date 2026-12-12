@@ -3,11 +3,11 @@
 // מתנת קרדיטים (סיבה חובה; נרשמת ביומן). לפני SQL 173 — אומרים את זה, לא "0 קרדיטים".
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 import type { AICreditsView } from "@/lib/aiCredits";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
 
-const TONE_BAR: Record<AICreditsView["tone"], string> = { green: "var(--blue)", yellow: "#eab308", red: "#ef4444" };
+const TONE_BAR: Record<AICreditsView["tone"], string> = { green: "var(--blue)", yellow: "var(--yellow)", red: "var(--red)" };
 const MONTHS = [1, 3, 6, 12, 24];
 
 export default function AICreditsCard({ buildingId, view, state, canGrant }: {
@@ -98,29 +98,29 @@ export default function AICreditsCard({ buildingId, view, state, canGrant }: {
               <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px", color: "var(--text-3)" }}>
                 קרדיטים
                 <input type="number" min={1} max={100000} value={units} onChange={(e) => setUnits(e.target.value)} data-ai-grant-units=""
-                  style={{ width: "120px", height: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }} />
+                  style={{ width: "120px", height: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }} />
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px", color: "var(--text-3)" }}>
                 בתוקף
                 <select value={months} onChange={(e) => setMonths(Number(e.target.value))} data-ai-grant-months=""
-                  style={{ height: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }}>
+                  style={{ height: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }}>
                   {MONTHS.map((m) => <option key={m} value={m}>{m === 1 ? "חודש" : m === 12 ? "שנה" : m === 24 ? "שנתיים" : `${m} חודשים`}</option>)}
                 </select>
               </label>
               <label style={{ flex: "1 1 220px", display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px", color: "var(--text-3)" }}>
                 למה
                 <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="למשל: פיצוי על תקלה, פיילוט" maxLength={500} data-ai-grant-note=""
-                  style={{ height: "44px", padding: "0 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }} />
+                  style={{ height: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: "15px" }} />
               </label>
               <button type="button" onClick={() => void grant()} disabled={busy || note.trim().length < 3 || !(Number(units) >= 1)} data-ai-grant=""
-                style={{ height: "44px", padding: "0 16px", borderRadius: "8px", border: "none", background: "var(--blue)", color: "#fff", fontSize: "15px", fontWeight: 700, cursor: busy ? "wait" : "pointer", opacity: busy || note.trim().length < 3 ? 0.6 : 1 }}>
+                style={{ height: "44px", padding: "0 16px", borderRadius: "var(--pill)", border: "none", background: "var(--blue)", color: "#fff", fontSize: "15px", fontWeight: 700, cursor: busy ? "wait" : "pointer", opacity: busy || note.trim().length < 3 ? 0.6 : 1 }}>
                 {busy ? "שומרים…" : "מתנת קרדיטים"}
               </button>
             </div>
           )}
           {msg && (
             <div role={msg.ok ? "status" : "alert"} data-ai-grant-msg={msg.ok ? "ok" : "error"}
-              style={{ marginTop: "10px", fontSize: "14px", color: msg.ok ? "#22c55e" : "var(--red)" }}>
+              style={{ marginTop: "10px", fontSize: "14px", color: msg.ok ? "var(--green)" : "var(--red)" }}>
               {msg.text}
             </div>
           )}

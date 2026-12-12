@@ -26,8 +26,8 @@ export default function RecentActivity({ logs }: { logs: Log[] }) {
         return (
           <div key={log.id} className="card" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: "14px" }}>
             <div style={{
-              padding: "6px 12px", borderRadius: "6px", flexShrink: 0,
-              background: meta?.bg ?? "#52525b18",
+              padding: "6px 12px", borderRadius: "10px", flexShrink: 0,
+              background: meta?.bg ?? "var(--surface)",
               color: meta?.color ?? "var(--text-3)",
               fontSize: "13px", fontWeight: "600",
             }}>

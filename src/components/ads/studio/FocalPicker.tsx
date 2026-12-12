@@ -31,7 +31,7 @@ export function FocalPickerView({ url, alt = "", ratio, focal, formats, disabled
   };
   if (!url) {
     return (
-      <div data-focal-picker="empty" style={{ fontSize: "13px", color: "var(--text-3)", padding: "10px 12px", borderRadius: "10px", border: "1px dashed var(--border-2)" }}>
+      <div data-focal-picker="empty" style={{ fontSize: "13px", color: "var(--text-3)", padding: "10px 12px", borderRadius: "16px", border: "1px dashed var(--border-2)" }}>
         אחרי ההעלאה מסמנים כאן את נקודת המיקוד — מה חייב להישאר בכל חיתוך.
       </div>
     );
@@ -51,7 +51,7 @@ export function FocalPickerView({ url, alt = "", ratio, focal, formats, disabled
         onPointerDown={(e: React.PointerEvent<HTMLDivElement>) => { if (disabled) return; e.currentTarget.setPointerCapture?.(e.pointerId); point(e); }}
         onPointerMove={(e: React.PointerEvent<HTMLDivElement>) => { if (!disabled && e.buttons & 1) point(e); }}
         onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => { if (disabled) return; const n = nudgeFocal(focal, e.key, e.shiftKey); if (n) { e.preventDefault(); onFocal(n); } }}
-        style={{ position: "relative", display: "inline-block", maxWidth: "100%", lineHeight: 0, borderRadius: "12px", overflow: "hidden",
+        style={{ position: "relative", display: "inline-block", maxWidth: "100%", lineHeight: 0, borderRadius: "20px", overflow: "hidden",
           background: "var(--surface)", border: "1px solid var(--border)", touchAction: "none", cursor: disabled ? "default" : "crosshair" }}>
         {/* the box IS the image (its own aspect) — the dot and the frames are % of it, the same as object-position */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,7 +62,7 @@ export function FocalPickerView({ url, alt = "", ratio, focal, formats, disabled
           return (
             <span key={f} data-crop-rect={f} data-crop={`${c.x.toFixed(3)},${c.y.toFixed(3)},${c.w.toFixed(3)},${c.h.toFixed(3)}`} aria-hidden="true" style={{
               position: "absolute", left: `${c.x * 100}%`, top: `${c.y * 100}%`, width: `${c.w * 100}%`, height: `${c.h * 100}%`,
-              border: `2px solid ${COLORS[i % COLORS.length]}`, borderRadius: "4px", boxSizing: "border-box", pointerEvents: "none",
+              border: `2px solid ${COLORS[i % COLORS.length]}`, borderRadius: "6px", boxSizing: "border-box", pointerEvents: "none",
             }} />
           );
         })}
@@ -79,7 +79,7 @@ export function FocalPickerView({ url, alt = "", ratio, focal, formats, disabled
             const h = 72;
             return (
               <div key={f} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", flexShrink: 0 }} data-focal-crop={f}>
-                <div style={{ position: "relative", height: `${h}px`, width: `${Math.round(h * fr)}px`, borderRadius: "8px", overflow: "hidden", border: `2px solid ${COLORS[i % COLORS.length]}`, background: "var(--surface)" }}>
+                <div style={{ position: "relative", height: `${h}px`, width: `${Math.round(h * fr)}px`, borderRadius: "12px", overflow: "hidden", border: `2px solid ${COLORS[i % COLORS.length]}`, background: "var(--surface)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(focal[0], focal[1]) }} />
                 </div>

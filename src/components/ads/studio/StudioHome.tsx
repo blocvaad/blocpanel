@@ -9,7 +9,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Pause, Play, Copy, Search, RefreshCw, ChevronLeft, ShieldAlert } from "lucide-react";
+import { Plus, Pause, Play, Copy, Search, RefreshCw, ChevronLeft, ShieldAlert } from "@/components/icons";
 import { Banner, Tag, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { postAds, Progress, TONE_COLOR } from "../adsKit";
@@ -115,8 +115,8 @@ export function ReportsBadge({ count }: { count: number | null | undefined }) {
   if (!count || count <= 0) return null;
   return (
     <Link href="/ads/reports" data-studio-reports-badge={count}
-      style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "99px", display: "inline-flex", alignItems: "center", gap: "8px",
-        border: "1px solid rgba(239,68,68,.5)", background: "rgba(239,68,68,.1)", color: "var(--text)", fontSize: "14px", fontWeight: 700, textDecoration: "none" }}>
+      style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", display: "inline-flex", alignItems: "center", gap: "8px",
+        border: "1px solid rgba(220,38,38,.5)", background: "rgba(220,38,38,.1)", color: "var(--text)", fontSize: "14px", fontWeight: 700, textDecoration: "none" }}>
       <ShieldAlert size={16} color="var(--red)" aria-hidden="true" />{reportsCountText(count)}<ChevronLeft size={15} aria-hidden="true" />
     </Link>
   );
@@ -185,7 +185,7 @@ export function StudioHomeView(p: StudioHomeViewProps) {
               <div className="studio-scroll" data-studio-templates="">
                 {TEMPLATES.map((t) => (
                   <Link key={t.key} href={`/ads/new?template=${t.key}`} data-studio-template={t.key}
-                    style={{ minHeight: "44px", padding: "0 14px", borderRadius: "99px", border: "1px dashed var(--border-2)", color: "var(--text)", fontSize: "14px", fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", flexShrink: 0 }}>
+                    style={{ minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px dashed var(--border-2)", color: "var(--text)", fontSize: "14px", fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", flexShrink: 0 }}>
                     {t.label}
                   </Link>
                 ))}

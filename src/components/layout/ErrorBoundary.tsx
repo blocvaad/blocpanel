@@ -1,7 +1,7 @@
 "use client";
 import { Component, type ReactNode } from "react";
 import * as Sentry from "@sentry/nextjs";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "@/components/icons";
 
 interface Props { children: ReactNode; fallback?: ReactNode; }
 interface State { hasError: boolean; eventId: string | null; }
@@ -28,11 +28,11 @@ export default class ErrorBoundary extends Component<Props, State> {
         padding: "48px 24px", gap: "16px", textAlign: "center",
       }}>
         <div style={{
-          width: "52px", height: "52px", borderRadius: "14px",
-          background: "#ef444418", border: "1px solid #ef444430",
+          width: "52px", height: "52px", borderRadius: "50%",
+          background: "var(--red-soft)", border: "1px solid var(--red-line)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
-          <AlertTriangle size={24} color="#ef4444" />
+          <AlertTriangle size={24} color="var(--red)" />
         </div>
         <div>
           <div style={{ fontSize: "16px", fontWeight: "600", color: "var(--text)", marginBottom: "6px" }}>
@@ -51,7 +51,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           onClick={() => this.setState({ hasError: false, eventId: null })}
           style={{
             display: "flex", alignItems: "center", gap: "8px",
-            padding: "10px 20px", borderRadius: "8px",
+            padding: "10px 20px", borderRadius: "var(--pill)",
             border: "1px solid var(--border)", background: "transparent",
             color: "var(--text-2)", fontSize: "14px", cursor: "pointer",
           }}>

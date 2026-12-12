@@ -3,7 +3,7 @@
 // עם מד חי מ-ad_estimate_reach ("כ-1,240 משתמשים ב-38 בניינים" / "פחות מ-10"), בהשהיה קצרה אחרי כל שינוי. נכשל — "לא הצלחנו
 // להעריך כרגע" (אף פעם לא 0); לפני SQL 230 — "ההערכה תופיע אחרי SQL 230". AudienceEditorView / ReachGauge — תצוגה בלבד.
 import { useEffect, useState } from "react";
-import { Search, X, Users } from "lucide-react";
+import { Search, X, Users } from "@/components/icons";
 import { Banner, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { ChipSet } from "../adsKit";
 import {
@@ -29,8 +29,8 @@ export function ReachGauge({ state }: { state: ReachState }) {
   const tone = state.kind === "ok" ? (state.under10 ? "var(--yellow)" : "var(--green)") : state.kind === "failed" ? "var(--yellow)" : "var(--text-2)";
   return (
     <div role="status" aria-live="polite" data-reach={state.kind} className="card"
-      style={{ display: "flex", gap: "12px", alignItems: "center", padding: "12px 14px", borderColor: state.kind === "ok" ? "rgba(34,197,94,.35)" : undefined }}>
-      <span aria-hidden="true" style={{ width: "40px", height: "40px", borderRadius: "12px", background: "rgba(59,130,246,.14)", color: "var(--blue)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      style={{ display: "flex", gap: "12px", alignItems: "center", padding: "12px 14px", borderColor: state.kind === "ok" ? "rgba(21,128,61,.35)" : undefined }}>
+      <span aria-hidden="true" style={{ width: "40px", height: "40px", borderRadius: "50%", background: "rgba(118,5,233,.14)", color: "var(--blue)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Users size={20} />
       </span>
       <span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>

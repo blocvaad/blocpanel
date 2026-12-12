@@ -31,7 +31,7 @@ export function queueFromReply(status: number, j: unknown): CrQueueData {
 
 const chip = (active: boolean): React.CSSProperties => ({
   display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 14px", borderRadius: "99px", fontSize: "14px", fontWeight: 600,
-  border: `1px solid ${active ? "var(--text)" : "var(--border)"}`, background: active ? "var(--text)" : "transparent", color: active ? "var(--bg)" : "var(--text-2)",
+  border: `1px solid ${active ? "var(--brand)" : "var(--border)"}`, background: active ? "var(--brand)" : "transparent", color: active ? "#FFFFFF" : "var(--text-2)",
   textDecoration: "none", whiteSpace: "nowrap",
 });
 const href = (f: CrFilter, change: Partial<CrFilter>) => {
@@ -85,7 +85,7 @@ export function CrDetailView({ item, report: r, canManage, note, busy, fail, now
         <div>
           <p style={{ fontSize: "13px", color: "var(--text-2)", fontWeight: 600 }}>מה דווח (עותק מרגע הדיווח{r.snapshots.length > 1 ? "; נערך בין דיווח לדיווח" : ""})</p>
           {r.snapshots.map((s, i) => (
-            <p key={i} style={{ fontSize: "14.5px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "8px 10px", borderRadius: "8px", background: "var(--card)", marginTop: "6px" }} data-cr-snapshot="">
+            <p key={i} style={{ fontSize: "14.5px", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "8px 10px", borderRadius: "12px", background: "var(--card)", marginTop: "6px" }} data-cr-snapshot="">
               <bdi>{s}</bdi>
             </p>
           ))}
@@ -109,7 +109,7 @@ export function CrDetailView({ item, report: r, canManage, note, busy, fail, now
             <textarea value={note} onChange={(e) => onNote(e.target.value.slice(0, CR_NOTE_MAX))} rows={2} maxLength={CR_NOTE_MAX} style={textareaStyle} data-cr-note=""/>
           </label>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button type="button" onClick={() => onAct("hide")} disabled={!!busy} style={solidBtn("#ef4444")} data-cr-hide="">
+            <button type="button" onClick={() => onAct("hide")} disabled={!!busy} style={solidBtn("var(--red)")} data-cr-hide="">
               {busy === "hide" ? "…" : item.hidden === "auto" ? "להשאיר מוסתר" : item.hidden ? "מוסתר — לסגור את הדיווחים" : "להסתיר לכולם"}
             </button>
             <button type="button" onClick={() => onAct("restore")} disabled={!!busy} style={ghostBtn} data-cr-restore="">
@@ -169,7 +169,7 @@ function Detail({ item, canManage, onDone }: { item: CrItem; canManage: boolean;
 export function CrRow({ i, now, canManage, open, onToggle, onDone }: { i: CrItem; now: number; canManage: boolean; open: boolean; onToggle: () => void; onDone: (m: string) => void }) {
   const hid = hiddenText(i.hidden);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "14px", border: `1px solid ${i.hidden === "auto" ? "#ef444466" : "var(--border)"}` }}
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "20px", border: `1px solid ${i.hidden === "auto" ? "var(--red-line)" : "var(--border)"}` }}
       data-cr-row={i.status} data-cr-source={i.source}>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <Tag tone={i.status === "open" ? "wait" : i.status === "hidden" ? "danger" : "ok"}>{CR_STATUS_LABEL[i.status]}</Tag>

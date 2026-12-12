@@ -1,7 +1,7 @@
 // src/components/ui/AIUsageOverview.tsx (blocpanel) — "שימוש ב-AI" באנליטיקה (bloc AI-WEEK, 265; החלטה 790).
 // מה עולה לנו ה-AI השבוע, המגמה, החציון והאחוזון ה-90 לבניין בכל מסלול (לכוון את המכסות לפי שימוש אמיתי), בניינים קרובים
 // לתקרה, לאן הולכים הקרדיטים, ועלות לפי מודל. שלושה מצבים: הנתונים / לפני SQL 265 / כשל — אף פעם לא "0" במקום כשל.
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 import type { AIOverviewView } from "@/lib/aiOverview";
 
 const TONE: Record<"yellow" | "red", string> = { yellow: "var(--yellow)", red: "var(--red)" };

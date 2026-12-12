@@ -6,7 +6,7 @@
 // ושולח שוב פעם אחת; ביטול החלון — "הפעולה לא בוצעה". תשובה לא ברורה (bloc לא ענה בזמן) — שגיאה שאומרת לרענן, לא הצלחה.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive } from "lucide-react";
+import { Archive } from "@/components/icons";
 import DeleteBuildingModal from "./DeleteBuildingModal";
 import LiveSubscriptionDialog, { StopTaskFailedNotice, parseLiveConflict, type LiveSubscriptionConflict } from "./LiveSubscriptionDialog";
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
@@ -62,7 +62,7 @@ export default function BuildingActions({ buildingId, buildingName }: { building
       {live && <LiveSubscriptionDialog owner="building" conflict={live.conflict} busy={live.busy} error={live.error} onConfirm={confirmLiveDialog} onCancel={() => setLive(null)} />}
       {open && <DeleteBuildingModal buildingName={buildingName} onConfirm={(reason) => void archive(reason)} onCancel={() => setOpen(false)} />}
       <button onClick={() => setOpen(true)} disabled={loading} title="העברה לארכיון" aria-label={`העברת ${buildingName} לארכיון`} data-building-archive="" style={{
-        width: "44px", height: "44px", borderRadius: "8px", border: "1px solid var(--border)",
+        width: "44px", height: "44px", borderRadius: "50%", border: "1px solid var(--border)",
         background: "transparent", color: "var(--text-2)",
         display: "flex", alignItems: "center", justifyContent: "center",
         cursor: loading ? "not-allowed" : "pointer", opacity: loading ? .5 : 1,
@@ -75,7 +75,7 @@ export default function BuildingActions({ buildingId, buildingName }: { building
         </div>
       )}
       {error && (
-        <div role="alert" style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, width: "260px", zIndex: 20, padding: "10px 12px", borderRadius: "10px", background: "#ef444418", border: "1px solid #ef444440", color: "var(--text)", fontSize: "13.5px", lineHeight: 1.5 }}>
+        <div role="alert" style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, width: "260px", zIndex: 20, padding: "10px 12px", borderRadius: "16px", background: "var(--red-soft)", border: "1px solid var(--red-line)", color: "var(--text)", fontSize: "13.5px", lineHeight: 1.5 }}>
           {error}
         </div>
       )}

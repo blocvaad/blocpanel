@@ -101,7 +101,7 @@ export function RefundForm({ order, onSubmit, now }: { order: PayerOrder; onSubm
           style={textareaStyle} />
       </label>
       <button type="button" disabled={!ready} onClick={submit} data-refund-submit=""
-        style={{ padding: "10px", borderRadius: "10px", border: "none", background: ready ? "var(--blue)" : "var(--border)", color: "#fff", fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
+        style={{ padding: "10px", borderRadius: "var(--pill)", border: "none", background: ready ? "var(--blue)" : "var(--border)", color: "#fff", fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
         {busy ? "רושם…" : `רישום החזר${agorot ? ` של ${ils(agorot)}` : ""}`}
       </button>
       {msg && <p role="status" data-refund-msg={msg.ok ? "ok" : "error"} style={{ ...muted, color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.text}</p>}

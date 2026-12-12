@@ -16,10 +16,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type Priority = "urgent" | "high" | "normal" | "low";
 export const PRIORITIES: ReadonlyArray<{ key: Priority; label: string; hint: string; color: string }> = [
-  { key: "urgent", label: "דחוף", hint: "התראה גם בלילה", color: "#ef4444" },
-  { key: "high", label: "חשוב", hint: "מסומנת כחשובה", color: "#f97316" },
-  { key: "normal", label: "רגיל", hint: "הודעה רגילה", color: "#3b82f6" },
-  { key: "low", label: "לידיעה", hint: "בלי הדגשה", color: "#a1a1aa" },
+  { key: "urgent", label: "דחוף", hint: "התראה גם בלילה", color: "var(--red)" },
+  { key: "high", label: "חשוב", hint: "מסומנת כחשובה", color: "var(--orange)" },
+  { key: "normal", label: "רגיל", hint: "הודעה רגילה", color: "var(--brand)" },
+  { key: "low", label: "לידיעה", hint: "בלי הדגשה", color: "var(--text-2)" },
 ];
 const BY_KEY = new Map(PRIORITIES.map((p) => [p.key, p]));
 export const priorityOf = (v: unknown): Priority => (typeof v === "string" && BY_KEY.has(v as Priority) ? (v as Priority) : "normal");

@@ -3,7 +3,7 @@
 // המפרסם, כמה צבעים מוכנים, או כל צבע אחר. הטקסט על הכפתור — לבן או כהה לפי הניגודיות (ctaTextColor, אותה פונקציה כמו ב-bloc),
 // והניגודיות מוצגת. צבע שגם לבן וגם כהה לא מגיעים עליו ל-4.5:1 — לא נשמר (כמו ב-bloc, סקירה #9): למה, והגוון הקרוב שעובר בלחיצה.
 // תצוגה בלבד.
-import { Check, AlertTriangle } from "lucide-react";
+import { Check, AlertTriangle } from "@/components/icons";
 import { ghostBtn } from "@/components/ui/panelKit";
 import { BLOC_ACCENT, accessibleAccent, contrastInfo, isHexColor } from "@/lib/adsFormats";
 import { ACCENT_LOW_TEXT } from "@/lib/adsStudio";

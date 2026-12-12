@@ -9,7 +9,7 @@
 // א2: לא רק כסף — גם ארכוב / השעיה / הפעלה של בניין ואימות ספק; what (מ-stepUpFetch) — מה מאשרים, בשורה מודגשת.
 // StepUpHost — מותקן פעם אחת ב-PanelShell; מחבר את stepUpFetch לחלון.
 import { useEffect, useRef, useState } from "react";
-import { ShieldCheck, Mail } from "lucide-react";
+import { ShieldCheck, Mail } from "@/components/icons";
 import { Modal, Banner, ghostBtn, solidBtn } from "./panelKit";
 import {
   registerStepUpHost, postStepUp, afterSend, afterVerify, codeInput, INITIAL_STEPUP, CODE_LEN,
@@ -76,8 +76,8 @@ function CodeCells({ s, onCode }: { s: StepUpState; onCode?: (v: string) => void
           const active = !disabled && i === Math.min(digits.length, CODE_LEN - 1) && digits.length < CODE_LEN;
           return (
             <span key={i} data-stepup-cell={filled ? digits[i] : ""} style={{
-              height: "54px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center",
-              background: "var(--card)", border: `1.5px solid ${s.error && !s.locked ? "#ef444488" : active ? "var(--blue)" : filled ? "var(--border-2)" : "var(--border)"}`,
+              height: "54px", borderRadius: "20px", display: "flex", alignItems: "center", justifyContent: "center",
+              background: "var(--card)", border: `1.5px solid ${s.error && !s.locked ? "var(--red)" : active ? "var(--blue)" : filled ? "var(--border-2)" : "var(--border)"}`,
               fontFamily: "var(--mono)", fontSize: "22px", fontWeight: 700, color: disabled ? "var(--text-3)" : "var(--text)",
             }}>{filled ? digits[i] : ""}</span>
           );
@@ -107,13 +107,13 @@ export function StepUpDialogView({ state: s, what, onSend, onCode, onVerify, onC
     <Modal title="אישור פעולה רגישה" onClose={onCancel ?? (() => {})} busy={busy} width={440}>
       <div data-stepup-dialog="" data-stepup-phase={s.phase} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-          <span aria-hidden style={{ width: "40px", height: "40px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", background: "#3b82f618", color: "var(--blue)", flexShrink: 0 }}>
+          <span aria-hidden style={{ width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--brand-soft)", color: "var(--blue)", flexShrink: 0 }}>
             <ShieldCheck size={20} />
           </span>
           <p style={muted}>{STEPUP_EXPLAIN}</p>
         </div>
         {what && (
-          <div data-stepup-what="" style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "10px 14px", borderRadius: "12px", background: "var(--surface)", border: "1px solid var(--border-2)", borderInlineStart: "3px solid var(--blue)" }}>
+          <div data-stepup-what="" style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "10px 14px", borderRadius: "20px", background: "var(--surface)", border: "1px solid var(--border-2)", borderInlineStart: "3px solid var(--blue)" }}>
             <span style={small}>מאשרים עכשיו</span>
             <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--text)", lineHeight: 1.5 }}>{what}</span>
           </div>

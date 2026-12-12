@@ -3,7 +3,7 @@
 // PANEL-PAY א2: הוצא מהדף כדי לרנדר בשרת כל מצב (בפאנל אין happy-dom) — גם את מה שקורה אחרי "צור בניין" (NewBuildingNotice).
 // המצב והשליחה (stepUpFetch, הגוף, המעבר לדף הבניין) נשארים בדף.
 import Link from "next/link";
-import { Building2, UserCheck, ArrowRight, Gift } from "lucide-react";
+import { Building2, UserCheck, ArrowRight, Gift } from "@/components/icons";
 import { createLocked, type NewBuildingOutcome } from "@/lib/blocActionsUi";
 import { NewBuildingNoticeView } from "./NewBuildingNotice";
 
@@ -49,13 +49,13 @@ export function NewBuildingFormView({ form, step, loading, outcome, onChange, on
       <div style={{ display: "flex", gap: "8px" }}>
         {[1, 2].map(s => (
           <button key={s} type="button" onClick={() => onStep?.(s)} style={{
-            flex: 1, padding: "12px", borderRadius: "10px",
-            border: `2px solid ${step === s ? "var(--text)" : "var(--border)"}`,
+            flex: 1, padding: "12px", borderRadius: "var(--pill)",
+            border: `2px solid ${step === s ? "var(--brand)" : "var(--border)"}`,
             background: step === s ? "var(--card)" : "transparent",
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
           }}>
-            <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: step === s ? "var(--text)" : "var(--surface)", border: `1px solid ${step === s ? "transparent" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontSize: "11px", fontWeight: "700", color: step === s ? "var(--bg)" : "var(--text-3)" }}>{s}</span>
+            <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: step === s ? "var(--brand)" : "var(--surface)", border: `1px solid ${step === s ? "transparent" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ fontSize: "11px", fontWeight: "700", color: step === s ? "#FFFFFF" : "var(--text-3)" }}>{s}</span>
             </div>
             <span style={{ fontSize: "13px", fontWeight: "500", color: step === s ? "var(--text)" : "var(--text-3)" }}>
               {s === 1 ? "פרטי בניין" : "ראש ועד"}
@@ -92,13 +92,13 @@ export function NewBuildingFormView({ form, step, loading, outcome, onChange, on
                 onFocus={e => (e.target as HTMLInputElement).style.borderColor = "var(--blue)"}
                 onBlur={e => (e.target as HTMLInputElement).style.borderColor = "var(--border)"} />
             </div>
-            <div data-plan-moved-note="" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface)", fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.6 }}>
+            <div data-plan-moved-note="" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--surface)", fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.6 }}>
               <Gift size={16} color="var(--blue)" style={{ flexShrink: 0, marginTop: "3px" }} />
               <span>הבניין נפתח בלי מסלול. מסלול בלי חיוב (פיילוט, בניין בדיקות) — מהכרטיס &quot;מסלול בלי חיוב&quot; בדף הבניין, אחרי היצירה.</span>
             </div>
             <button type="button" onClick={() => onStep?.(2)}
               disabled={!form.name}
-              style={{ padding: "13px", borderRadius: "8px", border: "none", background: form.name ? "var(--text)" : "var(--border)", color: form.name ? "var(--bg)" : "var(--text-3)", fontSize: "15px", fontWeight: "600", cursor: form.name ? "pointer" : "not-allowed" }}>
+              style={{ padding: "13px", borderRadius: "var(--pill)", border: "none", background: form.name ? "var(--brand)" : "var(--border)", color: form.name ? "#FFFFFF" : "var(--text-3)", fontSize: "15px", fontWeight: "600", cursor: form.name ? "pointer" : "not-allowed" }}>
               המשך ←
             </button>
           </div>
@@ -109,7 +109,7 @@ export function NewBuildingFormView({ form, step, loading, outcome, onChange, on
               <span style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)" }}>ראש ועד</span>
             </div>
 
-            <div style={{ background: "#3b82f610", border: "1px solid #3b82f630", borderRadius: "8px", padding: "12px 14px", fontSize: "14px", color: "var(--text-2)", lineHeight: 1.6 }}>
+            <div style={{ background: "var(--brand-soft)", border: "1px solid var(--brand-line)", borderRadius: "12px", padding: "12px 14px", fontSize: "14px", color: "var(--text-2)", lineHeight: 1.6 }}>
               אם יש ב-bloc חשבון עם המייל הזה, הוא ימונה לראש הוועד של הבניין ויקבל התראה. החשבון שלו בבניינים אחרים לא משתנה.
               <br />אם אין חשבון, הבניין ייפתח בלי ועד: שלחו לראש הוועד את קוד ההצטרפות, ומנו אותו מהדף שלו אחרי שיצטרף. אפשר גם לדלג.
               <br />מינוי ראש ועד מאושר בקוד חד-פעמי שנשלח למייל שלך (תקף 10 דקות).
@@ -126,10 +126,10 @@ export function NewBuildingFormView({ form, step, loading, outcome, onChange, on
             {outcome && <NewBuildingNoticeView outcome={outcome} />}
 
             {!created && <div style={{ display: "flex", gap: "10px" }}>
-              <button type="button" onClick={() => onStep?.(1)} style={{ flex: 1, padding: "13px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "14px", fontWeight: "500", cursor: "pointer" }}>
+              <button type="button" onClick={() => onStep?.(1)} style={{ flex: 1, padding: "13px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "14px", fontWeight: "500", cursor: "pointer" }}>
                 → חזרה
               </button>
-              <button type="submit" disabled={loading} style={{ flex: 2, padding: "13px", borderRadius: "8px", border: "none", background: loading ? "var(--border)" : "var(--text)", color: loading ? "var(--text-3)" : "var(--bg)", fontSize: "15px", fontWeight: "700", cursor: loading ? "not-allowed" : "pointer" }}>
+              <button type="submit" disabled={loading} style={{ flex: 2, padding: "13px", borderRadius: "var(--pill)", border: "none", background: loading ? "var(--border)" : "var(--brand)", color: loading ? "var(--text-3)" : "#FFFFFF", fontSize: "15px", fontWeight: "700", cursor: loading ? "not-allowed" : "pointer" }}>
                 {loading ? "יוצר..." : "צור בניין"}
               </button>
             </div>}

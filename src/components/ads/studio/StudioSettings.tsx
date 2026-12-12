@@ -5,7 +5,7 @@
 // (העמודה חסרה) — השדה לא זמין, עם המשפט שאומר מתי יופיע.
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Power, Search, X } from "lucide-react";
+import { Plus, Power, Search, X } from "@/components/icons";
 import { Section, Banner, Tag, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { postAds } from "../adsKit";
 import type { AdBuildingOption, AdSettingsView } from "@/lib/adsServer";
@@ -89,7 +89,7 @@ export function KillSwitchView({ enabled, canManage, confirming, busy, updatedBy
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px" }} data-kill-switch={enabled ? "on" : "off"}>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-        <span aria-hidden="true" style={{ width: "44px", height: "44px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", background: enabled ? "rgba(34,197,94,.14)" : "rgba(239,68,68,.14)", color: enabled ? "var(--green)" : "var(--red)" }}>
+        <span aria-hidden="true" style={{ width: "44px", height: "44px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: enabled ? "rgba(21,128,61,.14)" : "rgba(220,38,38,.14)", color: enabled ? "var(--green)" : "var(--red)" }}>
           <Power size={22} />
         </span>
         {/* the words take at least 180px — on a phone the button drops under them instead of squeezing them */}
@@ -98,7 +98,7 @@ export function KillSwitchView({ enabled, canManage, confirming, busy, updatedBy
           <span style={{ display: "block", fontSize: "13px", color: "var(--text-2)" }}>{enabled ? "דיירים רואים פרסומות לפי הקמפיינים והכללים." : "אף דייר לא רואה פרסומת, גם כשיש קמפיינים פעילים."}{updatedBy ? ` עודכן לאחרונה על ידי ${updatedBy}.` : ""}</span>
         </span>
         {canManage && !confirming && (
-          <button type="button" onClick={onAsk} disabled={busy} data-kill-ask="" style={enabled ? { ...ghostBtn, color: "var(--red)", borderColor: "rgba(239,68,68,.5)" } : solidBtn("#16a34a")}>
+          <button type="button" onClick={onAsk} disabled={busy} data-kill-ask="" style={enabled ? { ...ghostBtn, color: "var(--red)", borderColor: "rgba(220,38,38,.5)" } : solidBtn("var(--green)")}>
             {enabled ? "כיבוי כל הפרסומות" : "הפעלת הפרסומות"}
           </button>
         )}
@@ -106,14 +106,14 @@ export function KillSwitchView({ enabled, canManage, confirming, busy, updatedBy
       </div>
       {confirming && (
         <div role="alertdialog" aria-label="אישור" data-kill-confirm={enabled ? "off" : "on"}
-          style={{ padding: "12px 14px", borderRadius: "12px", border: `1px solid ${enabled ? "rgba(239,68,68,.5)" : "rgba(34,197,94,.5)"}`, background: enabled ? "rgba(239,68,68,.08)" : "rgba(34,197,94,.08)", display: "flex", flexDirection: "column", gap: "10px" }}>
+          style={{ padding: "12px 14px", borderRadius: "20px", border: `1px solid ${enabled ? "rgba(220,38,38,.5)" : "rgba(21,128,61,.5)"}`, background: enabled ? "rgba(220,38,38,.08)" : "rgba(21,128,61,.08)", display: "flex", flexDirection: "column", gap: "10px" }}>
           <span style={{ fontSize: "14.5px", color: "var(--text)", lineHeight: 1.6 }}>
             {enabled
               ? "לכבות את כל הפרסומות? מהרגע הזה אף דייר בשום בניין לא יראה פרסומת — גם בקמפיינים פעילים ששולם עליהם. אפשר להדליק שוב בכל רגע."
               : "להדליק את הפרסומות? קמפיינים פעילים יתחילו להופיע לדיירים מיד, לפי הכללים."}
           </span>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button type="button" onClick={onConfirm} disabled={busy} data-kill-yes="" style={solidBtn(enabled ? "#dc2626" : "#16a34a")}>{busy ? "שומרים…" : enabled ? "כן, לכבות" : "כן, להדליק"}</button>
+            <button type="button" onClick={onConfirm} disabled={busy} data-kill-yes="" style={solidBtn(enabled ? "var(--red)" : "var(--green)")}>{busy ? "שומרים…" : enabled ? "כן, לכבות" : "כן, להדליק"}</button>
             <button type="button" onClick={onCancel} disabled={busy} style={ghostBtn} data-kill-no="">ביטול</button>
           </div>
         </div>

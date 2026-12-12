@@ -59,9 +59,9 @@ export default async function SecurityPage() {
       <div className="card" style={{ padding: "20px" }}>
         <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--text)", marginBottom: "8px" }}>IP Whitelist</div>
         <div style={{ fontSize: "13px", color: "var(--text-3)", lineHeight: 1.6, marginBottom: "12px" }}>
-          הגבלת גישה לפי IP — הגדר משתנה סביבה <code style={{ background: "var(--surface)", padding: "1px 6px", borderRadius: "4px", fontFamily: "var(--mono)", fontSize: "12px" }}>ALLOWED_IPS</code> ב-Vercel.
+          הגבלת גישה לפי IP — הגדר משתנה סביבה <code style={{ background: "var(--surface)", padding: "1px 6px", borderRadius: "6px", fontFamily: "var(--mono)", fontSize: "12px" }}>ALLOWED_IPS</code> ב-Vercel.
         </div>
-        <div style={{ background: "var(--surface)", borderRadius: "8px", padding: "12px 14px", fontFamily: "var(--mono)", fontSize: "12px", color: "var(--blue)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "12px", padding: "12px 14px", fontFamily: "var(--mono)", fontSize: "12px", color: "var(--blue)" }}>
           ALLOWED_IPS=1.2.3.4,5.6.7.8
         </div>
       </div>

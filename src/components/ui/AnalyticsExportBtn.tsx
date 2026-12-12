@@ -1,5 +1,5 @@
 "use client";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 
 interface Props {
   totalRevenue: number; totalDebt: number; collectionRate: number;
@@ -48,7 +48,7 @@ export default function AnalyticsExportBtn(props: Props) {
   if (props.disabledReason) {
     return (
       <div data-export-disabled="" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px", maxWidth: "150px" }}>
-        <button disabled style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", fontSize: "13px", opacity: 0.6, cursor: "not-allowed", whiteSpace: "nowrap" }}>
+        <button disabled style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", fontSize: "13px", opacity: 0.6, cursor: "not-allowed", whiteSpace: "nowrap" }}>
           <Download size={15} />ייצוא CSV
         </button>
         <span style={{ fontSize: "11px", color: "var(--text-3)", textAlign: "end" }}>{props.disabledReason}</span>
@@ -57,7 +57,7 @@ export default function AnalyticsExportBtn(props: Props) {
   }
 
   return (
-    <button onClick={exportCSV} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "13px", fontWeight: "500", cursor: "pointer", whiteSpace: "nowrap" }}>
+    <button onClick={exportCSV} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "13px", fontWeight: "500", cursor: "pointer", whiteSpace: "nowrap" }}>
       <Download size={15} />ייצוא CSV
     </button>
   );

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Shield, CheckCircle } from "lucide-react";
+import { Shield, CheckCircle } from "@/components/icons";
 
 export default function SecurityClient() {
   const [loading, setLoading] = useState(false);
@@ -46,7 +46,7 @@ export default function SecurityClient() {
       </div>
 
       {verified ? (
-        <div style={{ padding: "14px", borderRadius: "8px", background: "#22c55e18", border: "1px solid #22c55e30", fontSize: "14px", color: "var(--green)", fontWeight: "500", textAlign: "center" }}>
+        <div style={{ padding: "14px", borderRadius: "12px", background: "var(--green-soft)", border: "1px solid var(--green-line)", fontSize: "14px", color: "var(--green)", fontWeight: "500", textAlign: "center" }}>
           ✓ אומת בהצלחה
         </div>
       ) : !sent ? (
@@ -55,7 +55,7 @@ export default function SecurityClient() {
             שלח קוד חד-פעמי למייל שלך.
           </p>
           <button onClick={sendOTP} disabled={loading} style={{
-            width: "100%", padding: "13px", borderRadius: "8px", border: "none",
+            width: "100%", padding: "13px", borderRadius: "var(--pill)", border: "none",
             background: "var(--blue)", color: "white", fontSize: "14px", fontWeight: "600", cursor: "pointer",
             opacity: loading ? .6 : 1,
           }}>
@@ -69,13 +69,13 @@ export default function SecurityClient() {
           <input value={otp} onChange={e => setOtp(e.target.value)} maxLength={6}
             placeholder="123456" style={{
               width: "100%", background: "var(--surface)", border: "1px solid var(--border)",
-              borderRadius: "8px", padding: "13px", fontSize: "22px", fontWeight: "700",
+              borderRadius: "12px", padding: "13px", fontSize: "22px", fontWeight: "700",
               color: "var(--text)", outline: "none", fontFamily: "var(--mono)",
               textAlign: "center", letterSpacing: ".2em", marginBottom: "12px",
             }} />
           {error && <div style={{ color: "var(--red)", fontSize: "12px", marginBottom: "10px" }}>{error}</div>}
           <button onClick={verifyOTP} disabled={loading || otp.length !== 6} style={{
-            width: "100%", padding: "13px", borderRadius: "8px", border: "none",
+            width: "100%", padding: "13px", borderRadius: "var(--pill)", border: "none",
             background: otp.length === 6 ? "var(--blue)" : "var(--border)",
             color: otp.length === 6 ? "white" : "var(--text-3)",
             fontSize: "14px", fontWeight: "600", cursor: otp.length === 6 ? "pointer" : "not-allowed",

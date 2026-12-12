@@ -1,5 +1,5 @@
 // src/lib/nav.ts — ניווט הפאנל, מקובץ לפי תחום (במקום 16 פריטים שטוחים).
-import type { Permission } from "./permissions";
+import { can, type PanelRole, type Permission } from "./permissions";
 
 export type NavItem = { href: string; label: string; icon: string; permission?: Permission; superadminOnly?: boolean; badge?: NavBadge };
 /** bloc COMPANY-1 (החלטה 654): מונה ליד הפריט — מה שממתין לצוות (/api/nav-counts). LAUNCH-2 (775): משוב חדש. */
@@ -93,4 +93,25 @@ export function pageTitle(pathname: string): string {
     if (hit && (!best || it.href.length > best.href.length)) best = it;
   }
   return best?.label ?? "פאנל";
+}
+
+/** panel 65: הקטגוריות שהתפקיד רואה (אותו סינון כמו בתפריט): לתפריט, לסרגל התחתון ולגלולות בסקירה. קבוצה ריקה יורדת. */
+export function navFor(role: PanelRole): NavGroup[] {
+  return NAV_GROUPS
+    .map((g) => ({ title: g.title, items: g.items.filter((it) => (!it.superadminOnly || role === "superadmin") && (!it.permission || can(role, it.permission))) }))
+    .filter((g) => g.items.length > 0);
+}
+
+/** panel 65: הפריט של הנתיב (בשביל האייקון של הכותרת): אותה התאמה כמו activeHref. */
+export function navItemOf(pathname: string): NavItem | null {
+  const href = activeHref(pathname);
+  for (const g of NAV_GROUPS) for (const it of g.items) if (it.href === href) return it;
+  return null;
+}
+
+/** panel 65: ארבעת המקומות בסרגל התחתון בטלפון (כמו ב-bloc): לפי הסדר, רק מה שהתפקיד רואה; החמישי הוא "הכל" (התפריט המלא). */
+export const BOTTOM_NAV_PREFERRED = ["/overview", "/buildings", "/management-companies", "/money", "/search", "/tickets"] as const;
+export function bottomNavFor(role: PanelRole): NavItem[] {
+  const all = navFor(role).flatMap((g) => g.items);
+  return BOTTOM_NAV_PREFERRED.map((h) => all.find((it) => it.href === h)).filter((it): it is NavItem => !!it).slice(0, 4);
 }

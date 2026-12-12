@@ -4,7 +4,7 @@
 // אישור — בלחיצה; דחייה — עם תיעוד. כל השאר — בדף האדם.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, RefreshCw, Check, X, ChevronLeft, ChevronRight, Building2, Crown } from "lucide-react";
+import { Search, RefreshCw, Check, X, ChevronLeft, ChevronRight, Building2, Crown } from "@/components/icons";
 import { Banner, ghostBtn, Tag, postMember, inputStyle } from "./panelKit";
 import { RejectModal, type Who, type Where } from "./memberModals";
 import { ilDate, ilTime } from "@/lib/committee";
@@ -193,7 +193,7 @@ export function PeopleRows({ items, tab, canAct, busy, rowError, dim, onApprove,
 
             {it.request && canAct && (
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-                <button type="button" onClick={() => onApprove(it)} disabled={busy === it.request.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "#22c55e55" }} data-people-approve="">
+                <button type="button" onClick={() => onApprove(it)} disabled={busy === it.request.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "var(--green-line)" }} data-people-approve="">
                   <Check size={16} /> {busy === it.request.id ? "מאשרים…" : "אישור"}
                 </button>
                 <button type="button" onClick={() => onReject(it)}

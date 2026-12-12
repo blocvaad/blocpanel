@@ -14,7 +14,7 @@ import type { DmQueueData } from "@/lib/dmReportsServer";
 
 const chip = (active: boolean): React.CSSProperties => ({
   display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 14px", borderRadius: "99px", fontSize: "14px", fontWeight: 600,
-  border: `1px solid ${active ? "var(--text)" : "var(--border)"}`, background: active ? "var(--text)" : "transparent", color: active ? "var(--bg)" : "var(--text-2)",
+  border: `1px solid ${active ? "var(--brand)" : "var(--border)"}`, background: active ? "var(--brand)" : "transparent", color: active ? "#FFFFFF" : "var(--text-2)",
   textDecoration: "none", whiteSpace: "nowrap",
 });
 
@@ -24,7 +24,7 @@ function Row({ r, now }: { r: DmReportItem; now: number }) {
   const whom = r.reported?.name ?? "חשבון שנמחק";
   return (
     <Link href={`/dm-reports/${r.id}`} prefetch={false} data-dm-row={r.status} data-dm-sla={sla?.level ?? "none"}
-      style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "14px", border: `1px solid ${sla?.level === "late" ? "#ef444466" : "var(--border)"}`,
+      style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "var(--pill)", border: `1px solid ${sla?.level === "late" ? "var(--red-line)" : "var(--border)"}`,
         color: "var(--text)", textDecoration: "none" }}>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         {sla ? <Tag tone={SLA_TONE[sla.level]}>{sla.text}</Tag> : <Tag tone="ok">נבדק {r.reviewed_at ? agoText(r.reviewed_at, now) : ""}</Tag>}

@@ -4,7 +4,7 @@
 // כדי לשנות" ושכפול כמודעה חדשה. תמונה מאתר אחר לא נטענת (ומסומנת: "לא מוצגת"). תצוגה בלבד.
 // ADS-2ב1 (החלטה 388): הקוד ("קוד: SAVE20") וסוף המבצע; מבצע שהסתיים — "המבצע הסתיים — לא מוצגת". במודעה שהוצגה הקוד וסוף המבצע
 // עדיין משתנים (ad_creative_guard מתיר אותם) — "קופון וסוף מבצע" / "הארכת המבצע" (onOffer).
-import { Pencil, Copy, Trash2, Gift } from "lucide-react";
+import { Pencil, Copy, Trash2, Gift } from "@/components/icons";
 import { ghostBtn, Tag } from "@/components/ui/panelKit";
 import { fmtInt } from "@/lib/ads";
 import { CREATIVE_LOCKED_TEXT, FORMAT_INFO, allImagesOurs, creativeMetaText, formatText, objectPosition } from "@/lib/adsFormats";
@@ -40,7 +40,7 @@ export default function CreativeCard({ c, served, imageBase, canManage, busy, on
       style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px", opacity: c.active ? 1 : 0.75 }}>
       {/* the picture and the words on top; the actions under both — the whole width (one row on a phone) */}
       <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-        <div style={{ position: "relative", width: `${w}px`, height: `${h}px`, borderRadius: "10px", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)" }}>
+        <div style={{ position: "relative", width: `${w}px`, height: `${h}px`, borderRadius: "16px", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)" }}>
           {coverOk
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={c.image_url} alt={c.image_alt} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(c.focal_x, c.focal_y) }} data-creative-thumb="ours" />
@@ -51,7 +51,7 @@ export default function CreativeCard({ c, served, imageBase, canManage, busy, on
         </div>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
           <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-            <span data-creative-format={c.format} style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "#3b82f614", color: "#93c5fd", fontSize: "12px", fontWeight: 600 }}>
+            <span data-creative-format={c.format} style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "2px 8px 2px 6px", borderRadius: "99px", background: "var(--brand-soft)", color: "var(--brand)", fontSize: "12px", fontWeight: 600 }}>
               <FormatGlyph format={c.format} size={13} />{formatText(c.format, c.banner_position)}
             </span>
             {best && <span data-creative-best=""><Tag tone="ok">הכי טובה</Tag></span>}
@@ -67,7 +67,7 @@ export default function CreativeCard({ c, served, imageBase, canManage, busy, on
           {(c.coupon_code || line) && (
             <span style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", fontSize: "12.5px", color: "var(--text-2)" }} data-creative-offer={c.id}>
               {c.coupon_code && (
-                <span data-creative-coupon={c.coupon_code} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "1px 8px", borderRadius: "8px", border: "1.5px dashed var(--border-2)", color: "var(--text)" }}>
+                <span data-creative-coupon={c.coupon_code} style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "1px 8px", borderRadius: "12px", border: "1.5px dashed var(--border-2)", color: "var(--text)" }}>
                   {COUPON_PREFIX} <bdi dir="ltr" style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{c.coupon_code}</bdi>
                 </span>
               )}

@@ -3,7 +3,7 @@
 // לאישור הוועד. גבייה דרך חברת ניהול (external_pending) מוצגת בנפרד — bloc לא
 // יודע אם שולם עד שהחברה מייבאת התאמה, ולכן זה לא חוב.
 import { useEffect, useState } from "react";
-import { Building2, AlertCircle, Clock } from "lucide-react";
+import { Building2, AlertCircle, Clock } from "@/components/icons";
 import Link from "next/link";
 
 interface DebtRow {
@@ -79,10 +79,10 @@ export default function DebtPage() {
             const age = daysAgo(row.oldest_open);
             return (
               <Link key={row.building_id} href={`/buildings/${row.building_id}`} style={{ textDecoration: "none" }}>
-                <div className="card" style={{ padding: "18px", borderColor: isTop ? "#ef444440" : "var(--border)" }}>
+                <div className="card" style={{ padding: "18px", borderColor: isTop ? "var(--red-line)" : "var(--border)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "14px", marginBottom: "14px" }}>
-                    <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: isTop ? "#ef444418" : "var(--surface)", border: `1px solid ${isTop ? "#ef444430" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      {isTop ? <AlertCircle size={18} color="#ef4444" /> : <Building2 size={18} color="var(--text-3)" />}
+                    <div style={{ width: "40px", height: "40px", borderRadius: "50%", background: isTop ? "var(--red-soft)" : "var(--surface)", border: `1px solid ${isTop ? "var(--red-line)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      {isTop ? <AlertCircle size={18} color="var(--red)" /> : <Building2 size={18} color="var(--text-3)" />}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: "16px", fontWeight: "700", color: "var(--text)", marginBottom: "2px" }}>{row.building_name}</div>

@@ -2,7 +2,7 @@ import { adminClient } from "@/lib/supabase";
 import { requirePageSession } from "@/lib/pageAuth";
 import BuildingsTable from "@/components/ui/BuildingsTable";
 import Link from "next/link";
-import { Plus, Archive } from "lucide-react";
+import { Plus, Archive } from "@/components/icons";
 import { buildingEntitlementView, type BuildingBillingFacts } from "@/lib/entitlementView";
 import { fetchAll } from "@/lib/fetchAll";
 import { can } from "@/lib/permissions";

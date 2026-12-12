@@ -8,7 +8,7 @@
 // bloc ENTRY-2 (שלב 11, החלטות 1282, 1287): בכרטיס של בקשה — המסמכים, והאישור נפתח רק כשכל מה שחובה אושר; סופר-אדמין יכול לאשר
 // בחריגה (החלון שואל "בטוח?", סיבה, וקוד במייל).
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Check, X, AlertTriangle, Clock, RefreshCw } from "lucide-react";
+import { Building2, Check, X, AlertTriangle, Clock, RefreshCw } from "@/components/icons";
 import CompanyCard from "@/components/ui/CompanyCard";
 import CompanyDecisionModal, { type DecisionDone } from "@/components/ui/CompanyDecisionModal";
 import LinkRequestsPanel from "@/components/ui/LinkRequestsPanel";
@@ -26,10 +26,10 @@ type Filter = "all" | CompanyStatus | "unverified";
 const unverified = (c: Company) => c.status === "active" && "verified_at" in c && verifyStatus(c) !== "verified";
 
 const STATUS_CARD: { key: CompanyStatus; color: string; Icon: typeof Clock }[] = [
-  { key: "pending_approval", color: "#f59e0b", Icon: Clock },
-  { key: "active",           color: "#10b981", Icon: Check },
-  { key: "rejected",         color: "#ef4444", Icon: X },
-  { key: "suspended",        color: "#6b7280", Icon: AlertTriangle },
+  { key: "pending_approval", color: "var(--yellow)", Icon: Clock },
+  { key: "active",           color: "var(--green)", Icon: Check },
+  { key: "rejected",         color: "var(--red)", Icon: X },
+  { key: "suspended",        color: "var(--text-3)", Icon: AlertTriangle },
 ];
 
 export default function ManagementCompaniesPage() {
@@ -101,10 +101,10 @@ export default function ManagementCompaniesPage() {
           <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>חברות ניהול</h1>
           <p style={{ fontSize: "13.5px", color: "var(--text-3)", marginTop: "3px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
             <span>{companies.length} חברות</span>
-            {pendingCount > 0 && <span style={{ color: "#f59e0b", fontWeight: 600 }} data-pending-count="">{pendingCount} ממתינות לאישור</span>}
+            {pendingCount > 0 && <span style={{ color: "var(--yellow)", fontWeight: 600 }} data-pending-count="">{pendingCount} ממתינות לאישור</span>}
           </p>
         </div>
-        <button onClick={load} style={{ display: "flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text-2)", fontSize: "13.5px", cursor: "pointer" }}>
+        <button onClick={load} style={{ display: "flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text-2)", fontSize: "13.5px", cursor: "pointer" }}>
           <RefreshCw size={14} strokeWidth={1.7} /> רענון
         </button>
       </div>

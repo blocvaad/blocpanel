@@ -2,11 +2,11 @@
 // מהבאקט שלו, ותמונה מאתר אחר לא מוצגת לדיירים (הצגת פרסומת לא פונה לצד שלישי). תצוגה בלבד — מה כתוב בה נקבע ב-
 // imageBoxState (lib/adsUi): אין תמונה / מעלים / הועלתה / שמורה ב-bloc / מאתר אחר / ההעלאה נכשלה / bloc סירב לתמונה.
 // ADS-2א: אותה תיבה לכל תמונה בסטורי / בקרוסלה (FramesEditor), והתמונה הקטנה בצורה של הפורמט.
-import { Upload, CheckCircle2, AlertTriangle, RefreshCw, XCircle } from "lucide-react";
+import { Upload, CheckCircle2, AlertTriangle, RefreshCw, XCircle } from "@/components/icons";
 import { ghostBtn } from "@/components/ui/panelKit";
 import type { ImageBox } from "@/lib/adsUi";
 
-const TONE: Record<ImageBox["tone"], string> = { empty: "#a1a1aa", busy: "#3b82f6", ok: "#22c55e", warn: "#eab308", error: "#ef4444" };
+const TONE: Record<ImageBox["tone"], string> = { empty: "var(--text-2)", busy: "var(--brand)", ok: "var(--green)", warn: "var(--yellow)", error: "var(--red)" };
 
 /** ADS-2א: צורת התמונה הקטנה לפי הפורמט (ברירת המחדל: 4:5 של הכרטיס). */
 export type ThumbShape = { w: number; h: number; label: string };
@@ -21,12 +21,12 @@ export default function CreativeImageField({ url, box, locked, onPick, shape = C
   return (
     <div data-creative-image={box.tone} aria-busy={box.busy || undefined}
       style={{
-        display: "flex", gap: "12px", alignItems: "flex-start", padding: "12px", borderRadius: "12px",
-        border: box.tone === "empty" ? "1px dashed var(--border-2)" : `1px solid ${c}55`,
-        background: box.tone === "empty" ? "transparent" : `${c}10`,
+        display: "flex", gap: "12px", alignItems: "flex-start", padding: "12px", borderRadius: "20px",
+        border: box.tone === "empty" ? "1px dashed var(--border-2)" : `1px solid color-mix(in srgb, ${c} 33%, transparent)`,
+        background: box.tone === "empty" ? "transparent" : `color-mix(in srgb, ${c} 6%, transparent)`,
       }}>
       <div aria-hidden="true" data-creative-thumb-shape={shape.label} style={{
-        width: `${shape.w}px`, height: `${shape.h}px`, borderRadius: "10px", overflow: "hidden", flexShrink: 0, background: "var(--surface)",
+        width: `${shape.w}px`, height: `${shape.h}px`, borderRadius: "16px", overflow: "hidden", flexShrink: 0, background: "var(--surface)",
         border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-3)", fontSize: "12px",
       }}>
         {url

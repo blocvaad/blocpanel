@@ -9,7 +9,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { EyeOff, Eye, ShieldCheck, Flag, RefreshCw, Send, Power } from "lucide-react";
+import { EyeOff, Eye, ShieldCheck, Flag, RefreshCw, Send, Power } from "@/components/icons";
 import { Banner, Section, Tag, ghostBtn, solidBtn, fieldLabel, inputStyle } from "@/components/ui/panelKit";
 import {
   STORY_AGES, STORY_AGE_LABEL, STORY_FILTER_DEFAULT, STORY_REASONS, STORY_REASON_LABEL, STORY_SLA_TEXT, STORY_SORTS, STORY_SORT_LABEL, STORY_SOURCE_LABEL,
@@ -32,7 +32,7 @@ export const STORIES_EMPTY_FILTERED_TEXT = "אין פריטים שמתאימים
 const SLA_TONE = { ok: "muted", soon: "wait", late: "danger" } as const;
 const chip = (active: boolean): React.CSSProperties => ({
   display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 14px", borderRadius: "99px", fontSize: "14px", fontWeight: 600,
-  border: `1px solid ${active ? "var(--text)" : "var(--border)"}`, background: active ? "var(--text)" : "transparent", color: active ? "var(--bg)" : "var(--text-2)",
+  border: `1px solid ${active ? "var(--brand)" : "var(--border)"}`, background: active ? "var(--brand)" : "transparent", color: active ? "#FFFFFF" : "var(--text-2)",
   textDecoration: "none", whiteSpace: "nowrap",
 });
 
@@ -61,7 +61,7 @@ export function askText(a: Ask): string {
 function Item({ item }: { item: StoryItem }) {
   return (
     <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", minWidth: 0 }}>
-      <div style={{ width: "52px", height: "52px", borderRadius: "12px", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}
+      <div style={{ width: "52px", height: "52px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}
         data-story-thumb={item.photo ? "image" : "none"}>
         {item.photo
           // eslint-disable-next-line @next/next/no-img-element
@@ -139,7 +139,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
   }
   const shown = filterStoryGroups(data.reports, filter, now);
   const confirmBox = (forKey: string) => p.ask && keyOf(p.ask) === forKey ? (
-    <div data-story-confirm="" style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px", borderRadius: "12px", background: "var(--surface)", border: "1px solid var(--border)" }}>
+    <div data-story-confirm="" style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "12px", borderRadius: "20px", background: "var(--surface)", border: "1px solid var(--border)" }}>
       <div style={{ fontSize: "14px" }}>{askText(p.ask)}</div>
       {p.ask.kind === "hide" && (
         <label style={fieldLabel}>למה מסתירים (נרשם ביומן; הוועד לא רואה)
@@ -147,7 +147,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
         </label>
       )}
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-        <button type="button" style={solidBtn(p.ask.kind === "hide" || p.ask.kind === "pilot_off" || (p.ask.kind === "global" && !p.ask.on) ? "#dc2626" : "#1d4ed8")} disabled={p.busy || (p.ask.kind === "hide" && p.reason.trim().length < 3)}
+        <button type="button" style={solidBtn(p.ask.kind === "hide" || p.ask.kind === "pilot_off" || (p.ask.kind === "global" && !p.ask.on) ? "var(--red)" : "var(--brand)")} disabled={p.busy || (p.ask.kind === "hide" && p.reason.trim().length < 3)}
           onClick={p.onConfirm} data-story-confirm-go="">{p.busy ? "שולחים…" : "אישור"}</button>
         <button type="button" style={ghostBtn} disabled={p.busy} onClick={p.onCancel}>ביטול</button>
       </div>
@@ -163,7 +163,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }} data-story-global={data.platform === null ? "unknown" : data.platform ? "on" : "off"}>
           <Tag tone={data.platform ? "ok" : data.platform === null ? "danger" : "muted"}>{data.platform === null ? "לא נקרא" : data.platform ? "פתוח לכל הבניינים" : "כבוי (פיילוט בלבד)"}</Tag>
           {p.canPilot && data.platform !== null && !p.ask && (
-            <button type="button" style={data.platform ? ghostBtn : solidBtn("#1d4ed8")} onClick={() => p.onAsk({ kind: "global", on: !data.platform })} data-story-global-toggle="">
+            <button type="button" style={data.platform ? ghostBtn : solidBtn("var(--brand)")} onClick={() => p.onAsk({ kind: "global", on: !data.platform })} data-story-global-toggle="">
               <Power size={16} aria-hidden="true" /> {data.platform ? "לסגור בכל הבניינים" : "לפתוח לכל הבניינים"}
             </button>
           )}
@@ -177,7 +177,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
           : shown.length === 0
             ? <div style={{ color: "var(--text-2)", fontSize: "14px" }} data-story-empty-filtered="">{STORIES_EMPTY_FILTERED_TEXT} <Link href="/stories" style={{ color: "var(--blue)" }}>לנקות את הסינון</Link></div>
           : shown.map((g) => { const sla = storySla(g, now); return (
-          <div key={g.key} data-story-report={g.source} data-story-sla={sla?.level ?? "none"} style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "14px", border: `1px solid ${sla?.level === "late" ? "#ef444466" : "var(--border)"}` }}>
+          <div key={g.key} data-story-report={g.source} data-story-sla={sla?.level ?? "none"} style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px", borderRadius: "20px", border: `1px solid ${sla?.level === "late" ? "var(--red-line)" : "var(--border)"}` }}>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
               {sla && <Tag tone={SLA_TONE[sla.level]}>{sla.text}</Tag>}
               <Tag tone={g.count >= 3 ? "danger" : "wait"}>{g.count === 1 ? "דיווח אחד" : `${g.count} דיווחים`}</Tag>
@@ -201,7 +201,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
       </Section>
       <Section title="מה הוסתר" hint={data.hiddenTruncated ? "מוצגים 200 האחרונים. פריט שהוסתר לא חוזר לסטורי עד שמחזירים אותו." : "פריט שהוסתר לא חוזר לסטורי עד שמחזירים אותו."}>
         {data.hidden.length === 0 ? <div style={{ color: "var(--text-2)", fontSize: "14px" }}>לא הוסתר כלום.</div> : data.hidden.map((h) => (
-          <div key={`${h.building_id}:${h.source}:${h.source_id}`} data-story-hidden={h.source} style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "14px", border: "1px solid var(--border)" }}>
+          <div key={`${h.building_id}:${h.source}:${h.source_id}`} data-story-hidden={h.source} style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "20px", border: "1px solid var(--border)" }}>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
               <Tag tone="muted">{STORY_SOURCE_LABEL[h.source]}</Tag>
               <span style={{ fontSize: "13.5px", color: "var(--text-2)" }}>{h.building} · {when(h.created_at)}</span>
@@ -219,7 +219,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
         {data.switchesMissing ? <div style={{ color: "var(--text-2)", fontSize: "14px" }} data-story-switches-missing="">המתג לבניין עוד לא הותקן ב-bloc (SQL 240).</div>
           : data.switchedOff.length === 0 ? <div style={{ color: "var(--text-2)", fontSize: "14px" }} data-story-no-switched="">אין בניין שהסטורי כובה בו.</div>
           : data.switchedOff.map((w) => (
-          <div key={w.building_id} data-story-switched={w.staff_off ? "staff" : "committee"} style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "14px", border: "1px solid var(--border)" }}>
+          <div key={w.building_id} data-story-switched={w.staff_off ? "staff" : "committee"} style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "20px", border: "1px solid var(--border)" }}>
             <div style={{ fontWeight: 700 }}>{w.building}</div>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               {w.staff_off && <Tag tone="danger">כובה על ידי צוות bloc</Tag>}
@@ -238,13 +238,13 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
             <label style={fieldLabel}>למה מכבים (נרשם ביומן; הוועד רואה שכובה, בלי הסיבה)
               <input style={inputStyle} value={p.offNote ?? ""} maxLength={300} onChange={(e) => p.onOffNote?.(e.target.value)} />
             </label>
-            <div><button type="button" style={solidBtn("#dc2626")} disabled={p.busy || !UUID.test(p.offId ?? "") || (p.offNote ?? "").trim().length < 3} onClick={p.onOff}>לכבות את הסטורי בבניין</button></div>
+            <div><button type="button" style={solidBtn("var(--red)")} disabled={p.busy || !UUID.test(p.offId ?? "") || (p.offNote ?? "").trim().length < 3} onClick={p.onOff}>לכבות את הסטורי בבניין</button></div>
           </div>
         )}
       </Section>
       {data.platform === false && <Section title="בניינים בפיילוט" hint="כשהמתג הראשי כבוי, רק בהם הדיירים רואים את הסטורי.">
         {data.pilot.length === 0 ? <div style={{ color: "var(--text-2)", fontSize: "14px" }} data-story-no-pilot="">אין בניינים בפיילוט, ולכן הסטורי כבוי בכל מקום.</div> : data.pilot.map((b) => (
-          <div key={b.building_id} data-story-pilot="" style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "14px", border: "1px solid var(--border)" }}>
+          <div key={b.building_id} data-story-pilot="" style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "20px", border: "1px solid var(--border)" }}>
             <div style={{ fontWeight: 700 }}>{b.building}</div>
             <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>מ-{when(b.created_at)}{b.note ? ` · ${b.note}` : ""}</div>
             {p.canPilot && !p.ask && <div><button type="button" style={ghostBtn} onClick={() => p.onAsk({ kind: "pilot_off", p: b })} data-story-pilot-off="">לסגור את הסטורי בבניין</button></div>}
@@ -259,7 +259,7 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
             <label style={fieldLabel}>הערה (לא חובה)
               <input style={inputStyle} value={p.pilotNote} maxLength={300} onChange={(e) => p.onPilotNote(e.target.value)} />
             </label>
-            <div><button type="button" style={solidBtn("#1d4ed8")} disabled={p.busy || !UUID.test(p.pilotId)} onClick={p.onPilotOn}>לפתוח את הסטורי בבניין</button></div>
+            <div><button type="button" style={solidBtn("var(--brand)")} disabled={p.busy || !UUID.test(p.pilotId)} onClick={p.onPilotOn}>לפתוח את הסטורי בבניין</button></div>
           </div>
         )}
       </Section>}

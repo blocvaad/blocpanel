@@ -5,7 +5,7 @@
 // תמיד כולם (גם מה שלא מוצג בטופס המהיר). חוזה: תמחור, מחיר, תאריכים, מצב, תקרה, מסמך.
 // PANEL-PAY א2ב: השמירה רצה ב-bloc. תשובה לא ברורה ליצירה (ייתכן שנוצר) — "שמירה" נעולה, ובמקומה "סגירה ורענון" (בלי כפילות).
 import { useRef, useState } from "react";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/icons";
 import { Banner, solidBtn, ghostBtn, inputStyle, textareaStyle } from "@/components/ui/panelKit";
 import { postAds, uploadAdImage, Field } from "../adsKit";
 import { lockedAfter, RECHECK_TEXT, isOurAdImage } from "@/lib/adsUi";
@@ -98,16 +98,16 @@ export function AdvertiserForm({ initial, compact = false, onSaved, onCancel, im
         {logoRefusal && <span role="alert" style={{ fontSize: "13px", color: "var(--red)" }} data-logo-refusal="">{logoRefusal}</span>}
         <div role="radiogroup" aria-label="צבע המותג" style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
           <button type="button" role="radio" aria-checked={!f.brand_color} onClick={() => setF((p) => ({ ...p, brand_color: "" }))} data-brand-color="none"
-            style={{ minHeight: "44px", padding: "0 12px", borderRadius: "12px", border: `2px solid ${!f.brand_color ? "var(--text)" : "var(--border)"}`, background: "transparent", color: "var(--text-2)", fontSize: "13px", fontFamily: "inherit" }}>
+            style={{ minHeight: "44px", padding: "0 12px", borderRadius: "var(--pill)", border: `2px solid ${!f.brand_color ? "var(--text)" : "var(--border)"}`, background: "transparent", color: "var(--text-2)", fontSize: "13px", fontFamily: "inherit" }}>
             בלי
           </button>
           {BRAND_PRESETS.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={f.brand_color.toUpperCase() === c} aria-label={c} onClick={() => setF((p) => ({ ...p, brand_color: c }))} data-brand-color={c}
-              style={{ width: "44px", height: "44px", borderRadius: "12px", border: `2px solid ${f.brand_color.toUpperCase() === c ? "var(--text)" : "transparent"}`, padding: "4px", background: "transparent" }}>
-              <span style={{ display: "block", width: "100%", height: "100%", borderRadius: "8px", background: c }} />
+              style={{ width: "44px", height: "44px", borderRadius: "50%", border: `2px solid ${f.brand_color.toUpperCase() === c ? "var(--text)" : "transparent"}`, padding: "4px", background: "transparent" }}>
+              <span style={{ display: "block", width: "100%", height: "100%", borderRadius: "12px", background: c }} />
             </button>
           ))}
-          <label style={{ position: "relative", width: "44px", height: "44px", borderRadius: "12px", border: "2px dashed var(--border-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxSizing: "border-box" }} title="צבע אחר">
+          <label style={{ position: "relative", width: "44px", height: "44px", borderRadius: "50%", border: "2px dashed var(--border-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxSizing: "border-box" }} title="צבע אחר">
             <span aria-hidden="true" style={{ color: "var(--text-2)", fontSize: "18px" }}>+</span>
             <input type="color" aria-label="צבע מותג אחר" value={(isHexColor(f.brand_color) ? f.brand_color : "#2563EB").toLowerCase()} data-brand-custom=""
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, brand_color: e.target.value.toUpperCase() }))}
@@ -179,8 +179,8 @@ export function ContractForm({ advertiser, initial, defaults, onSaved, onCancel 
           const on = f.pricing === p;
           return (
             <button key={p} type="button" role="radio" aria-checked={on} disabled={locked} data-pricing={p} onClick={() => setF((x) => ({ ...x, pricing: p }))}
-              style={{ minHeight: "60px", padding: "10px 12px", borderRadius: "12px", textAlign: "right", color: "var(--text)", opacity: locked && !on ? 0.5 : 1, fontFamily: "inherit",
-                border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "#3b82f61f" : "transparent" }}>
+              style={{ minHeight: "60px", padding: "10px 12px", borderRadius: "var(--pill)", textAlign: "right", color: "var(--text)", opacity: locked && !on ? 0.5 : 1, fontFamily: "inherit",
+                border: `2px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "var(--brand-soft)" : "transparent" }}>
               <span style={{ display: "block", fontSize: "15px", fontWeight: 700 }}>{PRICING_LABEL[p]}</span>
               <span style={{ display: "block", fontSize: "12.5px", color: "var(--text-2)", marginTop: "2px" }}>{PRICING_HINT[p]}</span>
             </button>

@@ -6,7 +6,7 @@
 // "רענון"; ביטול חלון הקוד — "הפעולה לא בוצעה".
 // SupplierVerifyCardView — התצוגה בלבד (props → markup), לבדיקה בשרת (בפאנל אין happy-dom) ולצילומי המסך.
 import { useState } from "react";
-import { BadgeCheck, ShieldX, Clock, Star, RefreshCw } from "lucide-react";
+import { BadgeCheck, ShieldX, Clock, Star, RefreshCw } from "@/components/icons";
 import { DisputesBadge } from "./SupplierDisputes";
 import StepUpNote from "./StepUpNote";
 import { stepUpFetch } from "@/lib/stepUpClient";
@@ -69,7 +69,7 @@ export function SupplierVerifyCardView({ s, canVerify, mode, reason, busy, notic
   const anyAction = canVerify && (canAccept || canReject || canRevoke);
   const reasonOk = reason.trim().length >= 3;
   return (
-    <div className="card" data-supplier-card={s.verification_status} style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: s.verification_status === "pending" ? "#eab30840" : "var(--border)" }}>
+    <div className="card" data-supplier-card={s.verification_status} style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: s.verification_status === "pending" ? "var(--yellow-line)" : "var(--border)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: "15px", fontWeight: 700 }}>{s.business_name}</div>
@@ -99,7 +99,7 @@ export function SupplierVerifyCardView({ s, canVerify, mode, reason, busy, notic
       {anyAction && (
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           {canAccept && (
-            <button type="button" disabled={busy} onClick={() => onAct?.("verify")} data-supplier-act="verify" style={{ ...btn("#10b981"), opacity: busy ? 0.6 : 1 }}>
+            <button type="button" disabled={busy} onClick={() => onAct?.("verify")} data-supplier-act="verify" style={{ ...btn("var(--green)"), opacity: busy ? 0.6 : 1 }}>
               <BadgeCheck size={14} />{busy && !mode ? "שולחים…" : "אמת ספק"}
             </button>
           )}
@@ -114,15 +114,15 @@ export function SupplierVerifyCardView({ s, canVerify, mode, reason, busy, notic
       {anyAction && mode && (
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }} data-supplier-reason="">
           <input value={reason} onChange={(e) => onReason?.(e.target.value)} placeholder="סיבה — תישלח לספק" aria-label="סיבה — תישלח לספק"
-            style={{ flex: 1, minWidth: "180px", padding: "8px 12px", minHeight: "40px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" }} />
-          <button type="button" disabled={busy || !reasonOk} onClick={() => onAct?.(mode)} data-supplier-confirm={mode} style={{ ...btn("#ef4444"), opacity: busy || !reasonOk ? 0.5 : 1, cursor: busy || !reasonOk ? "not-allowed" : "pointer" }}>
+            style={{ flex: 1, minWidth: "180px", padding: "8px 12px", minHeight: "40px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" }} />
+          <button type="button" disabled={busy || !reasonOk} onClick={() => onAct?.(mode)} data-supplier-confirm={mode} style={{ ...btn("var(--red)"), opacity: busy || !reasonOk ? 0.5 : 1, cursor: busy || !reasonOk ? "not-allowed" : "pointer" }}>
             <Clock size={14} />{busy ? "שולחים…" : mode === "reject" ? "אישור דחייה" : "אישור הסרה"}
           </button>
         </div>
       )}
       {anyAction && <StepUpNote text="אימות, דחייה והסרת אימות מאושרים בקוד חד-פעמי מהמייל (פעם ב-10 דקות)." />}
       {notice && notice.tone === "error" && (
-        <div role="alert" data-supplier-error={notice.refresh ? "refresh" : "plain"} style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap", padding: "10px 12px", borderRadius: "10px", background: "#ef444414", border: "1px solid #ef444440", fontSize: "13px", color: "var(--text)", lineHeight: 1.6 }}>
+        <div role="alert" data-supplier-error={notice.refresh ? "refresh" : "plain"} style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap", padding: "10px 12px", borderRadius: "16px", background: "var(--red-soft)", border: "1px solid var(--red-line)", fontSize: "13px", color: "var(--text)", lineHeight: 1.6 }}>
           <span style={{ flex: "1 1 200px" }}>{notice.text}</span>
           {notice.refresh && onRefresh && (
             <button type="button" onClick={onRefresh} data-supplier-refresh="" style={{ ...btnGhost, color: "var(--text)" }}><RefreshCw size={14} />רענון</button>

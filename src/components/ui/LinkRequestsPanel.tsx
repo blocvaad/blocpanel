@@ -62,7 +62,7 @@ export function DecisionModal({ d, onClose, onDone }: { d: Deciding; onClose: ()
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
         <button type="button" onClick={onClose} disabled={busy} style={{ ...ghostBtn, flex: 1, minHeight: "48px" }}>סגירה</button>
         <button type="button" onClick={submit} disabled={!ready} data-link-submit={d.action}
-          style={{ ...solidBtn(decline ? "#ef4444" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
+          style={{ ...solidBtn(decline ? "var(--red)" : "var(--blue)"), flex: 2, opacity: ready ? 1 : 0.5 }}>
           {busy ? "שולחים…" : decline ? "דחיית הבקשה" : "אישור"}
         </button>
       </div>
@@ -116,7 +116,7 @@ export function LinkRequestsView({ links, canDecide, error, done, onRetry, onDec
     <section id="links" className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "12px" }} aria-label="בקשות לבניינים בלי ועד" data-link-requests={pending}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "10px" }}>
         <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text)" }}>בקשות לנהל בניין בלי ועד</h2>
-        {pending > 0 && <span style={{ color: "#f59e0b", fontWeight: 700, fontSize: "14px" }}>{pending} ממתינות</span>}
+        {pending > 0 && <span style={{ color: "var(--yellow)", fontWeight: 700, fontSize: "14px" }}>{pending} ממתינות</span>}
       </div>
       <p style={{ fontSize: "13.5px", color: "var(--text-3)", lineHeight: 1.6 }}>
         החברה מצהירה שהיא מוסמכת לנהל את הבניין מטעם נציגות הבית או בעלי הדירות. אפשר לבקש ממנה מסמך לפני האישור.

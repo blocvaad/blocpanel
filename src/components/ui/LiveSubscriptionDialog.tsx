@@ -54,7 +54,7 @@ export default function LiveSubscriptionDialog({ owner, conflict, busy = false, 
           <div data-live-sub-line="status" style={{ display: "flex", gap: "8px" }}>
             <dt style={{ color: "var(--text-3)" }}>סטטוס:</dt><dd style={{ margin: 0, fontWeight: 600 }}>{STATUS_LABELS[sub.status] ?? sub.status}</dd>
           </div>
-          <div data-live-sub-line="recurring" style={{ fontWeight: 600, color: sub.has_recurring ? "#f97316" : "var(--text-2)" }}>
+          <div data-live-sub-line="recurring" style={{ fontWeight: 600, color: sub.has_recurring ? "var(--orange)" : "var(--text-2)" }}>
             {sub.has_recurring ? DIALOG_COPY.recurring.yes : DIALOG_COPY.recurring.no}
           </div>
         </dl>
@@ -63,7 +63,7 @@ export default function LiveSubscriptionDialog({ owner, conflict, busy = false, 
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button type="button" data-live-sub-cancel="" onClick={onCancel} disabled={busy} style={{ ...ghostBtn, flex: 1, minHeight: "48px" }}>{DIALOG_COPY.cancel}</button>
           <button type="button" data-live-sub-confirm="" onClick={onConfirm} disabled={busy}
-            style={{ ...solidBtn("#f97316"), flex: 2, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>
+            style={{ ...solidBtn("var(--orange)"), flex: 2, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>
             {busy ? DIALOG_COPY.busy : DIALOG_COPY.confirm[action]}
           </button>
         </div>
@@ -75,7 +75,7 @@ export default function LiveSubscriptionDialog({ owner, conflict, busy = false, 
 /** stop_task:'failed' — הפעולה בוצעה והמשימה לא נפתחה. אזהרה בולטת (לא נעלמת לבד), בלי לבלבל עם הצלחה. */
 export function StopTaskFailedNotice({ onClose }: { onClose?: () => void }) {
   return (
-    <div data-stop-task-failed="" role="alert" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "14px 16px", borderRadius: "12px", background: "#ef444418", border: "2px solid #ef4444", color: "var(--text)", fontSize: "14.5px", lineHeight: 1.6, fontWeight: 600 }}>
+    <div data-stop-task-failed="" role="alert" style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "14px 16px", borderRadius: "20px", background: "var(--red-soft)", border: "2px solid var(--red)", color: "var(--text)", fontSize: "14.5px", lineHeight: 1.6, fontWeight: 600 }}>
       <span style={{ flex: 1 }}>{STOP_TASK_FAILED_TEXT}</span>
       {onClose && <button type="button" onClick={onClose} aria-label="סגירה" style={{ ...ghostBtn, minWidth: "44px" }}>סגירה</button>}
     </div>

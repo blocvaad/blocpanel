@@ -30,9 +30,9 @@ export const textareaStyle: React.CSSProperties = {
 
 /** צ'יפ מצב קטן (טקסט + צבע). */
 export function Tag({ tone, children }: { tone: "ok" | "wait" | "danger" | "muted" | "info"; children: React.ReactNode }) {
-  const c = tone === "ok" ? "#22c55e" : tone === "wait" ? "#eab308" : tone === "danger" ? "#ef4444" : tone === "info" ? "#3b82f6" : "#a1a1aa";
+  const c = tone === "ok" ? "var(--green)" : tone === "wait" ? "var(--yellow)" : tone === "danger" ? "var(--red)" : tone === "info" ? "var(--brand)" : "var(--text-2)";
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "3px 10px", borderRadius: "99px", fontSize: "13px", fontWeight: 600, background: `${c}18`, color: c, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "3px 10px", borderRadius: "99px", fontSize: "13px", fontWeight: 600, background: `color-mix(in srgb, ${c} 9%, transparent)`, color: c, whiteSpace: "nowrap" }}>
       {children}
     </span>
   );

@@ -2,7 +2,7 @@
 // המשכיות ועד — בקשות "ראש הוועד לא יכול להמשיך", בניינים בהעברה, בניינים בסיכון.
 // הפעולות נשלחות ל-bloc (חתום) דרך /api/committee — הפאנל לא כותב ישירות ל-DB.
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, AlertTriangle, Clock, X, Mail, Users, Info, CheckCircle2, ShieldX, Calendar } from "lucide-react";
+import { RefreshCw, AlertTriangle, Clock, X, Mail, Users, Info, CheckCircle2, ShieldX, Calendar } from "@/components/icons";
 import { ContactSquare } from "@/components/ui/contactGlyphs";
 import {
   countdown, ilDate, ilDateTime, extendOptions, RISK_LABEL, CANCEL_KIND_LABEL, EXEC_MODE_LABEL, REASON_LABEL,
@@ -149,7 +149,7 @@ function PendingCard({ p, canManage, canExecute, onOpen, onDone }: { p: Pending;
   const [mode, setMode] = useState<null | "cancel" | "execute">(null);
   const cd = countdown(p.executeAfter);
   return (
-    <div className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: cd.urgent ? "#ef444450" : "#eab30840" }}>
+    <div className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: cd.urgent ? "var(--red-line)" : "var(--yellow-line)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
           <button onClick={onOpen} style={linkBtn}>{p.building.name}</button>
@@ -169,13 +169,13 @@ function PendingCard({ p, canManage, canExecute, onOpen, onDone }: { p: Pending;
       {p.panelNote && <InternalNote actor={p.panelActor} note={p.panelNote} />}
       {canManage && (
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          {canExecute && <button onClick={() => setMode(mode === "execute" ? null : "execute")} style={solidBtn("#ef4444")}><CheckCircle2 size={14} />ביצוע מיידי</button>}
+          {canExecute && <button onClick={() => setMode(mode === "execute" ? null : "execute")} style={solidBtn("var(--red)")}><CheckCircle2 size={14} />ביצוע מיידי</button>}
           <button onClick={() => setMode(mode === "cancel" ? null : "cancel")} style={ghostBtn}><ShieldX size={14} />ביטול הבקשה</button>
         </div>
       )}
       {mode === "execute" && (
         <ActionForm
-          color="#ef4444" submit="בצע עכשיו"
+          color="var(--red)" submit="בצע עכשיו"
           hint="ראש הוועד הנוכחי יאבד את הרשאות הוועד מיד, המנוי שלו יבוטל והוראת הקבע תיעצר, והמבקש/ת יהפוך/תהפוך לראש הוועד. לפני 72 השעות — רק כשהנסיבות אומתו (למשל תעודת פטירה, או שיחה עם ראש הוועד שמאשר)."
           confirmText="אימתתי את הנסיבות ואת זהות המבקש/ת, ואני מבין/ה שזה מיידי"
           onSubmit={(panel_note) => post({ action: "execute", request_id: p.id, panel_note, confirm: true })}
@@ -183,7 +183,7 @@ function PendingCard({ p, canManage, canExecute, onOpen, onDone }: { p: Pending;
       )}
       {mode === "cancel" && (
         <ActionForm
-          color="#71717a" submit="בטל את הבקשה"
+          color="var(--text-3)" submit="בטל את הבקשה"
           hint="ראש הוועד ממשיך בתפקיד. המבקש/ת וראש הוועד יקבלו הודעה שהבקשה בוטלה ע״י צוות bloc."
           onSubmit={(panel_note) => post({ action: "cancel", request_id: p.id, panel_note })}
           onDone={() => { setMode(null); onDone(); }} />
@@ -198,7 +198,7 @@ function HandoverCard({ h, canManage, onOpen, onDone }: { h: Handover; canManage
   const options = h.needsPayment && h.deadline ? extendOptions({ executedAt: h.executedAt, deadline: h.deadline }) : [];
   const [until, setUntil] = useState<string>("");
   return (
-    <div className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: h.expired ? "#ef444450" : "var(--border)" }}>
+    <div className="card" style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "10px", borderColor: h.expired ? "var(--red-line)" : "var(--border)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
           <button onClick={onOpen} style={linkBtn}>{h.building.name}</button>
@@ -227,7 +227,7 @@ function HandoverCard({ h, canManage, onOpen, onDone }: { h: Handover; canManage
       )}
       {extending && (
         <ActionForm
-          color="#3b82f6" submit="האריכו"
+          color="var(--brand)" submit="האריכו"
           extra={
             <div className="chips">
               {options.map((o) => (
@@ -311,8 +311,8 @@ function BuildingDrawer({ id, onClose, onChanged }: { id: string; onClose: () =>
   const canAppoint = !!d?.canManage && !!d?.configured && !d?.pendingId && !d?.building.archived && candidates.length > 0;
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", background: "rgba(0,0,0,0.8)", backdropFilter: "blur(4px)" }} onClick={onClose}>
-      <div dir="rtl" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: "560px", maxHeight: "92dvh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "16px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", background: "rgba(28,10,60,.32)", backdropFilter: "blur(4px)" }} onClick={onClose}>
+      <div dir="rtl" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: "560px", maxHeight: "92dvh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "22px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: "18px", fontWeight: 800 }}>{d?.building.name ?? "טוען…"}</div>
@@ -365,7 +365,7 @@ function BuildingDrawer({ id, onClose, onChanged }: { id: string; onClose: () =>
                   <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} style={input} placeholder="למשל: לפי החלטת אסיפת דיירים" />
                 </label>
                 <ActionForm
-                  color="#f97316" submit="פתחו בקשה (72 שעות)"
+                  color="var(--orange)" submit="פתחו בקשה (72 שעות)"
                   hint="התיעוד פנימי — לא מוצג לדיירים."
                   confirmText="אימתתי את הנסיבות ואת זהות הדייר/ת (פרוטוקול / תעודה / שיחה), והתיעוד מלא"
                   disabled={!userId}
@@ -378,7 +378,7 @@ function BuildingDrawer({ id, onClose, onChanged }: { id: string; onClose: () =>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-3)" }}>בקשות בבניין</div>
                 {d.requests.map((r) => (
-                  <div key={r.id} style={{ fontSize: "12px", color: "var(--text-2)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "8px", padding: "8px 10px", lineHeight: 1.6 }}>
+                  <div key={r.id} style={{ fontSize: "12px", color: "var(--text-2)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "8px 10px", lineHeight: 1.6 }}>
                     <b>{r.status === "pending" ? "פתוחה" : r.status === "executed" ? "בוצעה" : "בוטלה"}</b>
                     {" · "}{r.requester?.name ?? "—"} במקום {r.head?.name ?? "—"} · {r.reasonLabel}
                     {" · "}{r.status === "pending" ? `מתבצעת ${ilDateTime(r.executeAfter)}` : r.status === "executed" ? `${ilDateTime(r.executedAt)} · ${EXEC_MODE_LABEL[r.executedMode ?? ""] ?? ""}` : `${ilDateTime(r.cancelledAt)} · ${CANCEL_KIND_LABEL[r.cancelKind ?? ""] ?? ""}`}
@@ -406,7 +406,7 @@ function ActionForm({ color, submit, hint, confirmText, extra, disabled, onSubmi
   const [msg, setMsg] = useState<string | null>(null);
   const ready = note.trim().length >= 10 && ok && !disabled && !busy;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: color + "10", border: `1px solid ${color}30`, borderRadius: "10px", padding: "12px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: `color-mix(in srgb, ${color} 6%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`, borderRadius: "16px", padding: "12px" }}>
       <div style={{ fontSize: "12px", color: "var(--text-2)", lineHeight: 1.6, display: "flex", gap: "6px" }}><Info size={14} style={{ flexShrink: 0, marginTop: "2px" }} />{hint}</div>
       {extra}
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000}
@@ -449,13 +449,13 @@ function InternalNote({ actor, note }: { actor: string | null; note: string }) {
 }
 
 function Notice({ tone, children }: { tone: "yellow"; children: React.ReactNode }) {
-  const c = tone === "yellow" ? "#eab308" : "#71717a";
-  return <div style={{ display: "flex", gap: "8px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "10px", background: c + "12", border: `1px solid ${c}35`, fontSize: "13px", color: "var(--text-2)", lineHeight: 1.6 }}><AlertTriangle size={15} color={c} style={{ flexShrink: 0, marginTop: "2px" }} /><div>{children}</div></div>;
+  const c = tone === "yellow" ? "var(--yellow)" : "var(--text-3)";
+  return <div style={{ display: "flex", gap: "8px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "16px", background: `color-mix(in srgb, ${c} 7%, transparent)`, border: `1px solid color-mix(in srgb, ${c} 21%, transparent)`, fontSize: "13px", color: "var(--text-2)", lineHeight: 1.6 }}><AlertTriangle size={15} color={c} style={{ flexShrink: 0, marginTop: "2px" }} /><div>{children}</div></div>;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "8px", padding: "10px 12px" }}>
+    <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "10px 12px" }}>
       <div style={{ fontSize: "11px", color: "var(--text-3)", marginBottom: "4px" }}>{label}</div>
       <div style={{ fontSize: "13px", fontWeight: 600 }}>{value}</div>
     </div>
@@ -474,5 +474,5 @@ const input: React.CSSProperties = { width: "100%", padding: "9px 12px", borderR
 const lbl: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", color: "var(--text-3)" };
 const linkBtn: React.CSSProperties = { background: "none", border: "none", padding: 0, color: "var(--text)", fontSize: "15px", fontWeight: 700, cursor: "pointer", textAlign: "right" };
 const contact: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "4px", color: "var(--blue)", textDecoration: "none", fontSize: "12px" };
-const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "13px", cursor: "pointer" };
-const solidBtn = (bg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: "6px", padding: "9px 14px", borderRadius: "8px", border: "none", background: bg, color: "white", fontSize: "13px", fontWeight: 700, cursor: "pointer" });
+const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)", fontSize: "13px", cursor: "pointer" };
+const solidBtn = (bg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: "6px", padding: "9px 14px", borderRadius: "var(--pill)", border: "none", background: bg, color: "white", fontSize: "13px", fontWeight: 700, cursor: "pointer" });

@@ -57,10 +57,11 @@ describe("the new buildings board", () => {
     expect(one).toContain("פעילות אחרונה לפני 24 שעות");
     expect(one).toContain("2 משובים · ממוצע 4.5");
   });
-  it("quiet: a yellow edge; no activity at all — how long it is open (review #6); no feedback yet — said", () => {
+  it("quiet: a soft yellow card; no activity at all — how long it is open (review #6); no feedback yet — said", () => {
     const h = html();
     const q = cardOf(h, "q1");
-    expect(q).toContain("border-inline-start:4px solid var(--yellow)");
+    expect(q).toContain("background:var(--yellow-soft)");
+    expect(q).toContain("border-color:var(--yellow-line)");
     expect(q).toContain("עוד אין פעילות · נפתח לפני 9 ימים");
     expect(q).not.toContain("פעילות היום");
     expect(q).toContain("עוד אין משוב");

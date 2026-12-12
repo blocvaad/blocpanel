@@ -8,7 +8,7 @@
 //
 // EncryptionKeysView — התצוגה בלבד (props → markup), כדי שהבדיקה תרנדר כל מצב בשרת (בפאנל אין happy-dom).
 import { useCallback, useEffect, useState } from "react";
-import { Lock, RefreshCw, AlertTriangle } from "lucide-react";
+import { Lock, RefreshCw, AlertTriangle } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn, fieldLabel, textareaStyle } from "./panelKit";
 import { PANEL_SESSION_CODE } from "@/lib/panelSession";
 import {
@@ -68,7 +68,7 @@ const TONE_COLOR: Record<Tone, string> = { neutral: "var(--text)", warn: "var(--
 
 function Stat({ label, value, tone = "neutral", id }: { label: string; value: number; tone?: Tone; id: string }) {
   return (
-    <div data-keys-stat={id} style={{ padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card)", minWidth: 0 }}>
+    <div data-keys-stat={id} style={{ padding: "10px 12px", borderRadius: "16px", border: "1px solid var(--border)", background: "var(--card)", minWidth: 0 }}>
       <dt style={{ fontSize: "12.5px", color: "var(--text-3)" }}>{label}</dt>
       <dd style={{ fontSize: "20px", fontWeight: 700, color: value > 0 ? TONE_COLOR[tone] : "var(--text-3)", fontVariantNumeric: "tabular-nums", marginTop: "2px" }}>{fmtCount(value)}</dd>
     </div>
@@ -116,7 +116,7 @@ function DryRunPanel({ dry, state, now }: { dry: DryRun; state: DryRunState; now
   const c = dry.counts;
   return (
     <div data-keys-dry="" data-keys-dry-state={state}
-      style={{ ...box, background: "var(--card)", borderRight: `3px solid ${stale ? "var(--yellow)" : "var(--blue)"}` }}>
+      style={{ ...box, background: stale ? "var(--yellow-soft)" : "var(--card)", borderColor: stale ? "var(--yellow-line)" : "var(--border)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text)" }}>ריצת ניסיון</span>
         <span style={small}>{agoText(dry.at, now)}{stale ? " · ישנה" : ""}</span>
@@ -138,7 +138,7 @@ function DryRunPanel({ dry, state, now }: { dry: DryRun; state: DryRunState; now
 function LastRunPanel({ last, now }: { last: LastRun; now: number }) {
   const c = last.counts;
   return (
-    <div data-keys-last="" style={{ ...box, background: "var(--card)", borderRight: `3px solid ${c.remaining === 0 ? "var(--green)" : "var(--blue)"}` }}>
+    <div data-keys-last="" style={{ ...box, background: c.remaining === 0 ? "var(--green-soft)" : "var(--card)", borderColor: c.remaining === 0 ? "var(--green-line)" : "var(--border)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text)" }}>הסבב הסתיים</span>
         <span style={small}>{agoText(last.at, now)}</span>
@@ -278,7 +278,7 @@ function LoadingRows() {
     <div data-keys-loading="" role="status" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <span style={muted}>בודקים את מצב ההצפנה ב-bloc…</span>
       {[64, 96].map((h) => (
-        <div key={h} aria-hidden style={{ position: "relative", overflow: "hidden", height: `${h}px`, borderRadius: "12px", border: "1px solid var(--border)" }}>
+        <div key={h} aria-hidden style={{ position: "relative", overflow: "hidden", height: `${h}px`, borderRadius: "20px", border: "1px solid var(--border)" }}>
           <div className="skeleton-shimmer" />
         </div>
       ))}
@@ -299,7 +299,7 @@ export function EncryptionKeysView(p: KeysViewProps) {
       data-keys-card="" data-keys-state={phase} style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "14px" }}>
       <header style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
         <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", minWidth: 0 }}>
-          <span aria-hidden style={{ width: "34px", height: "34px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", background: "#3b82f618", color: "var(--blue)", flexShrink: 0 }}>
+          <span aria-hidden style={{ width: "34px", height: "34px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--brand-soft)", color: "var(--blue)", flexShrink: 0 }}>
             <Lock size={17} />
           </span>
           <div style={{ minWidth: 0 }}>

@@ -8,7 +8,7 @@
 // שבמקום הרשימה נשאר עד שמסיימים בו (גם כשחלק כבר עלה והרשימה רועננה), ומה שהוא מדווח עולה לאשף (onInline).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { Banner, solidBtn } from "@/components/ui/panelKit";
 import { postAds } from "../adsKit";
 import type { AdCreativeRow } from "@/lib/adsServer";

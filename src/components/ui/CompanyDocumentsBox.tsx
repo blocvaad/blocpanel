@@ -5,7 +5,7 @@
 // פתוחה עם "ביטול". בראש — כמה מהחובה אושרו; onReadiness מעדכן את הכרטיס (האישור של החברה נעול עד שהכל אושר, חוץ מאישור חריג).
 // טעינה, כשל וריק — שלושה מצבים שונים. הכל דרך /api/management-companies/documents (→ bloc).
 import { useCallback, useEffect, useState } from "react";
-import { FileText, Check, Clock, AlertTriangle, ExternalLink } from "lucide-react";
+import { FileText, Check, Clock, AlertTriangle, ExternalLink } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn, textareaStyle, inputStyle } from "./panelKit";
 import { whenText, fullWhen } from "@/lib/companies";
 import {
@@ -26,10 +26,10 @@ export type DocsReply = {
 };
 
 const STATE: Record<DocItem["state"], { tone: "ok" | "wait" | "danger" | "muted"; text: string; Icon: typeof Check; color: string }> = {
-  approved: { tone: "ok", text: "אושר", Icon: Check, color: "#10b981" },
-  pending: { tone: "wait", text: "ממתין לבדיקה", Icon: Clock, color: "#f59e0b" },
-  rejected: { tone: "danger", text: "לא אושר", Icon: AlertTriangle, color: "#ef4444" },
-  missing: { tone: "muted", text: "לא הועלה", Icon: FileText, color: "#6b7280" },
+  approved: { tone: "ok", text: "אושר", Icon: Check, color: "var(--green)" },
+  pending: { tone: "wait", text: "ממתין לבדיקה", Icon: Clock, color: "var(--yellow)" },
+  rejected: { tone: "danger", text: "לא אושר", Icon: AlertTriangle, color: "var(--red)" },
+  missing: { tone: "muted", text: "לא הועלה", Icon: FileText, color: "var(--text-3)" },
 };
 
 async function postDocs(body: Record<string, unknown>): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
@@ -58,7 +58,7 @@ function DocLine({ item, doc, busy, open, onReview }: {
   return (
     <li style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px 0", borderTop: "1px solid var(--border)" }} data-pdoc-item={item.kind} data-pdoc-state={item.state}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-        <span aria-hidden style={{ width: "32px", height: "32px", borderRadius: "8px", background: `${st.color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <span aria-hidden style={{ width: "32px", height: "32px", borderRadius: "50%", background: `color-mix(in srgb, ${st.color} 9%, transparent)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <st.Icon size={16} color={st.color} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -68,7 +68,7 @@ function DocLine({ item, doc, busy, open, onReview }: {
             {!item.required && <Tag tone="muted">רשות</Tag>}
           </div>
           {item.request && (
-            <p style={{ fontSize: "13px", color: "#3b82f6", marginTop: "3px" }} data-pdoc-request="">
+            <p style={{ fontSize: "13px", color: "var(--brand)", marginTop: "3px" }} data-pdoc-request="">
               {item.request.note ? `ביקשנו: ${item.request.note}` : "ביקשנו את המסמך הזה"}
             </p>
           )}
@@ -78,7 +78,7 @@ function DocLine({ item, doc, busy, open, onReview }: {
               {doc.reviewed_by_email && <>, נבדק בידי <bdi>{doc.reviewed_by_email}</bdi></>}
             </p>
           )}
-          {doc?.review_note && <p style={{ fontSize: "13px", color: item.state === "rejected" ? "#ef4444" : "var(--text-2)", marginTop: "2px" }} data-pdoc-note="">{item.state === "rejected" ? "הסיבה לחברה: " : "הערה: "}{doc.review_note}</p>}
+          {doc?.review_note && <p style={{ fontSize: "13px", color: item.state === "rejected" ? "var(--red)" : "var(--text-2)", marginTop: "2px" }} data-pdoc-note="">{item.state === "rejected" ? "הסיבה לחברה: " : "הערה: "}{doc.review_note}</p>}
           {doc && !doc.file && <p style={{ fontSize: "12.5px", color: "var(--text-3)", marginTop: "2px" }}>הקובץ כבר נמחק (נשמר רק הרישום).</p>}
         </div>
         {doc?.url && (
@@ -91,9 +91,9 @@ function DocLine({ item, doc, busy, open, onReview }: {
       {open && doc && item.state === "pending" && doc.file && !rejecting && (
         <div style={{ display: "flex", gap: "8px", paddingInlineStart: "42px" }}>
           <button type="button" disabled={busy} onClick={() => void onReview(doc, "approve", null)} data-pdoc-approve={doc.id}
-            style={{ ...solidBtn("#10b981"), minHeight: "40px", flex: 1, opacity: busy ? 0.5 : 1 }}>אישור המסמך</button>
+            style={{ ...solidBtn("var(--green)"), minHeight: "40px", flex: 1, opacity: busy ? 0.5 : 1 }}>אישור המסמך</button>
           <button type="button" disabled={busy} onClick={() => setRejecting(true)} data-pdoc-reject={doc.id}
-            style={{ ...ghostBtn, minHeight: "40px", flex: 1, color: "#ef4444", borderColor: "#ef444455" }}>לא אושר</button>
+            style={{ ...ghostBtn, minHeight: "40px", flex: 1, color: "var(--red)", borderColor: "var(--red-line)" }}>לא אושר</button>
         </div>
       )}
       {open && doc && rejecting && (
@@ -104,7 +104,7 @@ function DocLine({ item, doc, busy, open, onReview }: {
             <button type="button" onClick={() => { setRejecting(false); setNote(""); }} disabled={busy} style={{ ...ghostBtn, minHeight: "40px", flex: 1 }}>חזרה</button>
             <button type="button" disabled={busy || !reasonOk} data-pdoc-reject-send={doc.id}
               onClick={async () => { if (await onReview(doc, "reject", note.trim())) { setRejecting(false); setNote(""); } }}
-              style={{ ...solidBtn("#ef4444"), minHeight: "40px", flex: 2, opacity: busy || !reasonOk ? 0.5 : 1 }}>שליחה לחברה</button>
+              style={{ ...solidBtn("var(--red)"), minHeight: "40px", flex: 2, opacity: busy || !reasonOk ? 0.5 : 1 }}>שליחה לחברה</button>
           </div>
         </div>
       )}
@@ -145,7 +145,7 @@ export function CompanyDocumentsView({ data, loadError, busy, actionError, act, 
     <section style={{ display: "flex", flexDirection: "column", gap: "4px" }} data-pdocs="ready" data-pdocs-ready={r.ready ? "yes" : "no"} aria-label="המסמכים של החברה">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "10px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12.5px", color: "var(--text-3)" }}><FileText size={14} /> המסמכים</div>
-        <b style={{ fontSize: "13.5px", color: r.ready ? "#10b981" : "var(--text)" }} data-pdocs-count="">
+        <b style={{ fontSize: "13.5px", color: r.ready ? "var(--green)" : "var(--text)" }} data-pdocs-count="">
           {r.ready ? "כל מה שחובה אושר" : `${r.approved} מתוך ${r.required} אושרו`}
         </b>
       </div>
@@ -170,7 +170,7 @@ export function CompanyDocumentsView({ data, loadError, busy, actionError, act, 
           style={{ ...ghostBtn, minHeight: "44px", alignSelf: "flex-start", marginTop: "6px" }}>בקשת מסמך מהחברה</button>
       )}
       {data.open && asking && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "6px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--border)" }} data-pdocs-ask-form="">
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "6px", padding: "10px 12px", borderRadius: "16px", border: "1px solid var(--border)" }} data-pdocs-ask-form="">
           <select value={askKind} onChange={(e) => setAskKind(e.target.value as CompanyDocKind)} aria-label="איזה מסמך" data-pdocs-ask-kind=""
             style={{ ...inputStyle, minHeight: "44px" }}>
             {COMPANY_DOC_KINDS.map((k) => <option key={k} value={k}>{k === "other" ? "מסמך אחר" : kindLabel(k)}</option>)}

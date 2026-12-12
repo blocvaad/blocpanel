@@ -1,7 +1,7 @@
 // src/components/ui/MoneyBoard.tsx — "בקרת כסף": האריחים והרשימות (מוצג; הטעינה — בעמוד).
 // PAY-0: נפרד מהעמוד כדי שיהיה מרונדר בבדיקה עם הצורה המדויקת שה-API מחזיר (design-language §8: נכשל ≠ ריק ≠ טוען).
 import Link from "next/link";
-import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
+import { AlertOctagon, AlertTriangle, Info } from "@/components/icons";
 import { reviewLine, type MoneyTile, type Severity } from "@/lib/money";
 
 export type MoneyData = {
@@ -21,9 +21,9 @@ export type MoneyData = {
 };
 
 const SEV: Record<Severity, { color: string; Icon: typeof Info }> = {
-  critical: { color: "#ef4444", Icon: AlertOctagon },
-  warning:  { color: "#eab308", Icon: AlertTriangle },
-  info:     { color: "#71717a", Icon: Info },
+  critical: { color: "var(--red)", Icon: AlertOctagon },
+  warning:  { color: "var(--yellow)", Icon: AlertTriangle },
+  info:     { color: "var(--text-3)", Icon: Info },
 };
 const ils = (n: unknown) => `₪${Number(n ?? 0).toLocaleString("he-IL")}`;
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }) : "—");

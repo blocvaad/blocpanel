@@ -1,9 +1,11 @@
 "use client";
 import type { PanelAdmin } from "@/lib/auth";
-import { Bell, Menu, X, CheckCheck } from "lucide-react";
+import { Bell, X, CheckCheck } from "@/components/icons";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { pageTitle } from "@/lib/nav";
+import { pageTitle, navItemOf } from "@/lib/nav";
+import { ICONS as NAV_ICONS } from "./Sidebar";
 import { usePoll } from "@/hooks/usePoll";
 import { COMMITTEE_ALERT_ICON } from "@/lib/committee";
 
@@ -39,33 +41,38 @@ export function BellList({ loading, failed, notifs, onPick }: { loading: boolean
           style={{
             display: "flex", alignItems: "flex-start", gap: "12px", width: "100%", textAlign: "right", color: "inherit", font: "inherit",
             padding: "12px 16px", cursor: "pointer", transition: "background .1s",
-            background: n.is_read ? "transparent" : "#3b82f608",
+            background: n.is_read ? "transparent" : "var(--hover)",
             border: "none", borderBottom: "1px solid var(--border)",
           }}>
           <div style={{
-            width: "30px", height: "30px", borderRadius: "7px",
-            background: "var(--card)", border: "1px solid var(--border)",
+            width: "34px", height: "34px", borderRadius: "50%",
+            background: "var(--surface)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: "14px", flexShrink: 0,
           }}>
             {ICONS[n.type] ?? "🔔"}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "13px", fontWeight: "500", color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</div>
-            <div style={{ fontSize: "11px", color: "var(--text-3)", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
+            <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</div>
+            <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
             <div style={{ fontSize: "10px", color: "var(--text-3)", marginTop: "4px", fontFamily: "var(--mono)" }}>{ago(n.created_at)}</div>
           </div>
-          {!n.is_read && <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--blue)", flexShrink: 0, marginTop: "5px" }} />}
+          {!n.is_read && <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--brand)", flexShrink: 0, marginTop: "6px" }} />}
         </button>
       ))}
     </>
   );
 }
 
-export default function TopBar({ admin, onMenuClick }: { admin: PanelAdmin; onMenuClick: () => void }) {
+// panel 65: הסרגל העליון מאפס: לבן; בטלפון ה-P מוביל לסקירה (את כל הקטגוריות פותחים מ"הכל" בסרגל התחתון), והכותרת של המסך
+// עם האייקון של הקטגוריה בעיגול. onMenuClick נשאר בשביל מי שמעביר אותו, ולא נדרש.
+export default function TopBar(props: { admin: PanelAdmin; onMenuClick?: () => void }) {
+  void props;
   const pathname = usePathname();
   const router = useRouter();
   const title = pageTitle(pathname);
+  const item = navItemOf(pathname);
+  const TitleIcon = item ? NAV_ICONS[item.icon] : null;
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [loading, setLoading] = useState(false);
@@ -108,44 +115,43 @@ export default function TopBar({ admin, onMenuClick }: { admin: PanelAdmin; onMe
 
   return (
     <header style={{
-      height: "52px", display: "flex", alignItems: "center",
-      padding: "0 16px", gap: "12px", flexShrink: 0,
-      background: "var(--surface)", borderBottom: "1px solid var(--border)",
+      height: "64px", display: "flex", alignItems: "center",
+      padding: "0 20px", gap: "12px", flexShrink: 0,
+      background: "var(--bg)", borderBottom: "1px solid var(--border)",
     }}>
-      <button onClick={onMenuClick} style={{
-        display: "flex", width: "40px", height: "40px", border: "1px solid var(--border)",
-        borderRadius: "8px", background: "transparent", color: "var(--text-2)",
-        alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0,
-      }}>
-        <Menu size={16} />
-      </button>
+      <Link href="/overview" className="topbar-logo" aria-label="לסקירה" style={{ display: "none", flexShrink: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-panel-192.png" alt="" width={38} height={38} style={{ borderRadius: "50%", display: "block", border: "1px solid var(--border)" }} />
+      </Link>
 
-      <div style={{ flex: 1 }}>
-        <span style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)", letterSpacing: "-.02em" }}>{title}</span>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+        {TitleIcon && <span className="icon-circle" data-title-icon=""><TitleIcon size={21} /></span>}
+        <h1 style={{ fontSize: "19px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</h1>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "var(--green)", fontFamily: "var(--mono)" }}>
-        <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--green)", display: "inline-block" }} className="pulse-dot" />
-        live
+      <div className="topbar-live" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12.5px", fontWeight: 600, color: "var(--green)",
+        background: "var(--green-soft)", padding: "5px 12px", borderRadius: "var(--pill)" }}>
+        <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--green)", display: "inline-block" }} className="pulse-dot" />
+        מחובר
       </div>
 
       <div style={{ position: "relative" }} ref={ref}>
         <button type="button" aria-label={unread === 1 ? "התראות, אחת חדשה" : unread > 1 ? `התראות, ${unread} חדשות` : "התראות"} aria-expanded={open} onClick={() => { setOpen(!open); if (!open) fetchNotifs(); }} style={{
-          width: "34px", height: "34px", borderRadius: "8px",
-          border: "1px solid var(--border)", background: open ? "var(--card)" : "transparent",
-          color: unread > 0 ? "var(--text)" : "var(--text-3)",
+          width: "42px", height: "42px", borderRadius: "50%",
+          border: "none", background: open ? "var(--brand-soft)" : "var(--surface)",
+          color: open || unread > 0 ? "var(--brand)" : "var(--text-2)",
           display: "flex", alignItems: "center", justifyContent: "center",
           position: "relative", transition: "all .15s",
         }}>
-          <Bell size={15} strokeWidth={1.8} />
+          <Bell size={21} />
           {unread > 0 && (
             <span style={{
-              position: "absolute", top: "-5px", right: "-5px",
-              minWidth: "17px", height: "17px", borderRadius: "99px",
-              background: "var(--red)", color: "white", fontSize: "9px",
+              position: "absolute", top: "-3px", right: "-3px",
+              minWidth: "19px", height: "19px", borderRadius: "99px",
+              background: "var(--red)", color: "#FFFFFF", fontSize: "10.5px",
               fontWeight: "700", display: "flex", alignItems: "center",
               justifyContent: "center", padding: "0 4px",
-              border: "2px solid var(--surface)",
+              border: "2px solid var(--bg)",
             }}>{unread > 9 ? "9+" : unread}</span>
           )}
         </button>
@@ -153,22 +159,22 @@ export default function TopBar({ admin, onMenuClick }: { admin: PanelAdmin; onMe
         {open && (
           <div className="fade-in" style={{
             position: "absolute", left: "0", top: "calc(100% + 8px)",
-            width: "340px", borderRadius: "12px", zIndex: 50, overflow: "hidden",
-            background: "var(--surface)", border: "1px solid var(--border)",
-            boxShadow: "0 24px 64px rgba(0,0,0,.7)",
+            width: "min(360px, calc(100vw - 24px))", borderRadius: "22px", zIndex: 50, overflow: "hidden",
+            background: "var(--bg)", border: "1px solid var(--border)",
+            boxShadow: "var(--pop-shadow)",
           }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text)" }}>התראות</span>
-                {unread > 0 && <span style={{ fontSize: "10px", background: "var(--border)", color: "var(--text-2)", padding: "1px 7px", borderRadius: "99px" }}>{unread}</span>}
+                <span style={{ fontSize: "15px", fontWeight: 800, color: "var(--text)" }}>התראות</span>
+                {unread > 0 && <span style={{ fontSize: "12px", fontWeight: 700, background: "var(--brand-soft)", color: "var(--brand)", padding: "1px 9px", borderRadius: "99px" }}>{unread}</span>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 {unread > 0 && (
-                  <button onClick={markAll} style={{ fontSize: "11px", color: "var(--blue)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "3px" }}>
-                    <CheckCheck size={11} />סמן הכל
+                  <button onClick={markAll} style={{ fontSize: "13px", fontWeight: 600, color: "var(--brand)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <CheckCheck size={15} />סמן הכל
                   </button>
                 )}
-                <button onClick={() => setOpen(false)} style={{ color: "var(--text-3)", background: "none", border: "none", cursor: "pointer" }}><X size={14} /></button>
+                <button onClick={() => setOpen(false)} aria-label="סגירה" style={{ color: "var(--text-2)", background: "var(--surface)", border: "none", cursor: "pointer", width: "30px", height: "30px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={15} /></button>
               </div>
             </div>
             <div style={{ maxHeight: "360px", overflowY: "auto" }}>

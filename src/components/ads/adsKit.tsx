@@ -3,7 +3,7 @@
 // פס התקדמות, ומספרים. אותו סגנון כמו panelKit (כהה, 48px, טקסט 15px).
 // PANEL-PAY א2ב: הפעולות רצות ב-bloc. הצלחה — רק ok === true; תשובה לא ברורה (ייתכן שבוצע) מסומנת unclear, והמסכים לא
 // מציעים אחריה "שמירה" שנייה של משהו חדש — רק רענון (lib/adsUi).
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { readAdsAnswer, readUploadAnswer, connectionFailure, UPLOAD_FAILED_TEXT, type AdsResult } from "@/lib/adsUi";
 
 /** פעולה ב-/api/ads. שגיאה — המשפט מהשרת (או מה-zod), בעברית; unclear — ייתכן שבוצע. */
@@ -30,7 +30,7 @@ export async function uploadAdImage(file: File): Promise<{ ok: true; url: string
   }
 }
 
-export const TONE_COLOR: Record<string, string> = { ok: "#22c55e", wait: "#eab308", danger: "#ef4444", muted: "#a1a1aa", info: "#3b82f6" };
+export const TONE_COLOR: Record<string, string> = { ok: "var(--green)", wait: "var(--yellow)", danger: "var(--red)", muted: "var(--text-2)", info: "var(--brand)" };
 
 /**
  * בחירה מרובה כצ'יפים (ימים, מסכים, מסלולים, קהל). לפחות אחד — אם min=1, האחרון לא יורד.
@@ -63,7 +63,7 @@ export function ChipSet<T extends string | number>({ label, options, value, onCh
         })}
         {off.length > 0 && (
           <button type="button" data-chip-all="" onClick={() => onChange(options.map((o) => o.key))}
-            style={{ minHeight: "44px", padding: "0 14px", borderRadius: "99px", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "14px", fontWeight: 600 }}>
+            style={{ minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px dashed var(--border-2)", background: "transparent", color: "var(--blue)", fontSize: "14px", fontWeight: 600 }}>
             {allLabel}
           </button>
         )}

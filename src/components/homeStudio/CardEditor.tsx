@@ -4,7 +4,7 @@
 // לצד הטופס. כרטיס חדש — תמיד טיוטה; "שליחה לטלפון שלי" — רק לחשבונות שנבחרו; "פרסום" — אחרי שאלה; כרטיס מפורסם שנשמר — מתעדכן
 // מיד אצל כולם (נאמר על הכפתור). תשובה לא ברורה ליצירה / לשכפול — אין "שמירה" שנייה, רק רענון (בלי כפילות).
 import { useMemo, useRef, useState } from "react";
-import { ArrowUp, ArrowDown, Trash2, Plus, Copy, Smartphone, Send, Pause, Archive, RefreshCw } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Plus, Copy, Smartphone, Send, Pause, Archive, RefreshCw } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn, inputStyle, textareaStyle } from "@/components/ui/panelKit";
 import { ChipSet, Field } from "@/components/ads/adsKit";
 import { Segmented, Sheet, StickyBar, STUDIO_CSS, STUDIO_IMAGE_BASE } from "@/components/ads/studio/kit";
@@ -183,9 +183,9 @@ export default function CardEditor({ initial, card: card0, updates, canManage, m
                   const off = form.source === "whats_new" && !WHATS_NEW_SHAPES.includes(s);
                   return (
                     <button key={s} type="button" role="radio" aria-checked={on} disabled={off} data-hs-shape={s} onClick={() => { if (!on) setForm((f) => withShape(f, s)); }}
-                      style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "56px", padding: "8px 10px", borderRadius: "12px", textAlign: "start", fontFamily: "inherit",
-                        border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.12)" : "transparent", color: "var(--text)", opacity: off ? 0.4 : 1 }}>
-                      <ShapeGlyph shape={s} color={on ? "#60a5fa" : "#71717a"} />
+                      style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "56px", padding: "8px 10px", borderRadius: "var(--pill)", textAlign: "start", fontFamily: "inherit",
+                        border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.12)" : "transparent", color: "var(--text)", opacity: off ? 0.4 : 1 }}>
+                      <ShapeGlyph shape={s} color={on ? "var(--brand)" : "var(--text-3)"} />
                       <span style={{ minWidth: 0 }}>
                         <span style={{ display: "block", fontSize: "14px", fontWeight: 700 }}>{SHAPE_INFO[s].label}</span>
                         <span style={{ display: "block", ...hintText }}>{SHAPE_INFO[s].hint}</span>
@@ -326,7 +326,7 @@ export default function CardEditor({ initial, card: card0, updates, canManage, m
 
       {canManage && !locked && card?.status !== "archived" && ask && (
         <div role="alertdialog" aria-label={ask === "live" ? "לפרסם?" : "לשלוח לבדיקה?"} data-hs-ask={ask}
-          style={{ padding: "12px 14px", borderRadius: "12px", border: "1px solid rgba(59,130,246,.5)", background: "rgba(59,130,246,.08)", display: "flex", flexDirection: "column", gap: "10px" }}>
+          style={{ padding: "12px 14px", borderRadius: "20px", border: "1px solid rgba(118,5,233,.5)", background: "rgba(118,5,233,.08)", display: "flex", flexDirection: "column", gap: "10px" }}>
           {ask === "live" ? (
             <span style={{ fontSize: "14px", fontWeight: 700 }}>לפרסם עכשיו? הכרטיס יופיע במסך הבית של {form.roles.map((r) => (r === "vaad" ? "הוועד" : "הדיירים")).join(" ושל ")}{form.cities.trim() ? " בערים שנבחרו" : ""}{form.start_day ? ` מ-${form.start_day.split("-").reverse().join("/")}` : ""}.</span>
           ) : (
@@ -349,7 +349,7 @@ export default function CardEditor({ initial, card: card0, updates, canManage, m
       {canManage && !locked && (
         <StickyBar testId="hs-editor-actions">
           {card?.status !== "archived" && (
-            <button type="button" onClick={() => void save()} disabled={!!busy || uploading || (!!card && !dirty)} style={solidBtn("var(--text)", "var(--bg)")} data-hs-save="">
+            <button type="button" onClick={() => void save()} disabled={!!busy || uploading || (!!card && !dirty)} style={solidBtn("var(--brand)", "#FFFFFF")} data-hs-save="">
               {busy === "save" ? "שומרים…" : card?.status === "live" && dirty ? "שמירה (מתעדכן מיד אצל כולם)" : card ? (dirty ? "שמירה" : "נשמר") : "שמירה כטיוטה"}
             </button>
           )}
@@ -432,8 +432,8 @@ function ItemEditor({ item, n, total, shape, canRemove, upload, problem, onChang
         <div role="radiogroup" aria-label="צבע" style={{ display: "flex", gap: "6px" }}>
           {STUDIO_ACCENTS.map((a) => (
             <button key={a} type="button" role="radio" aria-checked={item.accent === a} aria-label={ACCENT_INFO[a].label} title={ACCENT_INFO[a].label} onClick={() => onChange({ accent: a })} data-hs-accent={a}
-              style={{ width: "44px", height: "44px", borderRadius: "12px", border: `2px solid ${item.accent === a ? "var(--text)" : "transparent"}`, background: "transparent", padding: "4px" }}>
-              <span style={{ display: "block", width: "100%", height: "100%", borderRadius: "8px", background: ACCENT_INFO[a].light, border: `2px solid ${ACCENT_INFO[a].ink}` }} />
+              style={{ width: "44px", height: "44px", borderRadius: "50%", border: `2px solid ${item.accent === a ? "var(--text)" : "transparent"}`, background: "transparent", padding: "4px" }}>
+              <span style={{ display: "block", width: "100%", height: "100%", borderRadius: "12px", background: ACCENT_INFO[a].light, border: `2px solid ${ACCENT_INFO[a].ink}` }} />
             </button>
           ))}
         </div>
@@ -462,9 +462,9 @@ function ItemEditor({ item, n, total, shape, canRemove, upload, problem, onChang
   );
 }
 
-const iconBtn: React.CSSProperties = { width: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "10px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)" };
-const chipBtn = (on: boolean): React.CSSProperties => ({ minWidth: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "10px", fontFamily: "inherit", fontSize: "13px",
-  border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" });
+const iconBtn: React.CSSProperties = { width: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", border: "1px solid var(--border)", background: "transparent", color: "var(--text-2)" };
+const chipBtn = (on: boolean): React.CSSProperties => ({ minWidth: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--pill)", fontFamily: "inherit", fontSize: "13px",
+  border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" });
 const EDITOR_CSS = `
 .hs-editor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .hs-editor-phone { display: flex; flex-direction: column; gap: 10px; align-items: center; }

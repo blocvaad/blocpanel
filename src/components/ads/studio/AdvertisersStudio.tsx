@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Archive, ArchiveRestore, Trash2, FileText, Search, ArrowRight, ChevronLeft } from "lucide-react";
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2, FileText, Search, ArrowRight, ChevronLeft } from "@/components/icons";
 import { Banner, Tag, solidBtn, ghostBtn, inputStyle } from "@/components/ui/panelKit";
 import { postAds } from "../adsKit";
 import { fmtInt, fmtIls, fmtCtr, fmtRange, PRICING_LABEL, CONTRACT_STATUS_LABEL, type Tone } from "@/lib/ads";
@@ -53,7 +53,7 @@ export function AdvertisersListView({ advertisers, campaigns, canManage, q, onQ,
           const running = mine.filter((c) => c.phase === "running").length;
           return (
             <Link key={a.id} href={`/ads/advertisers/${a.id}`} className="card" data-advertiser-card={a.id}
-              style={{ padding: "14px", display: "flex", gap: "12px", alignItems: "center", textDecoration: "none", color: "var(--text)", borderInlineStart: a.brand_color ? `4px solid ${a.brand_color}` : undefined }}>
+              style={{ padding: "14px", display: "flex", gap: "12px", alignItems: "center", textDecoration: "none", color: "var(--text)", borderInlineStart: a.brand_color ? `4px solid ${a.brand_color}` : undefined, borderStartStartRadius: a.brand_color ? "8px" : undefined, borderEndStartRadius: a.brand_color ? "8px" : undefined }}>
               <AdvertiserAvatar name={a.name} logo={a.logo_url} color={a.brand_color} size={48} imageBase={imageBase} />
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
                 <span style={{ fontSize: "15.5px", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name}</span>
@@ -138,7 +138,7 @@ export function AdvertiserStudio({ advertiser: a, campaigns, canManage, today, i
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap", fontSize: "13px", color: "var(--text-2)" }} data-advertiser-brand-view="">
           <span>לוגו: {a.logo_url ? "יש" : "אין"}</span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>צבע מותג: {a.brand_color ? <><span aria-hidden="true" style={{ width: "16px", height: "16px", borderRadius: "5px", background: a.brand_color }} /><bdi dir="ltr">{a.brand_color}</bdi></> : "אין (הכפתור בצבע של bloc)"}</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>צבע מותג: {a.brand_color ? <><span aria-hidden="true" style={{ width: "16px", height: "16px", borderRadius: "50%", background: a.brand_color }} /><bdi dir="ltr">{a.brand_color}</bdi></> : "אין (הכפתור בצבע של bloc)"}</span>
         </div>
         {canManage && (
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>

@@ -6,7 +6,7 @@ import {
 } from "recharts";
 import { paymentStatusLabel } from "@/lib/paymentStatus";
 
-const COLORS = ["#3b82f6","#22c55e","#eab308","#ef4444","#8b5cf6","#06b6d4","#f97316"];
+const COLORS = ["#7605E9","#15803D","#A16207","#DC2626","#8b5cf6","#06b6d4","#C2410C"];
 
 function PieLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) {
   if (percent < 0.05) return null;
@@ -25,7 +25,7 @@ function PieLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) 
 function Tip({ active, payload, label }: any) {
   if (!active||!payload?.length) return null;
   return (
-    <div style={{ background:"var(--card)", border:"1px solid var(--border-2)", borderRadius:"8px", padding:"10px 14px", direction:"rtl" }}>
+    <div style={{ background:"var(--card)", border:"1px solid var(--border-2)", borderRadius: "12px", padding:"10px 14px", direction:"rtl" }}>
       {label&&<div style={{ fontSize:"12px", color:"var(--text-3)", marginBottom:"6px" }}>{label}</div>}
       {payload.map((p: any, i: number) => (
         <div key={i} style={{ fontSize:"13px", fontWeight:"600", color:p.color??"var(--text)", marginBottom:"2px" }}>
@@ -41,7 +41,7 @@ const STATUS_HE: Record<string,string>  = { "פתוח":"פתוח", open:"פתו�
 // תוויות מ-lib/paymentStatus (מראה של bloc 122) — אין 'failed'.
 const PAYMENT_HE = (k: string) => paymentStatusLabel(k);
 const TENANT_HE: Record<string,string>  = { approved:"מאושר", pending:"ממתין", blocked:"חסום", rejected:"נדחה" };
-const PLAN_COLORS: Record<string,string>= { free:"#52525b", basic:"#3b82f6", pro:"#22c55e" };
+const PLAN_COLORS: Record<string,string>= { free:"#6E6E7E", basic:"#7605E9", pro:"#15803D" };
 
 const card = { background:"var(--card)", border:"1px solid var(--border)", borderRadius:"12px", padding:"20px" };
 const title = { fontSize:"14px", fontWeight:"600" as const, color:"var(--text)", marginBottom:"4px" };
@@ -111,7 +111,7 @@ export default function AnalyticsCharts({
   }));
 
   // Collection gauge
-  const gaugeData = [{ name:"גבייה", value:collectionRate, fill: collectionRate>=80?"#22c55e":collectionRate>=60?"#eab308":"#ef4444" }];
+  const gaugeData = [{ name:"גבייה", value:collectionRate, fill: collectionRate>=80?"#15803D":collectionRate>=60?"#A16207":"#DC2626" }];
 
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
@@ -126,15 +126,15 @@ export default function AnalyticsCharts({
               <AreaChart data={revenueData} margin={{ left:-20, right:0, top:0, bottom:0 }}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#15803D" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#15803D" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="2 2" stroke="#27272a" vertical={false}/>
-                <XAxis dataKey="month" tick={{ fill:"#a1a1aa", fontSize:10 }} axisLine={false} tickLine={false}/>
-                <YAxis tick={{ fill:"#52525b", fontSize:10 }} axisLine={false} tickLine={false} tickFormatter={v=>`₪${v}`}/>
+                <CartesianGrid strokeDasharray="2 2" stroke="#ECEBF2" vertical={false}/>
+                <XAxis dataKey="month" tick={{ fill:"#3F3F4C", fontSize:10 }} axisLine={false} tickLine={false}/>
+                <YAxis tick={{ fill:"#6E6E7E", fontSize:10 }} axisLine={false} tickLine={false} tickFormatter={v=>`₪${v}`}/>
                 <Tooltip content={<Tip/>}/>
-                <Area type="monotone" dataKey="₪ גבייה" stroke="#22c55e" strokeWidth={2.5} fill="url(#rev)" dot={{ fill:"#22c55e", r:3, strokeWidth:0 }}/>
+                <Area type="monotone" dataKey="₪ גבייה" stroke="#15803D" strokeWidth={2.5} fill="url(#rev)" dot={{ fill:"#15803D", r:3, strokeWidth:0 }}/>
               </AreaChart>
             </ResponsiveContainer>
         }
@@ -150,19 +150,19 @@ export default function AnalyticsCharts({
               <RadialBar dataKey="value" cornerRadius={8} />
             </RadialBarChart>
           </ResponsiveContainer>
-          <div style={{ fontSize:"28px", fontWeight:"800", color:collectionRate>=80?"#22c55e":collectionRate>=60?"#eab308":"#ef4444", marginTop:"-20px" }}>{collectionRate}%</div>
+          <div style={{ fontSize:"28px", fontWeight:"800", color:collectionRate>=80?"#15803D":collectionRate>=60?"#A16207":"#DC2626", marginTop:"-20px" }}>{collectionRate}%</div>
           </>}
         </div>
         <div style={card}>
           <div style={title}>מאזן</div>
           {gone("payments") ? <Missing h={130}/> : <div style={{ marginTop:"16px", display:"flex", flexDirection:"column" as const, gap:"12px" }}>
-            <div style={{ background:"#22c55e15", borderRadius:"8px", padding:"12px 14px" }}>
+            <div style={{ background:"#EAF6EE", borderRadius: "12px", padding:"12px 14px" }}>
               <div style={{ fontSize:"11px", color:"var(--text-3)", marginBottom:"4px" }}>שולם</div>
-              <div style={{ fontSize:"20px", fontWeight:"700", color:"#22c55e" }}>₪{totalRevenue.toLocaleString("he-IL")}</div>
+              <div style={{ fontSize:"20px", fontWeight:"700", color:"#15803D" }}>₪{totalRevenue.toLocaleString("he-IL")}</div>
             </div>
-            <div style={{ background:"#ef444415", borderRadius:"8px", padding:"12px 14px" }}>
+            <div style={{ background:"#FDECEC", borderRadius: "12px", padding:"12px 14px" }}>
               <div style={{ fontSize:"11px", color:"var(--text-3)", marginBottom:"4px" }}>חוב פתוח</div>
-              <div style={{ fontSize:"20px", fontWeight:"700", color:"#ef4444" }}>₪{totalDebt.toLocaleString("he-IL")}</div>
+              <div style={{ fontSize:"20px", fontWeight:"700", color:"#DC2626" }}>₪{totalDebt.toLocaleString("he-IL")}</div>
             </div>
           </div>}
         </div>
@@ -206,7 +206,7 @@ export default function AnalyticsCharts({
                 <PieChart>
                   <Pie data={tenantPie} cx="50%" cy="50%" outerRadius={70} dataKey="value" paddingAngle={2} labelLine={false} label={<PieLabel/>}>
                     {tenantPie.map((item,i)=>{
-                      const c: Record<string,string>={ "מאושר":"#22c55e","ממתין":"#eab308","חסום":"#ef4444","נדחה":"#52525b" };
+                      const c: Record<string,string>={ "מאושר":"#15803D","ממתין":"#A16207","חסום":"#DC2626","נדחה":"#6E6E7E" };
                       return <Cell key={i} fill={c[item.name]??COLORS[i]}/>;
                     })}
                   </Pie>
@@ -215,7 +215,7 @@ export default function AnalyticsCharts({
               </ResponsiveContainer>
               <div style={{ display:"flex", flexWrap:"wrap" as const, gap:"8px", justifyContent:"center" }}>
                 {tenantPie.map((item,i)=>{
-                  const c: Record<string,string>={ "מאושר":"#22c55e","ממתין":"#eab308","חסום":"#ef4444","נדחה":"#52525b" };
+                  const c: Record<string,string>={ "מאושר":"#15803D","ממתין":"#A16207","חסום":"#DC2626","נדחה":"#6E6E7E" };
                   return (
                     <div key={i} style={{ display:"flex", alignItems:"center", gap:"6px", fontSize:"12px", color:"var(--text-2)" }}>
                       <div style={{ width:"8px", height:"8px", borderRadius:"50%", background:c[item.name]??COLORS[i] }}/>
@@ -236,13 +236,13 @@ export default function AnalyticsCharts({
           ? <div style={{ height:"160px", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text-3)" }}>אין נתונים</div>
           : <ResponsiveContainer width="100%" height={Math.max(160, buildingBar.length*50)}>
               <BarChart data={buildingBar} layout="vertical" margin={{ right:20, left:0 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#27272a" horizontal={false}/>
-                <XAxis type="number" tick={{ fill:"#52525b", fontSize:10 }} axisLine={false} tickLine={false}/>
-                <YAxis type="category" dataKey="name" tick={{ fill:"#a1a1aa", fontSize:11 }} axisLine={false} tickLine={false} width={80}/>
+                <CartesianGrid strokeDasharray="2 2" stroke="#ECEBF2" horizontal={false}/>
+                <XAxis type="number" tick={{ fill:"#6E6E7E", fontSize:10 }} axisLine={false} tickLine={false}/>
+                <YAxis type="category" dataKey="name" tick={{ fill:"#3F3F4C", fontSize:11 }} axisLine={false} tickLine={false} width={80}/>
                 <Tooltip content={<Tip/>}/>
                 <Legend wrapperStyle={{ fontSize:"12px", color:"var(--text-3)" }}/>
-                <Bar dataKey="דיירים" fill="#3b82f6" radius={[0,4,4,0]} maxBarSize={20}/>
-                <Bar dataKey="תקלות" fill="#ef4444" radius={[0,4,4,0]} maxBarSize={20}/>
+                <Bar dataKey="דיירים" fill="#7605E9" radius={[0,4,4,0]} maxBarSize={20}/>
+                <Bar dataKey="תקלות" fill="#DC2626" radius={[0,4,4,0]} maxBarSize={20}/>
               </BarChart>
             </ResponsiveContainer>
         }
@@ -256,14 +256,14 @@ export default function AnalyticsCharts({
           ? <div style={{ height:"120px", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text-3)" }}>אין תקלות</div>
           : <ResponsiveContainer width="100%" height={140}>
               <BarChart data={urgencyBar} margin={{ left:-20, right:0, top:0, bottom:0 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#27272a" vertical={false}/>
-                <XAxis dataKey="name" tick={{ fill:"#a1a1aa", fontSize:12 }} axisLine={false} tickLine={false}/>
-                <YAxis tick={{ fill:"#52525b", fontSize:10 }} axisLine={false} tickLine={false} allowDecimals={false}/>
+                <CartesianGrid strokeDasharray="2 2" stroke="#ECEBF2" vertical={false}/>
+                <XAxis dataKey="name" tick={{ fill:"#3F3F4C", fontSize:12 }} axisLine={false} tickLine={false}/>
+                <YAxis tick={{ fill:"#6E6E7E", fontSize:10 }} axisLine={false} tickLine={false} allowDecimals={false}/>
                 <Tooltip content={<Tip/>}/>
                 <Bar dataKey="תקלות" radius={[4,4,0,0]} maxBarSize={40}>
                   {urgencyBar.map((entry,i)=>{
-                    const c: Record<string,string>={ "דחוף":"#ef4444","גבוה":"#f97316","בינוני":"#eab308","נמוך":"#52525b","קריטי":"#ef4444","אחר":"#52525b" };
-                    return <Cell key={i} fill={c[entry.name]??"#3b82f6"}/>;
+                    const c: Record<string,string>={ "דחוף":"#DC2626","גבוה":"#C2410C","בינוני":"#A16207","נמוך":"#6E6E7E","קריטי":"#DC2626","אחר":"#6E6E7E" };
+                    return <Cell key={i} fill={c[entry.name]??"#7605E9"}/>;
                   })}
                 </Bar>
               </BarChart>
@@ -280,16 +280,16 @@ export default function AnalyticsCharts({
             const pct = Math.round((s.value/maxStatus)*100);
             const total = statusBar.reduce((a,b)=>a+b.value,0);
             const pctOfTotal = total>0?Math.round((s.value/total)*100):0;
-            const c: Record<string,string>={ "פתוח":"#ef4444",open:"#ef4444","בטיפול":"#3b82f6",in_progress:"#3b82f6","טופל":"#22c55e",resolved:"#22c55e","סגור":"#52525b",closed:"#52525b" };
-            const color = c[s.name]??"#3b82f6";
+            const c: Record<string,string>={ "פתוח":"#DC2626",open:"#DC2626","בטיפול":"#7605E9",in_progress:"#7605E9","טופל":"#15803D",resolved:"#15803D","סגור":"#6E6E7E",closed:"#6E6E7E" };
+            const color = c[s.name]??"#7605E9";
             return (
               <div key={i}>
                 <div style={{ display:"flex", justifyContent:"space-between", marginBottom:"5px" }}>
                   <span style={{ fontSize:"13px", color:"var(--text-2)", fontWeight:"500" }}>{s.name}</span>
                   <span style={{ fontSize:"13px", color:"var(--text-3)" }}>{s.value} · {pctOfTotal}%</span>
                 </div>
-                <div style={{ height:"10px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden" }}>
-                  <div style={{ height:"100%", width:`${pct}%`, background:color, borderRadius:"99px", transition:"width .6s ease" }}/>
+                <div style={{ height:"10px", background:"var(--surface)", borderRadius: "99px", overflow:"hidden" }}>
+                  <div style={{ height:"100%", width:`${pct}%`, background:color, borderRadius: "99px", transition:"width .6s ease" }}/>
                 </div>
               </div>
             );
@@ -305,11 +305,11 @@ export default function AnalyticsCharts({
           ? <div style={{ height:"140px", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text-3)" }}>אין נתונים</div>
           : <ResponsiveContainer width="100%" height={140}>
               <LineChart data={growthData} margin={{ left:-24, right:0, top:4, bottom:0 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#27272a" vertical={false}/>
-                <XAxis dataKey="month" tick={{ fill:"#a1a1aa", fontSize:10 }} axisLine={false} tickLine={false}/>
-                <YAxis tick={{ fill:"#52525b", fontSize:10 }} axisLine={false} tickLine={false} allowDecimals={false}/>
+                <CartesianGrid strokeDasharray="2 2" stroke="#ECEBF2" vertical={false}/>
+                <XAxis dataKey="month" tick={{ fill:"#3F3F4C", fontSize:10 }} axisLine={false} tickLine={false}/>
+                <YAxis tick={{ fill:"#6E6E7E", fontSize:10 }} axisLine={false} tickLine={false} allowDecimals={false}/>
                 <Tooltip content={<Tip/>}/>
-                <Line type="monotone" dataKey="דיירים חדשים" stroke="#3b82f6" strokeWidth={2.5} dot={{ fill:"#3b82f6", r:4, strokeWidth:0 }}/>
+                <Line type="monotone" dataKey="דיירים חדשים" stroke="#7605E9" strokeWidth={2.5} dot={{ fill:"#7605E9", r:4, strokeWidth:0 }}/>
               </LineChart>
             </ResponsiveContainer>
         }
@@ -323,9 +323,9 @@ export default function AnalyticsCharts({
           {planBar.map((p,i)=>{
             const total = planBar.reduce((a,b)=>a+b.בניינים,0);
             const pct = total>0?Math.round((p.בניינים/total)*100):0;
-            const color = PLAN_COLORS[p.name]??"#52525b";
+            const color = PLAN_COLORS[p.name]??"#6E6E7E";
             return (
-              <div key={i} style={{ flex:Math.max(p.בניינים,0.5), background:color+"18", border:`1px solid ${color}30`, borderRadius:"10px", padding:"14px 12px", textAlign:"center" as const }}>
+              <div key={i} style={{ flex:Math.max(p.בניינים,0.5), background:`color-mix(in srgb, ${color} 9%, transparent)`, border:`1px solid color-mix(in srgb, ${color} 19%, transparent)`, borderRadius: "16px", padding:"14px 12px", textAlign:"center" as const }}>
                 <div style={{ fontSize:"22px", fontWeight:"800", color }}>{p.בניינים}</div>
                 <div style={{ fontSize:"13px", color:"var(--text-2)", marginTop:"3px", fontWeight:"600" }}>{p.name}</div>
                 <div style={{ fontSize:"11px", color:"var(--text-3)", marginTop:"2px" }}>{pct}%</div>

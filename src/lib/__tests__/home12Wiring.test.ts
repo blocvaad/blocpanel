@@ -27,7 +27,7 @@ describe("HOME-12 movies — who and where", () => {
     expect(items[i - 1].href).toBe("/home-studio");
     expect(pageTitle("/home-movies")).toBe("סרט הערב");
     const sb = read("src/components/layout/Sidebar.tsx");
-    expect(sb).toMatch(/import \{[\s\S]*\bFilm\b[\s\S]*\} from "lucide-react"/);
+    expect(sb).toMatch(/import \{[\s\S]*\bFilm\b[\s\S]*\} from "@\/components\/icons"/);
     expect(sb).toMatch(/const ICONS[^=]*= \{[\s\S]*\bFilm\b[\s\S]*?\};/);
   });
   it("the page is a shell behind the read permission; GET checks read, POST checks manage, before bloc", () => {

@@ -3,7 +3,7 @@
 // collapsible — בכרטיס ברשימה (ספק): כפתור "הערות צוות", והן נטענות רק כשפותחים. כשל — נאמר (לא "אין הערות").
 // מחיקה — מי שכתב או מנהל; שואלים פעם אחת ("למחוק?") לפני.
 import { useCallback, useEffect, useState } from "react";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText } from "@/components/icons";
 import { NOTE_MAX, type NoteEntity } from "@/lib/staffNotes";
 import { ghostBtn, solidBtn, textareaStyle } from "@/components/ui/panelKit";
 
@@ -106,7 +106,7 @@ export default function StaffNotes({ entity, id, collapsible = false }: { entity
       {load.notes.length > 0 && (
         <ul style={{ display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", padding: 0, margin: 0 }}>
           {load.notes.map((n) => (
-            <li key={n.id} style={{ border: "1px solid var(--border)", borderRadius: "10px", padding: "10px 12px" }} data-staff-note={n.id}>
+            <li key={n.id} style={{ border: "1px solid var(--border)", borderRadius: "16px", padding: "10px 12px" }} data-staff-note={n.id}>
               <p style={{ fontSize: "14.5px", color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{n.body}</p>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "6px", flexWrap: "wrap" }}>
                 <span style={{ fontSize: "12.5px", color: "var(--text-3)" }}>{n.mine ? "את/ה" : n.author_email} · {when(n.created_at)}</span>

@@ -3,7 +3,7 @@
 // (לא חובה), ולמי (דיירים / ועד). טיוטה → פורסם (הזמן נקבע בפרסום הראשון, ולכן עדכון שחזר לטיוטה ופורסם שוב לא מוצג שוב למי שכבר
 // ראה) → ארכיון. כל משתמש רואה בכרטיס רק עדכונים שעוד לא ראה; בלי עדכון חדש — הכרטיס לא מוצג.
 import { useRef, useState } from "react";
-import { Plus, Send, Archive, RefreshCw } from "lucide-react";
+import { Plus, Send, Archive, RefreshCw } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn, inputStyle, textareaStyle } from "@/components/ui/panelKit";
 import { ChipSet, Field } from "@/components/ads/adsKit";
 import { Segmented, Sheet, StickyBar, STUDIO_CSS, STUDIO_IMAGE_BASE } from "@/components/ads/studio/kit";
@@ -140,13 +140,13 @@ export function UpdateEditor({ update, canManage, onClose, onChanged, onRefresh 
       </fieldset>
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
         <span style={{ fontSize: "13.5px", color: "var(--text-2)" }}>ככה זה ייראה בכרטיס &quot;מה חדש&quot;</span>
-        <div dir="rtl" style={{ background: "#F0F4F8", borderRadius: "16px", padding: "14px", maxWidth: "390px" }} data-hs-update-preview="">
+        <div dir="rtl" style={{ background: "#F0F4F8", borderRadius: "22px", padding: "14px", maxWidth: "390px" }} data-hs-update-preview="">
           <PhoneCard card={{ shape: "deck", source: "whats_new", title: "מה חדש ב-bloc", subtitle: null, style: "soft", items: [previewItem], dismiss: "until_closed", test: false, countdown_to: null }} now={new Date()} />
         </div>
       </div>
       {canManage && !locked && cur?.status !== "archived" && (
         <StickyBar testId="hs-update-actions">
-          <button type="button" onClick={() => void save()} disabled={!!busy || (!!cur && !dirty)} style={solidBtn("var(--text)", "var(--bg)")} data-hs-update-save="">
+          <button type="button" onClick={() => void save()} disabled={!!busy || (!!cur && !dirty)} style={solidBtn("var(--brand)", "#FFFFFF")} data-hs-update-save="">
             {busy === "save" ? "שומרים…" : cur ? (dirty ? "שמירה" : "נשמר") : "שמירה כטיוטה"}
           </button>
           {next.includes("live") && <button type="button" onClick={() => void moveTo("live")} disabled={!!busy} style={solidBtn("var(--blue)")} data-hs-update-publish=""><Send size={16} /> פרסום</button>}

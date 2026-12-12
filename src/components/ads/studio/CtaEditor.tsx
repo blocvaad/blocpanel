@@ -4,7 +4,7 @@
 // במודעה נשמרת כתובת אחת (cta_url — withCta); מה שהוקלד בכל סוג נשאר כשעוברים בין הסוגים. מה חסר — contentChecks (השדה
 // cta_url / cta_label, כמו תמיד: מסומן אחרי שעזבו את השדה או ש"מה חסר" שלח אליו). מה הדייר יקבל — במשפט (אתר — עם תגי ה-utm).
 import type { ComponentType } from "react";
-import { Globe, Navigation } from "lucide-react";
+import { Globe, Navigation } from "@/components/icons";
 import { PhoneGlyph, WhatsAppGlyph } from "@/components/ui/contactGlyphs";
 import { inputStyle } from "@/components/ui/panelKit";
 import { Field } from "../adsKit";
@@ -63,7 +63,7 @@ export default function CtaEditor({ form, onForm, campaignId, labelIssue, urlIss
           return (
             <button key={k} type="button" role="radio" aria-checked={on} onClick={() => pick(k)} data-cta-kind={k}
               style={{ minHeight: "56px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "4px", padding: "8px 6px",
-                borderRadius: "12px", border: `1.5px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.12)" : "var(--surface)",
+                borderRadius: "var(--pill)", border: `1.5px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.12)" : "var(--surface)",
                 color: on ? "var(--text)" : "var(--text-2)", fontSize: "13.5px", fontWeight: on ? 800 : 600, fontFamily: "inherit" }}>
               <Icon size={18} aria-hidden="true" />{CTA_KIND_LABEL[k]}
             </button>
@@ -110,7 +110,7 @@ export default function CtaEditor({ form, onForm, campaignId, labelIssue, urlIss
           const on = form.cta_label.trim() === t;
           return (
             <button key={t} type="button" aria-pressed={on} onClick={() => onForm({ ...form, cta_label: t })} data-cta-suggestion={t}
-              style={{ minHeight: "36px", padding: "0 12px", borderRadius: "99px", border: `1px ${on ? "solid var(--blue)" : "dashed var(--border-2)"}`, background: on ? "rgba(59,130,246,.12)" : "transparent",
+              style={{ minHeight: "36px", padding: "0 12px", borderRadius: "var(--pill)", border: `1px ${on ? "solid var(--blue)" : "dashed var(--border-2)"}`, background: on ? "rgba(118,5,233,.12)" : "transparent",
                 color: "var(--text)", fontSize: "13px", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0, fontFamily: "inherit" }}>
               {t}
             </button>

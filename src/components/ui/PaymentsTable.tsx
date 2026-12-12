@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Search, Download, Lock, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Download, Lock, ChevronLeft, ChevronRight } from "@/components/icons";
 import type { PanelPayment } from "@/types";
 import { toCsv } from "@/lib/csv";
 import { PAYMENT_FILTERS, paymentStatusLabel, paymentStatusBadge } from "@/lib/paymentStatus";
@@ -118,20 +118,20 @@ export default function PaymentsTable({ initialData }: { initialData: PanelPayme
       {totalPages > 1 && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
-            style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
+            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
             <ChevronRight size={16}/>
           </button>
           {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
             <button key={p} onClick={() => setPage(p)} style={{
-              width:"34px",height:"34px",borderRadius:"8px",border:"1px solid",
-              borderColor: p === safePage ? "var(--text)" : "var(--border)",
-              background: p === safePage ? "var(--text)" : "transparent",
-              color: p === safePage ? "var(--bg)" : "var(--text-3)",
+              width:"34px",height:"34px",borderRadius: "50%",border:"1px solid",
+              borderColor: p === safePage ? "var(--brand)" : "var(--border)",
+              background: p === safePage ? "var(--brand)" : "transparent",
+              color: p === safePage ? "#FFFFFF" : "var(--text-3)",
               fontSize:"13px",fontWeight:"600",cursor:"pointer",
             }}>{p}</button>
           ))}
           <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-            style={{ width:"34px",height:"34px",borderRadius:"8px",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
+            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
             <ChevronLeft size={16}/>
           </button>
         </div>

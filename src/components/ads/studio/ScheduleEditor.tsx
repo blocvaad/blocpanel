@@ -19,7 +19,7 @@ const RANGE_CSS = `
 .studio-range input[type=range]::-webkit-slider-runnable-track { background: none; height: 44px; }
 .studio-range input[type=range]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 28px; height: 28px; margin-top: 8px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); cursor: pointer; }
 .studio-range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); cursor: pointer; }
-.studio-range input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(59,130,246,.5); outline-offset: 2px; }
+.studio-range input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(118,5,233,.5); outline-offset: 2px; }
 .studio-range.single input[type=range] { pointer-events: auto; }
 `;
 
@@ -44,8 +44,8 @@ export function ScheduleEditorView({ value: v, onChange, disabled = false, today
             const on = presetOn(v, p);
             return (
               <button key={p.key} type="button" aria-pressed={on} data-preset={p.key} onClick={() => onChange({ ...v, ...applyPreset(v as CampaignForm, p) })}
-                style={{ minHeight: "44px", padding: "0 16px", borderRadius: "99px", whiteSpace: "nowrap", flexShrink: 0, fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
-                  border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(59,130,246,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" }}>
+                style={{ minHeight: "44px", padding: "0 16px", borderRadius: "var(--pill)", whiteSpace: "nowrap", flexShrink: 0, fontSize: "14px", fontWeight: 600, fontFamily: "inherit",
+                  border: `1px solid ${on ? "var(--blue)" : "var(--border)"}`, background: on ? "rgba(118,5,233,.14)" : "transparent", color: on ? "var(--text)" : "var(--text-2)" }}>
                 {p.label}
               </button>
             );
@@ -88,7 +88,7 @@ export function ScheduleEditorView({ value: v, onChange, disabled = false, today
           </select>
         </Field>
       </div>
-      {hint && <p className="studio-num" style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.6, padding: "10px 12px", borderRadius: "10px", background: "rgba(59,130,246,.08)", border: "1px solid rgba(59,130,246,.25)" }} data-schedule-pacing="">{hint}</p>}
+      {hint && <p className="studio-num" style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.6, padding: "10px 12px", borderRadius: "16px", background: "rgba(118,5,233,.08)", border: "1px solid rgba(118,5,233,.25)" }} data-schedule-pacing="">{hint}</p>}
 
       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }} data-schedule-weight={v.weight}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
