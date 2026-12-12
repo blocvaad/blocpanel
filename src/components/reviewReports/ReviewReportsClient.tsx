@@ -5,6 +5,7 @@
 //   • שתי החלטות (מנהל וסופר-אדמין): להסתיר (לא מוצגת, לא נספרת; הספק ומי שכתב מקבלים הודעה) או להשאיר (הספק מקבל הודעה). הערה ליומן
 //     — לא חובה. הצלחה רק כש-bloc אישר; אחרת המשפט שלו.
 //   • שלושה מצבים נפרדים לתור: טוען, כשל ("וזה לא אומר שאין בקשות"), ריק.
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Banner, Tag, ghostBtn, solidBtn, textareaStyle } from "@/components/ui/panelKit";
 import {
@@ -157,13 +158,10 @@ export function RrRow({ i, now, canManage, onDone }: { i: RrItem; now: number; c
 export function ReviewReportsView({ data, filter, now, canManage, onRetry, onDone, message }: {
   data: Queue; filter: RrFilter; now: number; canManage: boolean; onRetry?: () => void; onDone: (m: string) => void; message?: string | null
 }) {
+  // panel 66: הראש של המסך — דופק
   const head = (
-    <div>
-      <h1 style={{ fontSize: "22px", fontWeight: 800 }}>ביקורות על ספקים</h1>
-      <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px", lineHeight: 1.6 }} data-rr-rules="">
-        בקשות של ספקים לבדוק ביקורת שנכתבה עליהם. {RR_RULES_TEXT}
-      </p>
-    </div>
+    <Pulse kicker="ביקורות על ספקים" title="ספקים שביקשו לבדוק ביקורת"
+      sub={<span data-rr-rules="">בקשות של ספקים לבדוק ביקורת שנכתבה עליהם. {RR_RULES_TEXT}</span>} data={{ "data-rr-pulse": "" }} />
   );
   if (data.state === "missing") return <>{head}<Banner tone="warn">{RR_SQL_MISSING_TEXT}</Banner></>;
   const tabs = (

@@ -2,10 +2,16 @@
 // דיירים וועד (bloc UI-R5c-1): שלוש לשוניות — ממתינים לאישור (בקשות בכל הבניינים, גם בניין שני של אדם),
 // כל הדיירים והוועד, חסומים. חיפוש ועמודים בשרת (/api/people). כשל — הודעה עם "ניסיון נוסף", לא רשימה ריקה.
 // אישור — בלחיצה; דחייה — עם תיעוד. כל השאר — בדף האדם.
+// panel 66 (הבעלים 12/12: "מבנה חדש לגמרי"): הדופק אומר כמה יש בלשונית (בקשות שממתינות קודם), הלשוניות כגלולות, חיפוש,
+// וכל אדם בלוק על קווים: עיגול עם האות, השם, הטלפון והמייל, הבניינים שלו כגלולות, והפעולות בסוף. בלי כרטיסים.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, RefreshCw, Check, X, ChevronLeft, ChevronRight, Building2, Crown } from "@/components/icons";
-import { Banner, ghostBtn, Tag, postMember, inputStyle } from "./panelKit";
+import { RefreshCw, Check, X, ChevronLeft, ChevronRight, Building2, Crown, Users } from "@/components/icons";
+import { Banner, ghostBtn, solidBtn, Tag, postMember } from "./panelKit";
+import { Avatar, Blank, Pulse, Quiet, Rows } from "./kit";
+import { Seg, SearchField, type SegItem } from "./kitClient";
+import { RowsSkeleton } from "./Skeleton";
+import { fetchWithTimeout } from "@/lib/clientFetch";
 import { RejectModal, type Who, type Where } from "./memberModals";
 import { ilDate, ilTime } from "@/lib/committee";
 import { blockTag, isLegacyBlock, type ListItem, type ListResult, type PeopleTab } from "@/lib/people";
@@ -51,7 +57,7 @@ export default function PeopleList() {
     try {
       const sp = new URLSearchParams({ tab, page: String(page) });
       if (query) sp.set("q", query);
-      const r = await fetch(`/api/people?${sp}`, { credentials: "include", cache: "no-store" });
+      const r = await fetchWithTimeout(`/api/people?${sp}`, { credentials: "include", cache: "no-store" });
       const j = await r.json().catch(() => ({}));
       if (mine !== seq.current) return;
       if (!r.ok) { setError(j.error ?? "לא הצלחנו לטעון את הרשימה. נסו שוב."); setData(null); }
@@ -76,25 +82,24 @@ export default function PeopleList() {
 
   const current = TABS.find((t) => t.key === tab)!;
   const canAct = !!data?.canAct;
+  const total = data?.total ?? null;
+  const n = (x: number) => x.toLocaleString("he-IL");
+  const title = total === null ? current.label
+    : tab === "pending" ? (total === 0 ? "אין בקשות שממתינות" : total === 1 ? "בקשת הצטרפות אחת ממתינה" : `${n(total)} בקשות הצטרפות ממתינות`)
+    : tab === "blocked" ? (total === 0 ? "אין חשבונות חסומים" : total === 1 ? "חשבון חסום אחד" : `${n(total)} חשבונות חסומים`)
+    : `${n(total)} דיירים וחברי ועד`;
+  const TABITEMS: SegItem<PeopleTab>[] = TABS.map((t) => ({ key: t.key, label: t.label, count: tab === t.key ? total : null, data: { "data-people-tab": t.key } }));
 
   return (
-    <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-        <div className="chips" role="tablist" aria-label="סוג הרשימה">
-          {TABS.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`chip${tab === t.key ? " active" : ""}`}
-              onClick={() => { setTab(t.key); setPage(1); setDone(""); }} style={{ minHeight: "44px", ...(tab === t.key ? {} : { color: "var(--text-2)" }) }} data-people-tab={t.key}>
-              {t.label}{tab === t.key && data?.total != null ? ` (${data.total.toLocaleString("he-IL")})` : ""}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => void load()} disabled={loading} style={ghostBtn} aria-label="רענון"><RefreshCw size={15} /> רענון</button>
-      </div>
+    <div dir="rtl" className="stack" style={{ gap: "18px" }}>
+      <Pulse kicker="דיירים וועד, בכל הבניינים" title={title}
+        sub={tab === "pending" ? "אישור בלחיצה, דחייה עם סיבה. לחיצה על שם פותחת את כל הפרטים והפעולות." : "מי חבר באיזה בניין ובאיזה תפקיד. לחיצה על שם פותחת את כל הפרטים והפעולות."}
+        data={{ "data-people-pulse": tab }}
+        actions={<button type="button" className="pulse-btn" onClick={() => void load()} disabled={loading} aria-label="רענון"><RefreshCw size={17} /> {loading ? "טוען…" : "רענון"}</button>} />
 
-      <div style={{ position: "relative" }}>
-        <Search size={16} style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-2)" }} aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם, מייל או טלפון" aria-label="חיפוש"
-          style={{ ...inputStyle, paddingRight: "42px" }} data-people-search="" />
+      <div className="toolbar">
+        <Seg items={TABITEMS} value={tab} onChange={(k) => { setTab(k); setPage(1); setDone(""); }} label="סוג הרשימה" />
+        <SearchField value={q} onChange={setQ} placeholder="חיפוש לפי שם, מייל או טלפון" label="חיפוש" data={{ "data-people-search": "" }} />
       </div>
 
       {done && <Banner tone="ok">{done}</Banner>}
@@ -103,14 +108,16 @@ export default function PeopleList() {
       )}
       {data?.truncated && <Banner tone="warn">הרשימה ארוכה מכדי להציג את כולה. חפשו לפי שם.</Banner>}
 
-      {loading && !data && <div className="card" style={{ padding: "20px", color: "var(--text-2)", fontSize: "14.5px" }}>טוען…</div>}
+      {loading && !data && !error && <RowsSkeleton rows={6} />}
       {error && (
         <Banner tone="error" action={<button type="button" onClick={() => void load()} style={ghostBtn}>ניסיון נוסף</button>}>{error}</Banner>
       )}
 
       {data && !error && (
         data.items.length === 0
-          ? <div className="card" style={{ padding: "24px", color: "var(--text-2)", fontSize: "14.5px" }} data-people-empty={tab}>{query ? "אין תוצאות לחיפוש." : current.empty}</div>
+          ? (query
+            ? <Rows><Quiet icon={null} data={{ "data-people-empty": tab }}>אין תוצאות לחיפוש.</Quiet></Rows>
+            : <Blank icon={<Users size={44} />} title={current.empty} data={{ "data-people-empty": tab }} />)
           : (
             <PeopleRows items={data.items} tab={tab} canAct={canAct} busy={busy} rowError={rowError} dim={loading}
               onApprove={approve} onReject={(it) => setReject({ who: { id: it.person.id, name: nameOf(it) }, where: { id: it.request!.building_id, name: it.request!.building?.name ?? "בניין" } })} />
@@ -118,10 +125,10 @@ export default function PeopleList() {
       )}
 
       {data && data.pages > 1 && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
-          <button type="button" onClick={() => setPage((x) => Math.max(1, x - 1))} disabled={page <= 1 || loading} style={ghostBtn} aria-label="העמוד הקודם"><ChevronRight size={16} /></button>
-          <span style={{ fontSize: "14px", color: "var(--text-2)" }}>עמוד {page} מתוך {data.pages}</span>
-          <button type="button" onClick={() => setPage((x) => Math.min(data.pages, x + 1))} disabled={page >= data.pages || loading} style={ghostBtn} aria-label="העמוד הבא"><ChevronLeft size={16} /></button>
+        <div className="pager">
+          <button type="button" onClick={() => setPage((x) => Math.max(1, x - 1))} disabled={page <= 1 || loading} style={ghostBtn} aria-label="העמוד הקודם"><ChevronRight size={18} /> הקודם</button>
+          <span>עמוד {page} מתוך {data.pages}</span>
+          <button type="button" onClick={() => setPage((x) => Math.min(data.pages, x + 1))} disabled={page >= data.pages || loading} style={ghostBtn} aria-label="העמוד הבא">הבא <ChevronLeft size={18} /></button>
         </div>
       )}
 
@@ -139,32 +146,34 @@ export function PeopleRows({ items, tab, canAct, busy, rowError, dim, onApprove,
   onApprove: (it: ListItem) => void; onReject: (it: ListItem) => void
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "8px", opacity: dim ? 0.6 : 1 }}>
+    <ul className="items" style={{ opacity: dim ? 0.6 : 1 }}>
       {items.map((it) => {
         const key = it.request?.id ?? it.person.id;
         const tag = blockTag({ block: it.block, legacyStatus: it.legacyBlocked });
         return (
-          <div key={key} className="card" style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }} data-people-row={it.person.id}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
-              <div style={{ minWidth: 0 }}>
-                <Link href={`/tenants/${it.person.id}`} style={{ fontSize: "16px", fontWeight: 700, color: "var(--text)", textDecoration: "none", display: "inline-flex", minHeight: "32px", alignItems: "center" }}>
-                  {nameOf(it)}
-                </Link>
-                <div style={{ fontSize: "14px", color: "var(--text-2)", display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                  {it.person.phone && <bdi dir="ltr">{it.person.phone}</bdi>}
-                  {it.person.email && <bdi dir="ltr">{it.person.email}</bdi>}
+          <li key={key} className="item" data-people-row={it.person.id}>
+            <div className="item-head">
+              <div style={{ display: "flex", gap: "12px", alignItems: "center", minWidth: 0 }}>
+                <Avatar name={nameOf(it)} />
+                <div style={{ minWidth: 0 }}>
+                  <Link href={`/tenants/${it.person.id}`} className="item-name">{nameOf(it)}</Link>
+                  {(it.person.phone || it.person.email) && (
+                    <div className="item-sub" style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                      {it.person.phone && <bdi dir="ltr">{it.person.phone}</bdi>}
+                      {it.person.email && <bdi dir="ltr">{it.person.email}</bdi>}
+                    </div>
+                  )}
                 </div>
               </div>
               {tag && <Tag tone="danger">{tag}</Tag>}
             </div>
 
             {it.request && (
-              <div style={{ fontSize: "14.5px", color: "var(--text)", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                <Building2 size={15} color="var(--text-2)" aria-hidden />
-                <Link href={`/buildings/${it.request.building_id}`} style={{ color: "var(--text)", fontWeight: 600 }}>{it.request.building?.name ?? "בניין"}</Link>
-                <span style={{ color: "var(--text-2)" }}>
-                  {it.request.apartment ? `דירה ${it.request.apartment}, ` : ""}ביקש/ה ב-{ilDate(it.request.created_at)}
+              <div className="item-facts">
+                <span><Building2 size={18} />
+                  <Link href={`/buildings/${it.request.building_id}`} style={{ color: "var(--text)", fontWeight: 700 }}>{it.request.building?.name ?? "בניין"}</Link>
                 </span>
+                <span>{it.request.apartment ? `דירה ${it.request.apartment}, ` : ""}ביקש/ה ב-{ilDate(it.request.created_at)}</span>
               </div>
             )}
 
@@ -174,14 +183,14 @@ export function PeopleRows({ items, tab, canAct, busy, rowError, dim, onApprove,
                   const head = m.role === "admin" && m.building?.founder_id === it.person.id;
                   return (
                     <Tag key={m.id} tone={m.status === "pending" ? "wait" : m.role === "admin" ? "info" : "muted"}>
-                      {head && <Crown size={12} aria-hidden />}
+                      {head && <Crown size={15} aria-hidden />}
                       {m.building?.name ?? "בניין"}{m.role === "admin" ? (head ? " (ראש הוועד)" : " (ועד)") : ""}{m.status === "pending" ? " (ממתין/ה)" : ""}
                     </Tag>
                   );
                 })}
               </div>
             )}
-            {tab === "all" && it.memberships.length === 0 && <div style={{ fontSize: "14px", color: "var(--text-2)" }}>לא חבר/ה באף בניין כרגע.</div>}
+            {tab === "all" && it.memberships.length === 0 && <div className="item-sub">לא חבר/ה באף בניין כרגע.</div>}
 
             {it.block && (
               <div style={{ fontSize: "14px", color: "var(--text-2)", lineHeight: 1.6 }} data-people-block="">
@@ -193,17 +202,16 @@ export function PeopleRows({ items, tab, canAct, busy, rowError, dim, onApprove,
 
             {it.request && canAct && (
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-                <button type="button" onClick={() => onApprove(it)} disabled={busy === it.request.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "var(--green-line)" }} data-people-approve="">
-                  <Check size={16} /> {busy === it.request.id ? "מאשרים…" : "אישור"}
+                <button type="button" onClick={() => onApprove(it)} disabled={busy === it.request.id} style={{ ...solidBtn("var(--brand-grad)"), minHeight: "44px" }} data-people-approve="">
+                  <Check size={18} /> {busy === it.request.id ? "מאשרים…" : "אישור"}
                 </button>
-                <button type="button" onClick={() => onReject(it)}
-                  style={ghostBtn} data-people-reject=""><X size={16} /> דחייה</button>
+                <button type="button" onClick={() => onReject(it)} style={ghostBtn} data-people-reject=""><X size={18} /> דחייה</button>
                 {rowError[it.request.id] && <span role="alert" style={{ fontSize: "14px", color: "var(--red)" }}>{rowError[it.request.id]}</span>}
               </div>
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

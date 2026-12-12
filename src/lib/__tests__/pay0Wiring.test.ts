@@ -48,7 +48,7 @@ describe("the money screens show what PAY-0 records", () => {
     expect(route).toMatch(/reviewTotal = reviewsFailed \? null/);
   });
   it("the money page renders the board (rendered with the route shape in moneyBoard.test)", () => {
-    expect(read("src/app/(panel)/money/page.tsx")).toContain("<MoneyBoard data={data} />");
+    expect(read("src/app/(panel)/money/page.tsx")).toContain("<MoneyBoard data={data} onRefresh={load}");
   });
   it("the billing page labels a failed event in Hebrew", () => {
     expect(read("src/app/(panel)/billing/page.tsx")).toContain("billingRejection(e.error).label");

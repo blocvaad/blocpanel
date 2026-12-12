@@ -1,5 +1,6 @@
 // ספקי סליקה — אילו ספקים מוצעים לוועדים במסך אמצעי התשלום (bloc PAY-M, SQL 202).
 // כל הצוות עם payments.read רואה; רק סופר-אדמין מדליק ומכבה.
+import { Pulse } from "@/components/ui/kit";
 import { requirePageSession } from "@/lib/pageAuth";
 import { adminClient } from "@/lib/supabase";
 import CollectionProvidersCard from "@/components/ui/CollectionProvidersCard";
@@ -27,12 +28,7 @@ export default async function CollectionPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "720px" }}>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>ספקי סליקה</h1>
-        <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>
-          אילו דרכי תשלום הוועדים יכולים לחבר. bit והעברה בנקאית — תמיד.
-        </p>
-      </div>
+      <Pulse kicker="ספקי סליקה" title="דרכי התשלום שהוועדים יכולים לחבר" sub="bit והעברה בנקאית תמיד פתוחות. רק סופר-אדמין מדליק ומכבה ספק." data={{ "data-collection-pulse": "" }} />
       <CollectionProvidersCard rows={view} state={state} canEdit={session.role === "superadmin"} />
     </div>
   );

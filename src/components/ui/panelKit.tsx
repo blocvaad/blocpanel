@@ -28,12 +28,7 @@ export const textareaStyle: React.CSSProperties = {
   ...inputStyle, minHeight: "96px", padding: "12px 14px", lineHeight: 1.6, resize: "vertical",
 };
 
-/** צ'יפ מצב קטן (טקסט + צבע). */
+/** panel 66: מצב: נקודה בצבע ומילה, בגלולה אפורה (אדום רק לסכנה), כמו St של kit. */
 export function Tag({ tone, children }: { tone: "ok" | "wait" | "danger" | "muted" | "info"; children: React.ReactNode }) {
-  const c = tone === "ok" ? "var(--green)" : tone === "wait" ? "var(--yellow)" : tone === "danger" ? "var(--red)" : tone === "info" ? "var(--brand)" : "var(--text-2)";
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "3px 10px", borderRadius: "99px", fontSize: "13px", fontWeight: 600, background: `color-mix(in srgb, ${c} 9%, transparent)`, color: c, whiteSpace: "nowrap" }}>
-      {children}
-    </span>
-  );
+  return <span className={tone === "muted" ? "st" : `st ${tone}`} data-tag={tone}>{children}</span>;
 }

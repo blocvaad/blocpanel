@@ -35,7 +35,7 @@ describe("open disputes are on live records only", () => {
     expect(read("src/components/ui/SupplierVerifyCard.tsx")).toContain("<DisputesBadge count={s.open_disputes} />");
     // the money route: the list too — null, not [] (the board says the read failed)
     expect(read("src/app/api/money/route.ts")).toContain("disputes: disputes === null ? null : disputes.map((d) =>");
-    expect(read("src/components/ui/MoneyBoard.tsx")).toContain('data-money-failed="disputes"');
+    expect(read("src/components/ui/MoneyBoard.tsx")).toContain('"data-money-failed": "disputes"');
   });
 });
 

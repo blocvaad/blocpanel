@@ -8,6 +8,8 @@ import { loadPerson } from "@/lib/people";
 import { maskEmail, maskPhone } from "@/lib/mask";
 import { headers } from "next/headers";
 import PersonView from "@/components/ui/PersonView";
+import { Blank } from "@/components/ui/kit";
+import { UserCircle } from "@/components/icons";
 import PersonStatusCard from "@/components/ui/PersonStatusCard";
 import StaffNotes from "@/components/ui/StaffNotes";
 import { loadPersonStatus } from "@/lib/personStatus";
@@ -29,10 +31,11 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const detail = await loadPerson(adminClient, id);
   if (detail === "error") {
     return (
-      <div dir="rtl" className="card" style={{ padding: "20px", maxWidth: "820px", display: "flex", flexDirection: "column", gap: "10px" }}>
-        <p style={{ fontSize: "15px", color: "var(--text)", fontWeight: 700 }}>לא הצלחנו לטעון את הדף.</p>
-        <p style={{ fontSize: "14.5px", color: "var(--text-2)" }}>זו תקלה בקריאה, לא סימן שהאדם לא קיים. רעננו את הדף בעוד רגע.</p>
-        <Link href="/tenants" style={{ fontSize: "14.5px", color: "var(--blue)", minHeight: "44px", display: "inline-flex", alignItems: "center" }}>חזרה לדיירים</Link>
+      <div dir="rtl" style={{ maxWidth: "860px" }} role="alert">
+        <Blank icon={<UserCircle size={44} />} title="לא הצלחנו לטעון את הדף.">
+          זו תקלה בקריאה, לא סימן שהאדם לא קיים. רעננו את הדף בעוד רגע.
+          <div style={{ marginTop: "12px" }}><Link href="/tenants" className="sec-link" style={{ minHeight: "44px" }}>חזרה לדיירים</Link></div>
+        </Blank>
       </div>
     );
   }
@@ -60,10 +63,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const buildings = (list?.rows ?? []).map((b) => ({ id: b.id, name: (b.name ?? "").trim() || "בניין ללא שם" }));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+    <div className="stack" style={{ gap: "22px" }}>
       <PersonView detail={shown} canAct={canAct} buildings={buildings} buildingsFailed={!!list?.error} />
-      {status && <div style={{ maxWidth: "820px" }}><PersonStatusCard status={status} /></div>}
-      {notes && <div style={{ maxWidth: "820px" }}><StaffNotes entity="person" id={id.toLowerCase()} /></div>}
+      {status && <div style={{ maxWidth: "860px" }}><PersonStatusCard status={status} /></div>}
+      {notes && <div style={{ maxWidth: "860px" }}><StaffNotes entity="person" id={id.toLowerCase()} /></div>}
     </div>
   );
 }

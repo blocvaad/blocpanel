@@ -1,43 +1,41 @@
 "use client";
 // בקרת כסף — כל מה שהמערכת בכוונה לא סוגרת לבד, במקום אחד ובסדר חומרה.
-import { useEffect, useState } from "react";
-import { RefreshCw } from "@/components/icons";
+// panel 66: הכותרת והרענון עברו לדופק של MoneyBoard; טעינה ראשונה — שלד שקט; שגיאה — הודעה עם "נסו שוב" (והנתונים הקודמים נשארים).
+import { useCallback, useEffect, useRef, useState } from "react";
 import MoneyBoard, { type MoneyData } from "@/components/ui/MoneyBoard";
-
-const card: React.CSSProperties = { background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "16px" };
+import { Banner, ghostBtn } from "@/components/ui/broadcastKit";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 
 export default function MoneyPage() {
   const [data, setData] = useState<MoneyData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [at, setAt] = useState<number | null>(null);
+  const seq = useRef(0);
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const mine = ++seq.current; // רענון מהיר כפול — רק התשובה האחרונה נכנסת
     setLoading(true); setError("");
     try {
       const r = await fetch("/api/money", { credentials: "include", cache: "no-store" });
-      const j = await r.json();
-      if (!r.ok) setError(j.error ?? "שגיאה"); else setData(j);
-    } catch { setError("שגיאת רשת"); }
-    setLoading(false);
-  };
-  useEffect(() => { load(); }, []);
+      const j = await r.json().catch(() => ({}));
+      if (mine !== seq.current) return;
+      if (!r.ok) setError(j.error ?? "בקרת הכסף לא נטענה. נסו שוב.");
+      else { setData(j as MoneyData); setAt(Date.now()); }
+    } catch {
+      if (mine === seq.current) setError("אין חיבור לשרת. בדקו את החיבור ונסו שוב.");
+    }
+    if (mine === seq.current) setLoading(false);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
 
   return (
-    <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: 800 }}>בקרת כסף</h1>
-          <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>מה שהמערכת לא סוגרת לבד — ודורש החלטה של אדם</p>
-        </div>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
-          <RefreshCw size={14} /> רענון
-        </button>
-      </div>
-
-      {error && <div style={{ ...card, color: "var(--red)" }}>{error}</div>}
-      {!data && !error && <div style={card}>טוען…</div>}
-
-      {data && <MoneyBoard data={data} />}
+    <div dir="rtl" className="stack" style={{ gap: "16px" }}>
+      {error && (
+        <Banner tone="error" action={<button type="button" onClick={load} style={ghostBtn} data-money-retry="">נסו שוב</button>}>{error}</Banner>
+      )}
+      {!data && !error && <PageSkeleton />}
+      {data && <MoneyBoard data={data} onRefresh={load} loading={loading} updatedAt={at} />}
     </div>
   );
 }

@@ -56,7 +56,8 @@ describe("panel 65: the light palette with the purple of the P", () => {
 
 describe("panel 65: the new two-tone icons", () => {
   const icons = read("src/components/icons/index.tsx");
-  const exported = new Set([...icons.matchAll(/export const (\w+) = icon\(/g)].map((m) => m[1]));
+  // panel 66: the set is bloc's style: duo (a soft fill and a thin line, 48) for subjects, glyph (bloc's thin line, 24) for small marks
+  const exported = new Set([...icons.matchAll(/export const (\w+) = (?:icon|duo|glyph)\(/g)].map((m) => m[1]));
 
   it("nothing imports the old icon library any more", () => {
     expect(SRC.filter((f) => /from "lucide-react"/.test(read(f)))).toEqual([]);
@@ -78,12 +79,17 @@ describe("panel 65: the new two-tone icons", () => {
   });
 
   it("the color goes through style, so a var() color works in every browser", () => {
-    expect(icons).toContain('fill="currentColor"');
-    expect(icons).toContain("style={color ? { ...style, color } : style}");
+    // panel 66: glyphs take the color of the text (gray in the screens, white on purple); a subject icon is colored by CSS classes
+    expect(icons).toContain('style={{ ...style, color: color ?? style?.color ?? "var(--ic, currentColor)" }}');
+    expect(icons).toContain('className={className ? `ico ${className}` : "ico"}');
+    expect(icons).toContain('"--icf": `color-mix(in srgb, ${c} 14%, transparent)`');
     expect(icons).not.toContain("fill={color}");
-    expect(icons).toContain("Phosphor Icons");
-    expect(icons).toContain("MIT License");
+    const css = read("src/app/globals.css");
+    for (const c of [".ico .ic-f { fill:var(--icf); }", ".ico .ic-l { stroke:var(--icl); }", ".content { --ic: var(--icon);"]) expect(css).toContain(c);
+    // panel 66 (owner 12/12 22:33): the overview pills take the personal icon of each category too, so one set ships to the browser
+    expect(SRC.filter((f) => /\.tsx?$/.test(f) && /from "@\/components\/icons\/duo"/.test(read(f)))).toEqual([]);
   });
+
 
   it("every category of the menu has its icon", () => {
     const side = read("src/components/layout/Sidebar.tsx");

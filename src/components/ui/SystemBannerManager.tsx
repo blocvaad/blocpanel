@@ -2,6 +2,7 @@
 // SystemBannerManager — מסך "באנר מערכת" (bloc PANEL-OPS-1, החלטה 924). מה שמוצג עכשיו (כמו שהמשתמשים רואים), פרסום
 // באנר חדש (טקסט עד 200, חומרה, קהל, תוקף עד שבוע — מחליף את החי, ושואלים לפני), סיום, ו-20 האחרונים. כשל — המשפט של
 // bloc / של הפאנל, לא מסך ריק.
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useState } from "react";
 import { Megaphone, RefreshCw } from "@/components/icons";
 import {
@@ -76,13 +77,9 @@ export default function SystemBannerManager() {
   const live = liveState === "live" ? data?.live ?? null : null;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "760px" }} dir="rtl">
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "22px", fontWeight: 700, color: "var(--text)" }}><Megaphone size={20} /> באנר מערכת</h1>
-          <p style={{ fontSize: "14px", color: "var(--text-3)", marginTop: "3px" }}>תקלה, תחזוקה או הודעה, בראש המסך של bloc. באנר אחד בכל רגע, עד שבוע.</p>
-        </div>
-        <button type="button" onClick={() => void load()} style={ghostBtn}><RefreshCw size={14} /> רענון</button>
-      </div>
+      <Pulse kicker="באנר מערכת" title="הודעה בראש המסך של bloc" sub="תקלה, תחזוקה או הודעה. באנר אחד בכל רגע, עד שבוע."
+        data={{ "data-banner-pulse": "" }}
+        actions={<button type="button" className="pulse-btn" onClick={() => void load()}><RefreshCw size={17} /> רענון</button>} />
 
       {loadError && <Banner tone="error">{loadError}</Banner>}
       {msg && <Banner tone={msg.ok ? "ok" : "error"}>{msg.text}</Banner>}

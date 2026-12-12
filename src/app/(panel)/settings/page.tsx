@@ -1,4 +1,5 @@
 import { requirePageSession } from "@/lib/pageAuth";
+import { Pulse } from "@/components/ui/kit";
 import { adminClient } from "@/lib/supabase";
 import InviteManager from "@/components/ui/InviteManager";
 import { ROLE_LABELS } from "@/lib/permissions";
@@ -17,10 +18,7 @@ export default async function SettingsPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "600px" }}>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>הגדרות</h1>
-        <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>ניהול מנהלי פנאל והגדרות מערכת</p>
-      </div>
+      <Pulse kicker="הגדרות" title="מי עובד בפאנל, ובאיזה תפקיד" sub="מנהלי הפאנל, הזמנות לצוות והגדרות המערכת." data={{ "data-settings-pulse": "" }} />
 
       <div className="card" style={{ padding: "20px" }}>
         <h2 style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)", marginBottom: "14px" }}>מנהלי פנאל</h2>

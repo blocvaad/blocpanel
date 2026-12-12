@@ -131,3 +131,17 @@ export function summarizeMoney(i: MoneyInput): MoneyTile[] {
   const rank: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
   return tiles.sort((a, b) => rank[a.severity] - rank[b.severity] || (b.count ?? 0) - (a.count ?? 0));
 }
+
+/** panel 66: לאן הולכים לטפל בכל בדיקה של בקרת הכסף: לרשימה שבמסך (#), או למסך שבו מטפלים. בלי קישור: הסבר בלבד. */
+export const MONEY_TILE_LINK: Record<string, string> = {
+  webhook_review: "#m-reviews", billing_rejected: "#m-billing", disputes: "#m-disputes", stale_reports: "#m-stale",
+  billing_tasks: "/billing", refunds_review: "/billing", stuck_callbacks: "/billing", recurring_not_stopped: "/billing", stuck_checkouts: "/billing",
+  stale_external: "/debt",
+};
+
+/** panel 66: האייקון של כל בדיקה (שם ב-components/icons), לפי הנושא שלה. */
+export const MONEY_TILE_ICON: Record<string, string> = {
+  webhook_review: "CreditCard", billing_rejected: "Wallet", billing_tasks: "ListChecks", refunds_review: "Receipt", stuck_callbacks: "Plug",
+  webhook_db_error: "DatabaseBackup", recurring_not_stopped: "Recurring", disputes: "Scale", stale_reports: "Hourglass", stale_external: "History",
+  stuck_checkouts: "Timer",
+};

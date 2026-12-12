@@ -56,7 +56,7 @@ describe("SUPPLIER-3 — the bell, the log", () => {
     expect(reportRowsFilter(true, false)).toContain("entity_type.neq.review_report");
     expect(reportRowsFilter(false, false)).toContain("entity_type.neq.review_report");
     expect(reportRowsFilter(false, true)).not.toContain("review_report");
-    expect(read("src/components/layout/TopBar.tsx")).toContain('review_report: "⭐"');
+    expect(read("src/lib/notifications.ts")).toContain('review_report: { platform: "suppliers", icon: "StarReview"');   // panel 66: the center
   });
   it("the panel log names the two decisions in Hebrew", () => {
     for (const a of ["REVIEW_REPORT_HIDE", "REVIEW_REPORT_KEEP"]) expect(AUDIT_LABELS[a]?.label).toMatch(/^[א-ת]/);

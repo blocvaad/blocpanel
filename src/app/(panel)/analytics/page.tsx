@@ -9,6 +9,8 @@ import AIUsageOverview from "@/components/ui/AIUsageOverview";
 import { aiOverviewView, type AIOverviewView } from "@/lib/aiOverview";
 import { AI_FEATURE_LABEL } from "@/lib/aiCredits";
 import type { PanelActor } from "@/lib/blocRead";
+import { BarChart3 } from "@/components/icons";
+import { Blank, Pulse, Quiet, Ring, Rows, ils } from "@/components/ui/kit";
 
 /**
  * AI-WEEK (bloc 265, החלטה 790): "שימוש ב-AI" — דרך bloc (readBloc "ai", א3-1: האנליטיקה לא נוגעת במסד): הסכומים של
@@ -21,6 +23,8 @@ async function loadAIOverview(actor: PanelActor): Promise<{ state: "ok" | "missi
   return { state: "ok", view: aiOverviewView(r.data.overview, r.data.names, AI_FEATURE_LABEL, { namesFailed: r.data.failed.includes("names") }) };
 }
 
+// panel 66 (הבעלים 12/12: "מבנה חדש לגמרי"): הדופק אומר כמה נגבה בבניינים ובאיזה שיעור (טבעת), עם הבניינים, הדיירים והחוב;
+// הייצוא בדופק. מתחת: הגרפים שלנו (בלי recharts), ואז השימוש ב-AI. הכותרת של המסך בסרגל העליון.
 export default async function AnalyticsPage() {
   const session = await requirePageSession("buildings.read");
   // א3-1 (bloc, החלטה 444): הכל מסוכם ב-bloc (lib/blocRead) — לפאנל מגיעים רק המספרים. עד עכשיו הפאנל קרא כאן כל שורה של
@@ -28,21 +32,16 @@ export default async function AnalyticsPage() {
   const [r, ai] = await Promise.all([readBloc("analytics", {}, actorOf(session)), loadAIOverview(actorOf(session))]);
   if (!r.ok) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>אנליטיקה</h1>
-          <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>תובנות מלאות על הפלטפורמה</p>
-        </div>
-        <div role="alert" data-analytics-failed="" className="card" style={{ padding: "16px", fontSize: "13px", color: "var(--red)", borderColor: "var(--red-line)" }}>
-          <div style={{ fontWeight: 600 }}>{ANALYTICS_FAILED_TEXT}</div>
-          <div style={{ marginTop: "4px", color: "var(--text-2)" }}>הסיבה: {r.error}</div>
+      <div className="stack">
+        <div role="alert" data-analytics-failed="">
+          <Blank icon={<BarChart3 size={30} />} title={ANALYTICS_FAILED_TEXT}>{`הסיבה: ${r.error}`}</Blank>
         </div>
       </div>
     );
   }
   const d = r.data;
   const gone = new Set(d.failed);
-  const dash = (part: string, v: string | number) => (gone.has(part) ? "—" : v);
+  const dash = (part: string, v: string | number) => (gone.has(part) ? "—" : typeof v === "number" ? v.toLocaleString("he-IL") : v);
   const buildingStats = d.topBuildings.map((b) => ({ ...b, name: b.name ?? "—" }));
   const { active, suspended, archived } = d.buildings;
   const planCounts = d.buildings.byPlan;
@@ -59,65 +58,44 @@ export default async function AnalyticsPage() {
   const paidCount = paymentCounts["paid"]??0;
   const dueCount = paidCount + (paymentCounts["pending"]??0) + (paymentCounts["pending_approval"]??0);
   const collectionRate = dueCount>0 ? Math.round((paidCount/dueCount)*100) : 0;
+  const payGone = gone.has("payments");
+  const pendingTenants = tenantStatus["pending"] ?? 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>אנליטיקה</h1>
-          <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>תובנות מלאות על הפלטפורמה</p>
-          {gone.size > 0 && (
-            <p data-analytics-missing="" style={{ fontSize: "12px", color: "var(--red)", marginTop: "6px" }}>
-              {ANALYTICS_MISSING_TEXT}
-            </p>
-          )}
-          {d.partial && (
-            <p data-analytics-partial="" style={{ fontSize: "12px", color: "var(--yellow)", marginTop: "6px" }}>
-              {ANALYTICS_PARTIAL_TEXT}
-            </p>
-          )}
-        </div>
-        <AnalyticsExportBtn
-          totalRevenue={totalRevenue}
-          totalDebt={totalDebt}
-          collectionRate={collectionRate}
-          active={active}
-          suspended={suspended}
-          archived={archived}
-          approvedTenants={tenantStatus["approved"]??0}
-          pendingTenants={tenantStatus["pending"]??0}
-          revenueByMonth={revenueByMonth}
-          buildingStats={buildingStats??[]}
-          disabledReason={gone.size > 0 ? ANALYTICS_EXPORT_OFF_TEXT : null}
-        />
-      </div>
+    <div className="stack">
+      <Pulse kicker="גבייה בבניינים, הכל מסוכם ב-bloc"
+        title={payGone ? "הגבייה לא נטענה מ-bloc" : `נגבו ${ils(totalRevenue)} בבניינים`}
+        sub={payGone ? "שאר המספרים נטענו, והם למטה." : dueCount > 0 ? `${collectionRate}% מהתשלומים שנדרשו שולמו (${paidCount.toLocaleString("he-IL")} מתוך ${dueCount.toLocaleString("he-IL")}).` : "עוד לא נדרשו תשלומים."}
+        visual={payGone || dueCount === 0 ? undefined : <Ring value={paidCount} total={dueCount}>{collectionRate}%</Ring>}
+        facts={[
+          { label: !gone.has("buildings") && suspended > 0 ? `בניינים פעילים, ${suspended} מושהים` : "בניינים פעילים", value: dash("buildings", active), href: "/buildings" },
+          { label: !gone.has("tenants") && pendingTenants > 0 ? `דיירים פעילים, ${pendingTenants} ממתינים` : "דיירים פעילים", value: dash("tenants", tenantStatus["approved"] ?? 0), href: "/tenants" },
+          { label: "חוב פתוח", value: dash("payments", ils(totalDebt)), href: "/debt", tone: !payGone && totalDebt > 0 ? "alert" : undefined },
+        ]}
+        data={{ "data-analytics-pulse": "" }}
+        actions={
+          <AnalyticsExportBtn
+            totalRevenue={totalRevenue}
+            totalDebt={totalDebt}
+            collectionRate={collectionRate}
+            active={active}
+            suspended={suspended}
+            archived={archived}
+            approvedTenants={tenantStatus["approved"]??0}
+            pendingTenants={pendingTenants}
+            revenueByMonth={revenueByMonth}
+            buildingStats={buildingStats??[]}
+            disabledReason={gone.size > 0 ? ANALYTICS_EXPORT_OFF_TEXT : null}
+            onBrand
+          />
+        } />
 
-      {/* KPI Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-        <div className="card" style={{ padding: "18px" }}>
-          <div style={{ fontSize: "11px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "8px" }}>נגבה בבניינים — סה״כ</div>
-          <div style={{ fontSize: "26px", fontWeight: "700", color: "var(--green)", letterSpacing: "-.03em" }}>{dash("payments", `₪${totalRevenue.toLocaleString("he-IL")}`)}</div>
-          <div style={{ fontSize: "12px", color: "var(--red)", marginTop: "4px" }}>חוב: {dash("payments", `₪${totalDebt.toLocaleString("he-IL")}`)}</div>
-        </div>
-        <div className="card" style={{ padding: "18px", borderColor: !gone.has("payments") && collectionRate < 70 ? "var(--red-line)" : "var(--border)" }}>
-          <div style={{ fontSize: "11px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "8px" }}>שיעור גבייה</div>
-          <div style={{ fontSize: "26px", fontWeight: "700", color: gone.has("payments") ? "var(--text-3)" : collectionRate >= 80 ? "var(--green)" : collectionRate >= 60 ? "var(--yellow)" : "var(--red)", letterSpacing: "-.03em" }}>{dash("payments", `${collectionRate}%`)}</div>
-          <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "4px" }}>{gone.has("payments") ? "לא נטען" : `${paidCount} מתוך ${dueCount} שנדרשו`}</div>
-        </div>
-        <div className="card" style={{ padding: "18px" }}>
-          <div style={{ fontSize: "11px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "8px" }}>בניינים</div>
-          <div style={{ fontSize: "26px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>{dash("buildings", active)}</div>
-          <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
-            {!gone.has("buildings")&&suspended>0&&<span style={{ fontSize: "11px", color: "var(--orange)" }}>{suspended} מושהים</span>}
-            {!gone.has("buildings")&&archived>0&&<span style={{ fontSize: "11px", color: "var(--text-3)" }}>{archived} בארכיב</span>}
-          </div>
-        </div>
-        <div className="card" style={{ padding: "18px" }}>
-          <div style={{ fontSize: "11px", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".07em", marginBottom: "8px" }}>דיירים פעילים</div>
-          <div style={{ fontSize: "26px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>{dash("tenants", tenantStatus["approved"]??0)}</div>
-          <div style={{ fontSize: "12px", color: "var(--yellow)", marginTop: "4px" }}>{gone.has("tenants") ? "לא נטען" : `${tenantStatus["pending"]??0} ממתינים`}</div>
-        </div>
-      </div>
+      {(gone.size > 0 || d.partial) && (
+        <Rows>
+          {gone.size > 0 && <Quiet bad data={{ "data-analytics-missing": "" }}>{ANALYTICS_MISSING_TEXT}</Quiet>}
+          {d.partial && <Quiet icon={null} data={{ "data-analytics-partial": "" }}>{ANALYTICS_PARTIAL_TEXT}</Quiet>}
+        </Rows>
+      )}
 
       <AnalyticsCharts
         buildingStats={buildingStats??[]}

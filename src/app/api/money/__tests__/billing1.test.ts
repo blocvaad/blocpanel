@@ -8,7 +8,8 @@ import { summarizeMoney, BILLING_REASON, billingRejection } from "@/lib/money";
 let tables: Record<string, TableResult | ((q: { ops: string[] }) => TableResult)>;
 vi.mock("@/lib/guard", () => ({ guard: async () => ({ ok: true, session: { id: "s", role: "admin" } }) }));
 vi.mock("@/lib/supabase", () => ({ get adminClient() { return makeAdminClient(tables); } }));
-vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: unknown }) => createElement("a", { href }, children as never) }));
+// panel 66: the rows are links now; the mock keeps their data attributes
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: unknown }) => createElement("a", { href, ...rest }, children as never) }));
 import MoneyBoard from "@/components/ui/MoneyBoard";
 
 beforeEach(() => {
@@ -43,7 +44,11 @@ describe("GET /api/money — BILL-1a tiles", () => {
     tables.billing_tasks = { error: { message: "x" } };
     const j = await get();
     const h = renderToStaticMarkup(createElement(MoneyBoard, { data: j }));
-    expect(h).toMatch(/data-money-tile="billing_tasks"[\s\S]*?—[\s\S]*?הקריאה נכשלה/);
+    // panel 66: the tile is a row (the hint under the title, the dash at the end); the row itself has both, and no 0
+    const row = h.match(/data-money-tile="billing_tasks"[\s\S]*?<\/a>/)?.[0] ?? "";
+    expect(row).toContain(">—<");
+    expect(row).toContain("הקריאה נכשלה");
+    expect(row).not.toContain(">0<");
   });
   it("summarizeMoney without the new inputs adds no tile (older callers unchanged)", () => {
     const t = summarizeMoney({ webhookReviews: [], staleReports: 0, disputes: 0, recurringNotStopped: 0, stuckCheckouts: 0, staleExternal: 0 });

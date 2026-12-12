@@ -3,6 +3,9 @@ import { requirePageSession } from "@/lib/pageAuth";
 import BuildingsTable from "@/components/ui/BuildingsTable";
 import Link from "next/link";
 import { Plus, Archive } from "@/components/icons";
+import { Pulse, Row } from "@/components/ui/kit";
+import { Disclosure } from "@/components/ui/kitClient";
+import { Banner } from "@/components/ui/broadcastKit";
 import { buildingEntitlementView, type BuildingBillingFacts } from "@/lib/entitlementView";
 import { fetchAll } from "@/lib/fetchAll";
 import { can } from "@/lib/permissions";
@@ -41,43 +44,49 @@ export default async function BuildingsPage() {
     .eq("is_archived", true)
     .order("archived_at", { ascending: false });
 
+  // panel 66: הדופק: כמה פעילים, ובשורה: הדיירים, התקלות הפתוחות, הממתינים והחדשים ב-30 יום (מכל הרשימה שנטענה).
+  const active = buildings.length - suspendedCount;
+  const sum = (k: "tenant_count" | "open_tickets" | "pending_count") => buildings.reduce((n, b) => n + Number(b[k] ?? 0), 0);
+  const fresh = buildings.filter((b) => now - new Date(b.created_at).getTime() <= 30 * 86_400_000).length;
+  const archivedRows = archived ?? [];
+  const n = (v: number) => v.toLocaleString("he-IL");
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>בניינים</h1>
-        <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "3px" }}>
-          {activeText(buildings.length - suspendedCount)}{suspendedCount ? `, ${suspendedCount === 1 ? "בניין מושעה אחד" : `${suspendedCount} מושעים`}` : ""}
-        </p>
-      </div>
+    <div className="stack" style={{ gap: "22px" }}>
+      <Pulse kicker="בניינים" title={activeText(active)}
+        sub={[suspendedCount ? (suspendedCount === 1 ? "בניין מושעה אחד" : `${suspendedCount} מושעים`) : null,
+          archivedRows.length ? `${archivedRows.length} בארכיון` : null].filter(Boolean).join(", ") || "כל הבניינים פעילים"}
+        facts={[
+          { value: n(sum("tenant_count")), label: "דיירים" },
+          { value: n(sum("open_tickets")), label: "תקלות פתוחות", href: "/tickets", tone: sum("open_tickets") > 0 ? "alert" : undefined },
+          { value: n(sum("pending_count")), label: "ממתינים", href: "/tenants" },
+          { value: n(fresh), label: "חדשים ב-30 יום", href: "/new-buildings" },
+        ]}
+        actions={can(session.role, "buildings.modify") ? (
+          <Link href="/buildings/new" className="pulse-btn solid" data-buildings-new=""><Plus size={18} /> בניין חדש</Link>
+        ) : undefined}
+        data={{ "data-buildings-active": active }} />
 
       {(viewRes.error || flagsRes.error || viewRes.truncated) && (
-        <div role="alert" className="card" style={{ padding: "12px 16px", fontSize: "14px", color: "var(--yellow)" }}>
+        <Banner tone="warn">
           {viewRes.error || flagsRes.error ? "חלק מרשימת הבניינים לא נטען. רעננו את הדף." : "הרשימה חלקית: יש יותר בניינים ממה שנטען."}
-        </div>
+        </Banner>
       )}
 
       <BuildingsTable initialData={buildings} entitlements={entitlements}
         canModify={can(session.role, "buildings.modify")} canArchive={session.role === "superadmin"} />
 
-      {/* Archived */}
-      {(archived ?? []).length > 0 && (
-        <div>
-          <div style={{ fontSize: "11px", fontWeight: "600", color: "var(--text-3)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: "12px", display: "flex", alignItems: "center", gap: "8px" }}>
-            <Archive size={14} /> ארכיון ({archived?.length})
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            {(archived ?? []).map(b => (
-              <div key={b.id} className="card" style={{ padding: "14px 18px", display: "flex", alignItems: "center", gap: "12px", opacity: .6 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "14px", fontWeight: "500", color: "var(--text-2)" }}>{b.name}</div>
-                  <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "2px" }}>{b.archived_reason ?? "—"}</div>
-                </div>
-                <span style={{ fontSize: "11px", color: "var(--text-3)", fontFamily: "var(--mono)" }}>
-                  {b.archived_at ? new Date(b.archived_at).toLocaleDateString("he-IL") : ""}
-                </span>
-              </div>
-            ))}
-          </div>
+      {archivedRows.length > 0 && (
+        <div className="rows" data-buildings-archived={archivedRows.length}>
+          <Disclosure lead={<Archive size={21} />} title={`ארכיון (${archivedRows.length})`} meta="בניינים שהוצאו מהרשימה">
+            <div className="rows flush">
+              {archivedRows.map((b) => (
+                <Row key={b.id} title={b.name} meta={b.archived_reason ?? "בלי סיבה כתובה"}
+                  time={b.archived_at ? new Date(b.archived_at).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" }) : undefined} />
+              ))}
+            </div>
+            <Link href="/archive" className="sec-link" style={{ marginTop: "6px" }}>לארכיון המלא</Link>
+          </Disclosure>
         </div>
       )}
     </div>

@@ -14,7 +14,8 @@ vi.mock("recharts", () => {
   return { BarChart: C, Bar: C, XAxis: C, YAxis: C, Tooltip: C, ResponsiveContainer: C, CartesianGrid: C, PieChart: C, Pie: C, Cell: C,
     LineChart: C, Line: C, Legend: C, AreaChart: C, Area: C, RadialBarChart: C, RadialBar: C };
 });
-vi.mock("next/link", () => ({ default: ({ children }: { children: unknown }) => createElement("a", null, children as never) }));
+// panel 66: the alerts are link rows; the mock keeps their data attributes
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: unknown }) => createElement("a", { href, ...rest }, children as never) }));
 
 import AlertsPanel, { ALERTS_FAILED_TEXT, ALERTS_MISSING_PREFIX } from "../AlertsPanel";
 import RevenueChart, { REVENUE_FAILED_TEXT } from "../../charts/RevenueChart";
@@ -49,7 +50,8 @@ describe("the alerts", () => {
   });
   it("some did not load and one is > 0 → the row and the line", () => {
     const s = html(createElement(AlertsPanel, { stats: { pending_approvals: 0, open_tickets: 4 }, extra: { pendingReports: null, supplierQueue: 0, declined30: 0 } }));
-    expect(s).toContain("4 פריטים");
+    expect(s).toContain('data-alert-count="4"');   // panel 66: a row with the number at its end
+    expect(s).toMatch(/data-alert-count="4"[^>]*>[\s\S]*?>4</);
     expect(s).toContain(`${ALERTS_MISSING_PREFIX} דיווחי תשלום ממתינים לוועד`);
   });
   it("an older caller with no extra: the extra counts are 0 (known), not missing", () => {

@@ -5,6 +5,7 @@
 //   • המשימות המתוזמנות (מתי הצליחה, 7 הימים האחרונים, השגיאה), הגיבוי ותרגול השחזור (ורישום תרגול), התורים של הצוות,
 //     יומן התקלות (ציר זמן, עדכון, "במעקב", סגירה עם סיכום) וכל ספרי ההפעלה.
 // חלק שלא נטען — "לא נטען", אף פעם "תקין" או 0.
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, AlertTriangle, BookOpen, CheckCircle2, Clock, DatabaseBackup, ListChecks, RefreshCw, ShieldAlert, X } from "@/components/icons";
@@ -102,15 +103,9 @@ export function OpsBoardView({ data, loadError, loading, now, onRefresh, onSheet
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }} data-ops-board="">
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.03em" }}>מרכז התפעול</h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>המשימות המתוזמנות, הגיבוי והשחזור, התורים של הצוות, התקלות וספרי ההפעלה — מתעדכן כל דקה.</p>
-        </div>
-        <button type="button" className="btn btn-ghost" onClick={load} disabled={loading} data-ops-refresh="">
-          <RefreshCw size={14} />{loading ? "בודק…" : "בדיקה עכשיו"}
-        </button>
-      </div>
+      <Pulse kicker="מרכז התפעול" title="מה רץ מאחורי הקלעים" sub="המשימות המתוזמנות, הגיבוי והשחזור, התורים של הצוות, התקלות וספרי ההפעלה — מתעדכן כל דקה."
+        data={{ "data-ops-pulse": "" }}
+        actions={<button type="button" className="pulse-btn" onClick={load} disabled={loading} data-ops-refresh=""><RefreshCw size={17} />{loading ? "בודק…" : "בדיקה עכשיו"}</button>} />
 
       {loadError && !data && (
         <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "var(--red-line)" }} data-ops-load-error="">{loadError}</div>

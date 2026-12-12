@@ -106,7 +106,7 @@ describe("the new buildings board", () => {
     const h = html({ filter: "quiet" });
     expect(count(h, "data-nb-card=")).toBe(1);
     expect(h).toContain('data-nb-card="q1"');
-    expect(h).toMatch(/data-nb-filter="quiet"[^>]*>שקטים \(1\)</);
+    expect(h).toMatch(/data-nb-filter="quiet"[^>]*>שקטים<span class="n">1</);   // panel 66: the count in its own pill
     expect(html({ filter: "done" })).toContain("אין בניינים בסינון הזה.");
   });
   it("the launch period: no trial ends, and it says why; something set by hand with an end date — listed, and the line says what it is (review #7)", () => {

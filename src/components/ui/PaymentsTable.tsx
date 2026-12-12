@@ -1,139 +1,90 @@
 "use client";
-import { useState } from "react";
-import { Search, Download, Lock, ChevronLeft, ChevronRight } from "@/components/icons";
+// תשלומי דיירים. panel 66 (הבעלים 12/12: "מבנה חדש לגמרי ... איפה שיש לייעל תייעל"): במקום טבלה של 100 האחרונים עם סינון בדפדפן —
+// הדופק (כמה תשלומים יש בכל הבניינים ובכל מצב; לחיצה מסננת), חיפוש וסינון שעוברים לשרת (על כל התשלומים), שורה לכל תשלום
+// (הדייר, הבניין והדירה, הסכום, המצב והתאריך), עמודים, וייצוא CSV של כל מה שבסינון (עד 5,000, דרך השרת, נרשם ביומן).
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, CreditCard, Download, Lock } from "@/components/icons";
 import type { PanelPayment } from "@/types";
-import { toCsv } from "@/lib/csv";
-import { PAYMENT_FILTERS, paymentStatusLabel, paymentStatusBadge } from "@/lib/paymentStatus";
+import { PAYMENT_FILTERS, paymentStatusLabel } from "@/lib/paymentStatus";
+import { PAYMENTS_PAGE, paymentsHref, type PaymentsQuery } from "@/lib/paymentsQuery";
+import { Blank, Pulse, Quiet, Row, Rows, St, ils } from "./kit";
+import { Seg, SearchField, type SegItem } from "./kitClient";
+import { ghostBtn } from "./panelKit";
 
-const PAGE_SIZE = 20;
+export type PaymentCounts = { all: number | null; paid: number | null; pending: number | null; reported: number | null };
 
-function exportCSV(data: PanelPayment[]) {
-  const csv = toCsv(
-    ["ID", "בניין", "דייר", "דירה", "סכום", "סטטוס", "תאריך"],
-    data.map((p) => [p.id, p.building_name, p.tenant_name ?? "", p.apartment_display, Number(p.amount), paymentStatusLabel(p.status), new Date(p.created_at).toLocaleDateString("he-IL")]),
-  );
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "payments.csv"; a.click();
-  URL.revokeObjectURL(url);
-}
+const day = (d: string) => new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "2-digit", timeZone: "Asia/Jerusalem" });
+const tone = (s: string) => (s === "paid" ? "ok" : s === "pending" || s === "pending_approval" ? "wait" : "muted") as "ok" | "wait" | "muted";
 
-export default function PaymentsTable({ initialData }: { initialData: PanelPayment[] }) {
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("");
-  const [page, setPage] = useState(1);
+export default function PaymentsTable({ rows, total, query, counts }: {
+  rows: PanelPayment[] | null; total: number | null; query: PaymentsQuery; counts: PaymentCounts;
+}) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [q, setQ] = useState(query.q);
+  const go = (f: Partial<PaymentsQuery>) => start(() => router.replace(paymentsHref({ ...query, ...f }), { scroll: false }));
 
-  const filtered = initialData.filter(p => {
-    const ms = (p.building_name ?? "").toLowerCase().includes(search.toLowerCase()) ||
-      (p.tenant_name ?? "").toLowerCase().includes(search.toLowerCase());
-    return ms && (!filter || p.status === filter || (filter === "credited" && p.status === "refunded"));
-  });
+  // החיפוש עובר לשרת אחרי הפסקה קצרה בהקלדה
+  useEffect(() => {
+    if (q.trim() === query.q) return;
+    const t = setTimeout(() => go({ q: q.trim(), page: 1 }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
-  function handleSearch(v: string) { setSearch(v); setPage(1); }
-  function handleFilter(f: string) { setFilter(f); setPage(1); }
-
-  const total = filtered.filter(p => p.status === "paid").reduce((s, p) => s + (p.amount ?? 0), 0);
+  const pages = total ? Math.max(1, Math.ceil(total / PAYMENTS_PAGE)) : 1;
+  const v = (x: number | null) => (x === null ? "—" : x.toLocaleString("he-IL"));
+  const FILTERS: SegItem<string>[] = PAYMENT_FILTERS.map((f) => ({
+    key: f.status, label: f.label, count: f.status === query.status ? total : null, data: { "data-payments-filter": f.status || "all" },
+  }));
+  const exportHref = paymentsHref({ q: query.q, status: query.status }, "/api/payments/export");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <div style={{ position: "relative", flex: 1 }}>
-            <Search size={15} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-3)" }} />
-            <input className="input" value={search} onChange={e => handleSearch(e.target.value)}
-              placeholder="חיפוש..." style={{ paddingRight: "38px", height: "44px", fontSize: "14px" }} />
-          </div>
-          <button className="btn btn-ghost" onClick={() => exportCSV(filtered)} style={{ height: "44px", whiteSpace: "nowrap" }}>
-            <Download size={15} />ייצוא CSV
-          </button>
-        </div>
-        <div className="chips">
-          {PAYMENT_FILTERS.map(f => (
-            <button key={f.label} className={`chip${filter === f.status ? " active" : ""}`}
-              onClick={() => handleFilter(f.status)} style={{ fontSize: "13px", padding: "7px 16px" }}>
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <div style={{ fontSize: "13px", color: "var(--text-3)" }}>
-          {filtered.length} תשלומים · עמוד {safePage} מתוך {totalPages} ·
-          <span style={{ color: "var(--green)", marginRight: "6px", fontWeight: "600" }}>
-            ₪{(total).toLocaleString("he-IL")} שולם
-          </span>
-        </div>
+    <div className="stack" data-payments="">
+      <Pulse kicker="תשלומי דיירים, הכסף של הבניינים" title={counts.all === null ? "תשלומי הדיירים" : `${v(counts.all)} תשלומים בכל הבניינים`}
+        sub="החיפוש והסינון על כל התשלומים, לא רק על האחרונים."
+        data={{ "data-payments-pulse": "" }}
+        facts={[
+          { label: "שולמו", value: v(counts.paid), onClick: () => go({ status: "paid", page: 1 }) },
+          { label: "ממתינים לתשלום", value: v(counts.pending), onClick: () => go({ status: "pending", page: 1 }) },
+          { label: "דווחו, ממתינים לוועד", value: v(counts.reported), tone: (counts.reported ?? 0) > 0 ? "alert" : undefined, onClick: () => go({ status: "pending_approval", page: 1 }) },
+        ]}
+        actions={<a className="pulse-btn" href={exportHref} download data-payments-export=""><Download size={17} /> ייצוא CSV</a>} />
+
+      <div className="toolbar">
+        <SearchField value={q} onChange={setQ} placeholder="חיפוש לפי בניין או דייר" label="חיפוש בתשלומים" data={{ "data-payments-search": "" }} />
+        <Seg items={FILTERS} value={query.status} onChange={(s) => go({ status: s, page: 1 })} label="סינון לפי מצב" />
       </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>בניין</th>
-              <th>דייר</th>
-              <th>דירה</th>
-              <th>סכום</th>
-              <th>תיאור</th>
-              <th>סטטוס</th>
-              <th>תאריך</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paged.map(p => {
-              const sc = { label: paymentStatusLabel(p.status), badge: paymentStatusBadge(p.status) };
-              return (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: "500", color: "var(--text)" }}>{p.building_name}</td>
-                  <td style={{ color: "var(--text-2)" }}>{p.tenant_name ?? "—"}</td>
-                  <td>
-                    {p.apartment_display === "🔒"
-                      ? <span style={{ color: "var(--text-3)", display: "flex", alignItems: "center", gap: "4px" }}><Lock size={11} /></span>
-                      : <span style={{ color: "var(--text-2)" }}>{p.apartment_display}</span>
-                    }
-                  </td>
-                  <td>
-                    <span style={{ fontFamily: "var(--mono)", fontWeight: "600", fontSize: "13px", color: "var(--text)" }}>
-                      ₪{(p.amount).toLocaleString("he-IL")}
-                    </span>
-                  </td>
-                  <td style={{ color: "var(--text-3)", maxWidth: "140px", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {p.description ?? "—"}
-                  </td>
-                  <td><span className={`badge ${sc.badge}`}>{sc.label}</span></td>
-                  <td style={{ fontFamily: "var(--mono)", fontSize: "12px", color: "var(--text-3)" }}>
-                    {new Date(p.created_at).toLocaleDateString("he-IL")}
-                  </td>
-                </tr>
-              );
-            })}
-            {paged.length === 0 && (
-              <tr><td colSpan={7} className="empty">לא נמצאו תשלומים</td></tr>
-            )}
-          </tbody>
-        </table>
+      <div style={{ opacity: busy ? 0.55 : 1, transition: "opacity .15s" }}>
+        {rows === null ? (
+          <Rows><Quiet bad data={{ "data-payments-failed": "" }}>התשלומים לא נטענו. רעננו את הדף בעוד רגע.</Quiet></Rows>
+        ) : rows.length === 0 ? (
+          <Blank icon={<CreditCard size={44} />} title={query.q || query.status ? "לא נמצאו תשלומים" : "עוד אין תשלומים"}>
+            {query.q || query.status ? "נסו חיפוש אחר או סינון אחר." : "תשלום ראשון של דייר יופיע כאן."}
+          </Blank>
+        ) : (
+          <>
+            <p className="list-count">{`${(total ?? 0).toLocaleString("he-IL")} תשלומים${query.q ? ` לחיפוש "${query.q}"` : ""}${pages > 1 ? `, עמוד ${query.page} מתוך ${pages}` : ""}`}</p>
+            <Rows data={{ "data-payments-rows": rows.length }}>
+              {rows.map((p) => (
+                <Row key={p.id} href={`/buildings/${p.building_id}`} lead={<CreditCard size={26} />}
+                  title={(p.tenant_name ?? "").trim() || "דייר"}
+                  meta={<>{p.building_name}{p.apartment_display === "🔒" ? <>, <Lock size={14} /> דירה מוסתרת</> : p.apartment_display ? `, דירה ${p.apartment_display}` : ""}{p.description ? `. ${p.description}` : ""}</>}
+                  value={ils(p.amount)} time={day(p.created_at)}
+                  tags={<St tone={tone(p.status)}>{paymentStatusLabel(p.status)}</St>} data={{ "data-payment": p.status }} />
+              ))}
+            </Rows>
+          </>
+        )}
       </div>
 
-      {totalPages > 1 && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
-            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
-            <ChevronRight size={16}/>
-          </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-            <button key={p} onClick={() => setPage(p)} style={{
-              width:"34px",height:"34px",borderRadius: "50%",border:"1px solid",
-              borderColor: p === safePage ? "var(--brand)" : "var(--border)",
-              background: p === safePage ? "var(--brand)" : "transparent",
-              color: p === safePage ? "#FFFFFF" : "var(--text-3)",
-              fontSize:"13px",fontWeight:"600",cursor:"pointer",
-            }}>{p}</button>
-          ))}
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
-            <ChevronLeft size={16}/>
-          </button>
+      {rows && pages > 1 && (
+        <div className="pager">
+          <button type="button" style={ghostBtn} disabled={query.page <= 1 || busy} onClick={() => go({ page: query.page - 1 })} aria-label="העמוד הקודם"><ChevronRight size={18} /> הקודם</button>
+          <span>עמוד {query.page} מתוך {pages}</span>
+          <button type="button" style={ghostBtn} disabled={query.page >= pages || busy} onClick={() => go({ page: query.page + 1 })} aria-label="העמוד הבא">הבא <ChevronLeft size={18} /></button>
         </div>
       )}
     </div>

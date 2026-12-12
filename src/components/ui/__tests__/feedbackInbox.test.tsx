@@ -102,9 +102,10 @@ describe("the feedback inbox", () => {
   it("review #4: the views carry the exact counts from the DB; the list is what the server sent for that view", () => {
     const counts = { open: 412, new: 37, low: 58, words: 230, done: 990, all: 1402 };
     const h = html({ filter: "open", data: { ...DATA, view: "open", counts, rows: [row()] } });
-    expect(h).toMatch(/data-fb-filter="open"[^>]*>פתוחים \(412\)</);
-    expect(h).toMatch(/data-fb-filter="new"[^>]*>חדשים \(37\)</);
-    expect(h).toMatch(/data-fb-filter="all"[^>]*>הכל \(1402\)</);
+    // panel 66: the filters are pills, the count in its own little pill
+    expect(h).toMatch(/data-fb-filter="open"[^>]*>פתוחים<span class="n">412</);
+    expect(h).toMatch(/data-fb-filter="new"[^>]*>חדשים<span class="n">37</);
+    expect(h).toMatch(/data-fb-filter="all"[^>]*>הכל<span class="n">1,402</);
     expect(h).toMatch(/data-fb-new=""[\s\S]*?>37<\/div>/);
     // a view whose count did not load — no number, not "(0)"
     expect(html({ data: { ...DATA, counts: { ...DATA.counts, low: null } } })).toMatch(/data-fb-filter="low"[^>]*>דירוג נמוך</);
@@ -114,7 +115,7 @@ describe("the feedback inbox", () => {
     expect(loading).toContain("data-fb-list-loading");
     expect(loading).not.toContain("data-fb-item");
     const failed = html({ filter: "new", loading: false, loadError: "שגיאת רשת — המשוב לא נטען" });
-    expect(failed).toMatch(/data-fb-rows-error=""[^>]*>שגיאת רשת — המשוב לא נטען</);
+    expect(failed).toMatch(/data-fb-rows-error=""[^>]*><span>שגיאת רשת — המשוב לא נטען</);   // panel 66: a quiet line
     expect(failed).not.toContain("data-fb-item");
     expect(failed).not.toContain("data-fb-stale");
   });
@@ -140,7 +141,7 @@ describe("the feedback inbox", () => {
     expect(noNames).toContain(`href="/buildings/${B1}"`);
   });
   it("empty, filtered out, not loaded — three different things", () => {
-    expect(html({ data: { ...DATA, rows: [], summary: { days: 30, count: 0, avg: null, dist: [0, 0, 0, 0, 0], words: 0 }, counts: { open: 0, new: 0, low: 0, words: 0, done: 0, all: 0 } } })).toContain("עוד אין משוב.");
+    expect(html({ data: { ...DATA, rows: [], summary: { days: 30, count: 0, avg: null, dist: [0, 0, 0, 0, 0], words: 0 }, counts: { open: 0, new: 0, low: 0, words: 0, done: 0, all: 0 } } })).toContain("עוד אין משוב");
     expect(html({ filter: "new", data: { ...DATA, view: "new", rows: [] } })).toContain("אין משוב בסינון הזה.");
     const failed = html({ data: { ...DATA, rows: null, summary: null, counts: { open: null, new: null, low: null, words: null, done: null, all: null }, error: "המשוב לא נטען" } });
     expect(failed).toContain("המשוב לא נטען");

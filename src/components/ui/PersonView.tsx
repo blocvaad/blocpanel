@@ -2,12 +2,15 @@
 // דף אדם (bloc UI-R5c-1): מי זה, באילו בניינים (כולם — לא רק הראשי), באיזה תפקיד, התשלומים שלו (לפי המזהה,
 // לא לפי השם), מה נעשה איתו — והפעולות: אישור / דחייה, ועד, דירה וקומה, מעבר, הסרה, חסימה.
 // הפעולות נשלחות ל-bloc (/api/members); אחרי הצלחה — הודעה במילים, והדף נטען מחדש.
+// panel 66 (הבעלים 12/12: "מבנה חדש לגמרי"): הדופק הסגול הוא האדם (השם, מה הוא, כמה בניינים, כמה שילם וכמה פתוח); מתחת — פרטי
+// הקשר כשורות, הבניינים כבלוקים על קווים עם הפעולות, התשלומים כשורות, ו"מה נעשה" כציר זמן. בלי כרטיסים.
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown } from "@/components/icons";
+import { ArrowRight, Building2, Mail, ShieldAlert, ShieldCheck, Ban, Home, ArrowLeftRight, UserMinus, UserPlus, Check, X, Crown, Calendar, CreditCard } from "@/components/icons";
 import { ContactSquare } from "./contactGlyphs";
-import { Section, Banner, ghostBtn, Tag, postMember } from "./panelKit";
+import { Banner, ghostBtn, solidBtn, Tag, postMember } from "./panelKit";
+import { Pulse, Quiet, Row, Rows, Sec } from "./kit";
 import { RejectModal, RemoveModal, RoleModal, ApartmentModal, TransferModal, BlockModal, UnblockModal, type Who, type Where } from "./memberModals";
 import { ilDate, ilDateTime, ilTime } from "@/lib/committee";
 import { roleLabel, MEMBERSHIP_STATUS, personaLabel, paymentTotals, BLOC_ACTION_LABEL, blocActor, blockTag, isLegacyBlock, type PersonDetail } from "@/lib/people";
@@ -77,191 +80,190 @@ export default function PersonView({ detail, canAct, buildings, buildingsFailed 
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
 
   return (
-    <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "820px" }}>
-      <Link href="/tenants" style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px", fontSize: "14px", color: "var(--text-2)", textDecoration: "none", alignSelf: "flex-start" }}>
-        <ArrowRight size={16} /> חזרה לדיירים
+    <div dir="rtl" className="stack" style={{ gap: "22px", maxWidth: "860px" }}>
+      <Link href="/tenants" className="sec-link" style={{ alignSelf: "flex-start", minHeight: "40px", color: "var(--text-2)" }}>
+        <ArrowRight size={18} /> חזרה לדיירים
       </Link>
 
       {/* ── מי זה ── */}
-      <section className="card" style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "14px" }} data-person={p.id}>
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <div aria-hidden style={{ width: "52px", height: "52px", borderRadius: "50%", background: "var(--brand-soft)", border: "1px solid var(--brand-line)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: "20px", fontWeight: 800, color: "var(--blue)" }}>
-            {name.charAt(0)}
-          </div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <h1 style={{ fontSize: "22px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.02em" }}>{name}</h1>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "6px" }}>
-              {deleted && <Tag tone="muted">החשבון נמחק</Tag>}
-              {tag && <Tag tone="danger"><Ban size={13} /> {tag}</Tag>}
-              {persona && <Tag tone="info">{persona}</Tag>}
-              {p.totp_enabled && <Tag tone="ok"><ShieldCheck size={13} /> אימות דו-שלבי פעיל</Tag>}
-            </div>
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "14.5px", color: "var(--text)" }}>
-          {p.phone && (
-            <a href={canAct ? `tel:${p.phone}` : undefined} style={{ display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "36px", color: "var(--text)", textDecoration: "none" }}>
-              <ContactSquare kind="call" size={30} /><bdi dir="ltr">{p.phone}</bdi>
-            </a>
-          )}
-          {p.email && (
-            <a href={canAct ? `mailto:${p.email}` : undefined} style={{ display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "36px", color: "var(--text)", textDecoration: "none" }}>
-              <Mail size={15} color="var(--text-2)" /><bdi dir="ltr">{p.email}</bdi>
-            </a>
-          )}
-          <span style={{ color: "var(--text-2)" }}>נרשם/ה ב-{ilDate(p.created_at)}</span>
-        </div>
-
-        {blk && !legacyRow && (
-          <Banner tone="error">
-            <b>החשבון חסום.</b> נחסם ב-<bdi dir="ltr">{ilDate(blk.blocked_at)}</bdi> בשעה <bdi dir="ltr">{ilTime(blk.blocked_at)}</bdi>, על ידי <bdi dir="ltr">{blk.blocked_by}</bdi>. הסיבה: {blk.reason}
-          </Banner>
-        )}
-        {(legacyRow || (legacyStatus && !blk)) && (
-          <Banner tone="warn">
-            <b>החשבון חסום.</b> הוא נחסם בשיטה הישנה (לפני העדכון), שלא שמרה מתי, על ידי מי ולמה.
-            {legacyStatus ? " ביטול החסימה יחזיר אותו כממתין לאישור בבניין הראשי." : ""}
-          </Banner>
-        )}
-        {detail.blocksUnavailable && (
-          <Banner tone="info">חסימת חשבון תהיה זמינה אחרי שה-SQL של החבילה (172) ירוץ ב-bloc.</Banner>
-        )}
-
-        {canAct && !deleted && (
+      <Pulse kicker={persona ?? (live.some((m) => m.role === "admin") ? "ועד הבית" : "דייר")} title={name}
+        sub={`נרשם/ה ב-${ilDate(p.created_at)}${heads.length ? `. ראש הוועד ב${heads.join(", ")}` : ""}`}
+        visual={<span className="pulse-avatar" aria-hidden>{name.charAt(0)}</span>}
+        data={{ "data-person": p.id }}
+        facts={[
+          { label: live.length === 1 ? "בניין" : "בניינים", value: live.length.toLocaleString("he-IL") },
+          { label: "שולם", value: ils(totals.paid), data: { "data-person-paid": "" } },
+          { label: "פתוח לתשלום", value: ils(totals.debt), tone: totals.debt > 0 ? "alert" : undefined, data: { "data-person-debt": "" } },
+        ]}
+        actions={(deleted || tag || p.totp_enabled) ? (
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            {blocked ? (
-              <button type="button" onClick={() => setOpen({ kind: "unblock" })} style={ghostBtn} data-person-unblock="">
-                <ShieldCheck size={16} /> ביטול החסימה
-              </button>
-            ) : !detail.blocksUnavailable && (
-              <button type="button" onClick={() => setOpen({ kind: "block" })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-person-block="">
-                <ShieldAlert size={16} /> חסימת החשבון
-              </button>
-            )}
+            {deleted && <span className="pulse-chip">החשבון נמחק</span>}
+            {tag && <span className="pulse-chip alert"><Ban size={16} /> {tag}</span>}
+            {p.totp_enabled && <span className="pulse-chip"><ShieldCheck size={16} /> אימות דו-שלבי פעיל</span>}
           </div>
-        )}
-      </section>
+        ) : undefined} />
 
+      {blk && !legacyRow && (
+        <Banner tone="error">
+          <b>החשבון חסום.</b> נחסם ב-<bdi dir="ltr">{ilDate(blk.blocked_at)}</bdi> בשעה <bdi dir="ltr">{ilTime(blk.blocked_at)}</bdi>, על ידי <bdi dir="ltr">{blk.blocked_by}</bdi>. הסיבה: {blk.reason}
+        </Banner>
+      )}
+      {(legacyRow || (legacyStatus && !blk)) && (
+        <Banner tone="warn">
+          <b>החשבון חסום.</b> הוא נחסם בשיטה הישנה (לפני העדכון), שלא שמרה מתי, על ידי מי ולמה.
+          {legacyStatus ? " ביטול החסימה יחזיר אותו כממתין לאישור בבניין הראשי." : ""}
+        </Banner>
+      )}
+      {detail.blocksUnavailable && (
+        <Banner tone="info">חסימת חשבון תהיה זמינה אחרי שה-SQL של החבילה (172) ירוץ ב-bloc.</Banner>
+      )}
       {done && <Banner tone="ok">{done}</Banner>}
       {error && <Banner tone="error">{error}</Banner>}
       {detail.failed.length > 0 && (
         <Banner tone="warn">חלק מהנתונים לא נטענו: {detail.failed.join(", ")}. מה שמוצג נכון, אבל ייתכן שחסר.</Banner>
       )}
 
-      {/* ── בניינים ── */}
-      <Section title="בניינים" hint={live.length ? undefined : "לא חבר/ה באף בניין כרגע."}>
-        {live.map((m) => {
-          const w = where(m);
-          const st = MEMBERSHIP_STATUS[m.status] ?? MEMBERSHIP_STATUS.pending;
-          const head = m.role === "admin" && m.building?.founder_id === p.id;
-          const primary = p.building_id === m.building_id;
-          return (
-            <div key={m.id} className="card" style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "10px", background: "var(--surface)" }} data-membership={m.building_id}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", justifyContent: "space-between", flexWrap: "wrap" }}>
-                <div style={{ minWidth: 0 }}>
-                  <Link href={`/buildings/${m.building_id}`} style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "16px", fontWeight: 700, color: "var(--text)", textDecoration: "none", minHeight: "32px" }}>
-                    <Building2 size={16} color="var(--text-2)" />{w.name}
-                  </Link>
-                  <div style={{ fontSize: "14.5px", color: "var(--text-2)", marginTop: "2px", display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-                    {head && <Crown size={14} color="var(--yellow)" aria-hidden />}
-                    <span>
-                      {roleLabel({ role: m.role, userId: p.id, founderId: m.building?.founder_id ?? null, deputy: m.deputy })}
-                      {m.apartment ? `, דירה ${m.apartment}` : ""}{m.floor ? `, קומה ${m.floor}` : ""}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: "13.5px", color: "var(--text-2)", marginTop: "2px" }}>
-                    {m.status === "pending" ? `ביקש/ה להצטרף ב-${ilDate(m.created_at)}` : `חבר/ה מ-${ilDate(m.created_at)}`}{primary ? ". הבניין הראשי" : ""}
-                    {m.building?.is_archived ? ". הבניין בארכיון" : m.building?.is_active === false ? ". הבניין מושעה" : ""}
-                  </div>
-                </div>
-                <Tag tone={st.tone === "ok" ? "ok" : st.tone === "wait" ? "wait" : "muted"}>{st.label}</Tag>
-              </div>
+      {/* ── פרטי קשר ── */}
+      <Sec title="פרטי קשר">
+        <Rows>
+          {p.phone && (
+            <a href={canAct ? `tel:${p.phone}` : undefined} className="row" style={{ minHeight: "58px" }}>
+              <span className="row-lead"><ContactSquare kind="call" size={30} /></span>
+              <span className="row-main"><span className="row-title"><bdi dir="ltr">{p.phone}</bdi></span><span className="row-meta">טלפון</span></span>
+            </a>
+          )}
+          {p.email && (
+            <a href={canAct ? `mailto:${p.email}` : undefined} className="row" style={{ minHeight: "58px" }}>
+              <span className="row-lead"><Mail size={28} /></span>
+              <span className="row-main"><span className="row-title"><bdi dir="ltr">{p.email}</bdi></span><span className="row-meta">מייל</span></span>
+            </a>
+          )}
+          <Row lead={<Calendar size={28} />} title={ilDate(p.created_at)} meta="נרשם/ה ל-bloc" style={{ minHeight: "58px" }} />
+        </Rows>
+        {canAct && !deleted && (
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "14px" }}>
+            {blocked ? (
+              <button type="button" onClick={() => setOpen({ kind: "unblock" })} style={ghostBtn} data-person-unblock="">
+                <ShieldCheck size={18} /> ביטול החסימה
+              </button>
+            ) : !detail.blocksUnavailable && (
+              <button type="button" onClick={() => setOpen({ kind: "block" })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-person-block="">
+                <ShieldAlert size={18} /> חסימת החשבון
+              </button>
+            )}
+          </div>
+        )}
+      </Sec>
 
-              {canAct && !deleted && (
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  {m.status === "pending" ? (
-                    <>
-                      <button type="button" onClick={() => approve(m)} disabled={approving === m.id} style={{ ...ghostBtn, color: "var(--green)", borderColor: "var(--green-line)" }} data-membership-approve="">
-                        <Check size={16} /> {approving === m.id ? "מאשרים…" : "אישור"}
-                      </button>
-                      <button type="button" onClick={() => setOpen({ kind: "reject", m })} style={ghostBtn} data-membership-reject=""><X size={16} /> דחייה</button>
-                    </>
-                  ) : (
-                    <>
-                      {!persona && (m.role === "admin"
-                        ? !head && <button type="button" onClick={() => setOpen({ kind: "demote", m })} style={ghostBtn} data-membership-demote=""><UserMinus size={16} /> הסרה מהוועד</button>
-                        : <button type="button" onClick={() => setOpen({ kind: "promote", m })} style={ghostBtn} data-membership-promote=""><UserPlus size={16} /> מינוי לוועד</button>)}
-                      <button type="button" onClick={() => setOpen({ kind: "apartment", m })} style={ghostBtn} data-membership-apartment=""><Home size={16} /> דירה וקומה</button>
-                      <button type="button" onClick={() => setOpen({ kind: "transfer", m })} style={ghostBtn} data-membership-transfer=""><ArrowLeftRight size={16} /> מעבר לבניין אחר</button>
-                      <button type="button" onClick={() => setOpen({ kind: "remove", m })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-membership-remove=""><UserMinus size={16} /> הסרה מהבניין</button>
-                    </>
+      {/* ── בניינים ── */}
+      <Sec title="בניינים" count={live.length || null} hint={live.length ? undefined : "לא חבר/ה באף בניין כרגע."}>
+        {live.length > 0 && (
+          <ul className="items">
+            {live.map((m) => {
+              const w = where(m);
+              const st = MEMBERSHIP_STATUS[m.status] ?? MEMBERSHIP_STATUS.pending;
+              const head = m.role === "admin" && m.building?.founder_id === p.id;
+              const primary = p.building_id === m.building_id;
+              return (
+                <li key={m.id} className="item" data-membership={m.building_id}>
+                  <div className="item-head">
+                    <div style={{ display: "flex", gap: "12px", minWidth: 0 }}>
+                      <Building2 size={30} />
+                      <div style={{ minWidth: 0 }}>
+                        <Link href={`/buildings/${m.building_id}`} className="item-name">{w.name}</Link>
+                        <div className="item-sub" style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap", color: "var(--text-2)" }}>
+                          {head && <Crown size={16} aria-hidden />}
+                          <span>
+                            {roleLabel({ role: m.role, userId: p.id, founderId: m.building?.founder_id ?? null, deputy: m.deputy })}
+                            {m.apartment ? `, דירה ${m.apartment}` : ""}{m.floor ? `, קומה ${m.floor}` : ""}
+                          </span>
+                        </div>
+                        <div className="item-sub">
+                          {m.status === "pending" ? `ביקש/ה להצטרף ב-${ilDate(m.created_at)}` : `חבר/ה מ-${ilDate(m.created_at)}`}{primary ? ". הבניין הראשי" : ""}
+                          {m.building?.is_archived ? ". הבניין בארכיון" : m.building?.is_active === false ? ". הבניין מושעה" : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <Tag tone={st.tone === "ok" ? "ok" : st.tone === "wait" ? "wait" : "muted"}>{st.label}</Tag>
+                  </div>
+
+                  {canAct && !deleted && (
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      {m.status === "pending" ? (
+                        <>
+                          <button type="button" onClick={() => approve(m)} disabled={approving === m.id} style={{ ...solidBtn("var(--brand-grad)"), minHeight: "44px" }} data-membership-approve="">
+                            <Check size={18} /> {approving === m.id ? "מאשרים…" : "אישור"}
+                          </button>
+                          <button type="button" onClick={() => setOpen({ kind: "reject", m })} style={ghostBtn} data-membership-reject=""><X size={18} /> דחייה</button>
+                        </>
+                      ) : (
+                        <>
+                          {!persona && (m.role === "admin"
+                            ? !head && <button type="button" onClick={() => setOpen({ kind: "demote", m })} style={ghostBtn} data-membership-demote=""><UserMinus size={18} /> הסרה מהוועד</button>
+                            : <button type="button" onClick={() => setOpen({ kind: "promote", m })} style={ghostBtn} data-membership-promote=""><UserPlus size={18} /> מינוי לוועד</button>)}
+                          <button type="button" onClick={() => setOpen({ kind: "apartment", m })} style={ghostBtn} data-membership-apartment=""><Home size={18} /> דירה וקומה</button>
+                          <button type="button" onClick={() => setOpen({ kind: "transfer", m })} style={ghostBtn} data-membership-transfer=""><ArrowLeftRight size={18} /> מעבר לבניין אחר</button>
+                          <button type="button" onClick={() => setOpen({ kind: "remove", m })} style={{ ...ghostBtn, color: "var(--red)", borderColor: "var(--red-line)" }} data-membership-remove=""><UserMinus size={18} /> הסרה מהבניין</button>
+                        </>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-              {canAct && head && (
-                <p style={{ fontSize: "13.5px", color: "var(--text-2)" }}>
-                  ראש הוועד מוחלף ב<Link href={`/committee?building=${m.building_id}`} style={{ color: "var(--blue)" }}>מסך המשכיות ועד</Link>.
-                </p>
-              )}
-            </div>
-          );
-        })}
+                  {canAct && head && (
+                    <p style={{ fontSize: "13.5px", color: "var(--text-2)" }}>
+                      ראש הוועד מוחלף ב<Link href={`/committee?building=${m.building_id}`} style={{ color: "var(--brand)", fontWeight: 700 }}>מסך המשכיות ועד</Link>.
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {past.length > 0 && (
-          <div style={{ fontSize: "14px", color: "var(--text-2)", lineHeight: 1.8 }}>
+          <p style={{ fontSize: "14px", color: "var(--text-2)", lineHeight: 1.8, marginTop: "10px" }}>
             <b style={{ color: "var(--text)" }}>בניינים קודמים: </b>
             {past.map((m, i) => (
               <span key={m.id}>{i > 0 && ", "}{where(m).name} (עד {ilDate(m.removed_at ?? null)})</span>
             ))}
-          </div>
+          </p>
         )}
-      </Section>
+      </Sec>
 
       {/* ── תשלומים ── */}
-      <Section title="תשלומים" hint={detail.payments.length ? "בכל הבניינים, לפי החשבון (לא לפי השם)." : "אין תשלומים בחשבון הזה."}>
+      <Sec title="תשלומים" count={detail.payments.length || null} hint={detail.payments.length ? "בכל הבניינים, לפי החשבון (לא לפי השם)." : "אין תשלומים בחשבון הזה."}>
         {detail.payments.length > 0 && (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <div className="card" style={{ padding: "14px", background: "var(--surface)" }}>
-                <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>שולם</div>
-                <div style={{ fontSize: "24px", fontWeight: 800, color: "var(--text)" }} data-person-paid="">{ils(totals.paid)}</div>
-                <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>{totals.paidCount} תשלומים</div>
-              </div>
-              <div className="card" style={{ padding: "14px", background: "var(--surface)", borderColor: totals.debt > 0 ? "var(--red-line)" : "var(--border)" }}>
-                <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>פתוח לתשלום</div>
-                <div style={{ fontSize: "24px", fontWeight: 800, color: totals.debt > 0 ? "var(--red)" : "var(--text)" }} data-person-debt="">{ils(totals.debt)}</div>
-                <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>{totals.debtCount} חיובים</div>
-              </div>
+            <div className="ledger c2" style={{ marginBottom: "6px" }}>
+              <div className="lg"><span className="lg-label">שולם</span><span className="lg-num">{ils(totals.paid)}</span><span className="lg-sub">{totals.paidCount} תשלומים</span></div>
+              <div className="lg"><span className="lg-label">פתוח לתשלום</span><span className={totals.debt > 0 ? "lg-num red" : "lg-num"}>{ils(totals.debt)}</span><span className="lg-sub">{totals.debtCount} חיובים</span></div>
             </div>
             {detail.paymentsTruncated && <Banner tone="warn">יש יותר תשלומים ממה שנטען, ולכן הסכומים חלקיים.</Banner>}
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <Rows>
               {detail.payments.slice(0, 50).map((x) => (
-                <div key={x.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "16px", border: "1px solid var(--border)" }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "14.5px", color: "var(--text)", fontWeight: 600 }}>{(x.title ?? "").trim() || "תשלום"}</div>
-                    <div style={{ fontSize: "13.5px", color: "var(--text-2)" }}>
-                      {x.building_id ? detail.buildingNames[x.building_id] ?? "בניין" : "בניין"}, {ilDate(x.paid_at ?? x.created_at)}
-                    </div>
-                  </div>
-                  <div style={{ fontSize: "15px", fontWeight: 700, color: "var(--text)" }}>{ils(Number(x.amount) || 0)}</div>
-                  <Tag tone={x.status === "paid" ? "ok" : x.status === "pending" || x.status === "pending_approval" ? "wait" : "muted"}>{paymentStatusLabel(x.status)}</Tag>
-                </div>
+                <Row key={x.id} lead={<CreditCard size={26} />} title={(x.title ?? "").trim() || "תשלום"}
+                  meta={`${x.building_id ? detail.buildingNames[x.building_id] ?? "בניין" : "בניין"}, ${ilDate(x.paid_at ?? x.created_at)}`}
+                  value={ils(Number(x.amount) || 0)}
+                  tags={<Tag tone={x.status === "paid" ? "ok" : x.status === "pending" || x.status === "pending_approval" ? "wait" : "muted"}>{paymentStatusLabel(x.status)}</Tag>} />
               ))}
-            </div>
+            </Rows>
           </>
         )}
-      </Section>
+      </Sec>
 
       {/* ── מה נעשה ── */}
-      <Section title="מה נעשה" hint={activity.length ? undefined : "אין פעולות רשומות."}>
-        {activity.map((a) => (
-          <div key={a.id} style={{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap", fontSize: "14.5px", lineHeight: 1.6 }}>
-            <span style={{ color: "var(--text)", fontWeight: 600 }}>{a.label}</span>
-            <span style={{ color: "var(--text-2)" }}>
-              <bdi>{a.who}</bdi>{a.email ? <> (<bdi dir="ltr">{a.email}</bdi>)</> : null}, <bdi dir="ltr">{ilDateTime(a.at)}</bdi>
-            </span>
-          </div>
-        ))}
-      </Section>
+      <Sec title="מה נעשה" hint={activity.length ? undefined : "אין פעולות רשומות."}>
+        {activity.length > 0 && (
+          <ol className="timeline">
+            {activity.map((a) => (
+              <li key={a.id}>
+                <span style={{ color: "var(--text)", fontWeight: 700 }}>{a.label}</span>
+                <span style={{ color: "var(--text-2)" }}>
+                  <bdi>{a.who}</bdi>{a.email ? <> (<bdi dir="ltr">{a.email}</bdi>)</> : null}, <bdi dir="ltr">{ilDateTime(a.at)}</bdi>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Sec>
 
       {/* ── חלונות ── */}
       {open?.kind === "reject" && <RejectModal who={who} where={where(open.m)} onClose={() => setOpen(null)} onDone={() => finish(`הבקשה להצטרף ל${where(open.m).name} נדחתה.`)} />}

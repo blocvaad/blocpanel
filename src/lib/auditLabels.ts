@@ -161,6 +161,7 @@ export const AUDIT_LABELS: Record<string, { label: string; color: string; bg: st
   STAFF_NOTE_ADDED:      { label: "הערת צוות נוספה", color: "var(--brand)", bg: "var(--brand-soft)" },
   STAFF_NOTE_DELETED:    { label: "הערת צוות נמחקה", color: "var(--red)", bg: "var(--red-soft)" },
   LOGS_EXPORTED:         { label: "ייצוא יומן הפעולות", color: "var(--brand)", bg: "var(--brand-soft)" },
+  PAYMENTS_EXPORTED:     { label: "ייצוא תשלומי הדיירים", color: "var(--brand)", bg: "var(--brand-soft)" },
   SYSTEM_BANNER_CREATED: { label: "באנר מערכת פורסם", color: "var(--yellow)", bg: "var(--yellow-soft)" },
   SYSTEM_BANNER_ENDED:   { label: "באנר מערכת הסתיים", color: "var(--brand)", bg: "var(--brand-soft)" },
   SYSTEM_BANNER_FAILED:  { label: "באנר מערכת נכשל", color: "var(--red)", bg: "var(--red-soft)" },

@@ -12,7 +12,7 @@ import LiveSubscriptionDialog, { StopTaskFailedNotice, parseLiveConflict, type L
 import { stepUpFetch, actionErrorText } from "@/lib/stepUpClient";
 import { STEP_UP_WHAT } from "@/lib/blocActionsUi";
 
-export default function BuildingActions({ buildingId, buildingName }: { buildingId: string; buildingName: string }) {
+export default function BuildingActions({ buildingId, buildingName, onBrand = false }: { buildingId: string; buildingName: string; onBrand?: boolean }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,14 +61,21 @@ export default function BuildingActions({ buildingId, buildingName }: { building
     <div style={{ position: "relative" }}>
       {live && <LiveSubscriptionDialog owner="building" conflict={live.conflict} busy={live.busy} error={live.error} onConfirm={confirmLiveDialog} onCancel={() => setLive(null)} />}
       {open && <DeleteBuildingModal buildingName={buildingName} onConfirm={(reason) => void archive(reason)} onCancel={() => setOpen(false)} />}
-      <button onClick={() => setOpen(true)} disabled={loading} title="העברה לארכיון" aria-label={`העברת ${buildingName} לארכיון`} data-building-archive="" style={{
-        width: "44px", height: "44px", borderRadius: "50%", border: "1px solid var(--border)",
-        background: "transparent", color: "var(--text-2)",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        cursor: loading ? "not-allowed" : "pointer", opacity: loading ? .5 : 1,
-      }}>
-        <Archive size={17} />
-      </button>
+      {onBrand ? (
+        // panel 66: בדופק הסגול של דף הבניין — גלולה לבנה-שקופה עם מילים
+        <button type="button" className="pulse-btn" onClick={() => setOpen(true)} disabled={loading} aria-label={`העברת ${buildingName} לארכיון`} data-building-archive="">
+          <Archive size={20} /> לארכיון
+        </button>
+      ) : (
+        <button onClick={() => setOpen(true)} disabled={loading} title="העברה לארכיון" aria-label={`העברת ${buildingName} לארכיון`} data-building-archive="" style={{
+          width: "44px", height: "44px", borderRadius: "50%", border: "1px solid var(--border)",
+          background: "transparent", color: "var(--text-2)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          cursor: loading ? "not-allowed" : "pointer", opacity: loading ? .5 : 1,
+        }}>
+          <Archive size={20} />
+        </button>
+      )}
       {stopFailed && (
         <div style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, width: "300px", zIndex: 20 }}>
           <StopTaskFailedNotice onClose={() => { setStopFailed(false); router.push("/buildings"); router.refresh(); }} />

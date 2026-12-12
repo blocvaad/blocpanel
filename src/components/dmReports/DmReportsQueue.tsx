@@ -2,6 +2,7 @@
 // באיזה בניין, הסיבה, מתי, כמה הודעות (כמה אומתו) וכמה קבצים, והיעד לבדיקה (SLA לפי הסיבה). הסינון — בכתובת (מצב, סיבה, בניין,
 // אדם, סדר), כך שקישור מדף אחר ("כל הדיווחים על…") פותח בדיוק את הרשימה. כל דיווח נפתח בדף משלו — הפתיחה נרשמת, ולכן בלי
 // prefetch (רק לחיצה פותחת). התצוגה בלי hooks (נבדקת ומצולמת כמו שהיא); הנתונים — DmReportsQueueClient (מ-/api/, לא ב-HTML).
+import { Pulse } from "@/components/ui/kit";
 import Link from "next/link";
 import { Banner, Tag, ghostBtn } from "@/components/ui/panelKit";
 import { Initials, REASON_TONE, SLA_TONE } from "@/components/dmReports/kit";
@@ -46,11 +47,10 @@ function Row({ r, now }: { r: DmReportItem; now: number }) {
 }
 
 export function DmReportsQueueView({ data, filter, now, onRetry }: { data: DmQueueData | { state: "loading" }; filter: DmFilter; now: number; onRetry?: () => void }) {
+  // panel 66: הראש של המסך — דופק
   const head = (
-    <div>
-      <h1 style={{ fontSize: "22px", fontWeight: 800 }}>דיווחים על הודעות פרטיות</h1>
-      <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px", lineHeight: 1.6 }} data-dm-privacy="">{DM_PRIVACY_TEXT}</p>
-    </div>
+    <Pulse kicker="דיווחים על הודעות פרטיות" title="שיחות פרטיות שדיווחו עליהן"
+      sub={<span data-dm-privacy="">{DM_PRIVACY_TEXT}</span>} data={{ "data-dm-pulse": "" }} />
   );
   if (data.state === "missing") return <>{head}<Banner tone="warn">{DM_SQL_MISSING_TEXT}</Banner></>;
   const filtered = !!(filter.reason || filter.building || filter.person);

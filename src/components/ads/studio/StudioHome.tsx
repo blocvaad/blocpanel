@@ -6,6 +6,7 @@
 // אין שכפול שני. ריק / טוען / נכשל — שלושה מצבים שונים.
 // StudioHome — המצב והבקשות; StudioHomeView / CampaignCard / StudioHomeSkeleton — התצוגה (טהורה).
 // ADS-2ב1 (החלטה 390): תג "3 דיווחים חדשים" (לתור הדיווחים) בראש המסך, ו"הושהה בגלל דיווחים" (באדום) בכרטיס של קמפיין כזה.
+import { Pulse } from "@/components/ui/kit";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -125,15 +126,12 @@ export function ReportsBadge({ count }: { count: number | null | undefined }) {
 export function StudioHomeView(p: StudioHomeViewProps) {
   const header = (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.02em" }}>סטודיו הפרסום</h1>
-          <p style={{ fontSize: "13.5px", color: "var(--text-2)", marginTop: "2px" }}>קמפיינים, מודעות בשבעה פורמטים, וקהל — במקום אחד.</p>
-        </div>
-        {p.canManage && p.state === "ok" && (
-          <Link href="/ads/new" style={{ ...solidBtn("var(--blue)"), textDecoration: "none" }} data-studio-new=""><Plus size={17} />קמפיין חדש</Link>
-        )}
-      </div>
+      {/* panel 66: הראש של הסטודיו — דופק */}
+      <Pulse kicker="סטודיו הפרסום" title="הקמפיינים של bloc" sub="קמפיינים, מודעות בשבעה פורמטים, וקהל, במקום אחד."
+        data={{ "data-studio-pulse": "" }}
+        actions={p.canManage && p.state === "ok" ? (
+          <Link href="/ads/new" className="pulse-btn solid" data-studio-new=""><Plus size={17} />קמפיין חדש</Link>
+        ) : undefined} />
       <StudioNav active="campaigns" reports={p.reportsCount} />
       <ReportsBadge count={p.reportsCount} />
     </div>

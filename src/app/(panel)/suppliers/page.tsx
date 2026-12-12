@@ -1,8 +1,13 @@
 "use client";
 // ספקים ואימות — תור בקשות אימות, ודירוג ומחלוקות לכל ספק.
 // PANEL-PAY א2 (החלטות 368–369): אימות / דחייה / הסרת אימות רצים ב-bloc, עם קוד אישור (components/ui/SupplierVerifyCard).
+// panel 66 (הבעלים 12/12: "מבנה חדש לגמרי"): הדופק (כמה ממתינים לאימות, מאומתים ונדחו; לחיצה מסננת), סינון בגלולות וחיפוש.
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw } from "@/components/icons";
+import { BadgeCheck, RefreshCw } from "@/components/icons";
+import { Blank, Pulse, Quiet, Rows } from "@/components/ui/kit";
+import { Seg, SearchField, type SegItem } from "@/components/ui/kitClient";
+import { RowsSkeleton } from "@/components/ui/Skeleton";
+import { Banner } from "@/components/ui/panelKit";
 import { DisputesFailedNotice } from "@/components/ui/SupplierDisputes";
 import SupplierVerifyCard, { type Supplier } from "@/components/ui/SupplierVerifyCard";
 import StaffNotes from "@/components/ui/StaffNotes";
@@ -52,50 +57,48 @@ export default function SuppliersPage() {
     (!filter || s.verification_status === filter) &&
     (!q || `${s.business_name} ${s.category} ${s.phone}`.toLowerCase().includes(q.toLowerCase()))), [rows, filter, q, focusId]);
 
-  return (
-    <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: 800 }}>ספקים ואימות</h1>
-          {loadedOnce && <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>
-            {counts.pending ?? 0} ממתינים לאימות · {counts.verified ?? 0} מאומתים · {rows.length} סה״כ
-          </p>}
-        </div>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
-          <RefreshCw size={14} /> רענון
-        </button>
-      </div>
+  const SEG: SegItem<"" | Supplier["verification_status"]>[] = FILTERS.map((f) => ({ key: f.key, label: f.label, count: f.key ? counts[f.key] ?? null : rows.length }));
+  const v = (n: number | undefined) => (loadedOnce ? (n ?? 0).toLocaleString("he-IL") : "—");
+  const pending = counts.pending ?? 0;
 
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-        <div className="chips">
-          {FILTERS.map((f) => (
-            <button key={f.label} className={`chip${filter === f.key ? " active" : ""}`} onClick={() => setFilter(f.key)} style={{ fontSize: "13px", padding: "7px 14px" }}>
-              {f.label}{f.key && counts[f.key] ? ` (${counts[f.key]})` : ""}
-            </button>
-          ))}
-        </div>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש שם / תחום / טלפון"
-          style={{ flex: 1, minWidth: "160px", padding: "8px 12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" }} />
+  return (
+    <div dir="rtl" className="stack" style={{ gap: "18px" }}>
+      <Pulse kicker="ספקים ואימות, בכל הבניינים"
+        title={!loadedOnce ? "ספקים ואימות" : pending === 0 ? "אין ספקים שממתינים לאימות" : pending === 1 ? "ספק אחד ממתין לאימות" : `${pending.toLocaleString("he-IL")} ספקים ממתינים לאימות`}
+        sub="אימות, דחייה והסרת אימות רצים ב-bloc, עם קוד אישור."
+        data={{ "data-suppliers-pulse": "" }}
+        facts={[
+          { label: "ממתינים", value: v(counts.pending), tone: pending > 0 ? "alert" : undefined, onClick: () => setFilter("pending") },
+          { label: "מאומתים", value: v(counts.verified), onClick: () => setFilter("verified") },
+          { label: "נדחו", value: v(counts.rejected), onClick: () => setFilter("rejected") },
+          { label: "סה״כ", value: loadedOnce ? rows.length.toLocaleString("he-IL") : "—", onClick: () => setFilter("") },
+        ]}
+        actions={<button type="button" className="pulse-btn" onClick={load} disabled={loading}><RefreshCw size={17} /> {loading ? "טוען…" : "רענון"}</button>} />
+
+      <div className="toolbar">
+        <Seg items={SEG} value={filter} onChange={setFilter} label="סינון לפי אימות" />
+        <SearchField value={q} onChange={setQ} placeholder="חיפוש שם, תחום או טלפון" label="חיפוש ספק" />
       </div>
 
       {done && (
-        <div role="status" data-suppliers-done="" style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "16px", fontSize: "14px", lineHeight: 1.6, background: "var(--green-soft)", border: "1px solid var(--green-line)", color: "var(--text)" }}>
-          <span style={{ flex: 1 }}>{done}</span>
-          <button type="button" onClick={() => setDone(null)} aria-label="סגירה" style={{ background: "none", border: "none", color: "var(--text-2)", minWidth: "44px", minHeight: "44px" }}>סגירה</button>
+        <div data-suppliers-done="">
+          <Banner tone="ok" action={<button type="button" onClick={() => setDone(null)} className="sec-link">סגירה</button>}>{done}</Banner>
         </div>
       )}
-      {error && <div className="card" style={{ padding: "16px", color: "var(--red)" }}>{error}</div>}
+      {error && <Banner tone="error">{error}</Banner>}
       <DisputesFailedNotice failed={disputesFailed} />
-      {loading && <div className="card" style={{ padding: "24px", color: "var(--text-3)" }}>טוען…</div>}
-      {!loading && !error && shown.length === 0 && <div className="card" style={{ padding: "32px", textAlign: "center", color: "var(--text-3)" }}>אין ספקים ברשימה הזו</div>}
+      {loading && !loadedOnce && <RowsSkeleton rows={5} />}
+      {!loading && !error && shown.length === 0 && (
+        q ? <Rows><Quiet icon={null}>אין ספקים לחיפוש הזה.</Quiet></Rows>
+          : <Blank icon={<BadgeCheck size={44} />} title={filter === "pending" ? "אין ספקים שממתינים לאימות" : "אין ספקים ברשימה הזו"} />
+      )}
 
       {focusId && (
-        <button type="button" onClick={() => setFocusId(null)} data-suppliers-show-all=""
-          style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px" }}>
+        <button type="button" onClick={() => setFocusId(null)} data-suppliers-show-all="" className="chip active" style={{ alignSelf: "flex-start" }}>
           מוצג ספק אחד מהחיפוש. הצגת כל הספקים
         </button>
       )}
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         {shown.map((s) => (
           <div key={s.id} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             <SupplierVerifyCard s={s} canVerify={canVerify} onRefresh={load}

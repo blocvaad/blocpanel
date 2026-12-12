@@ -2,6 +2,7 @@
 // משלמים והחזרים — bloc PAY-HYP-2b (החלטות 1113–1114; הבעלים 07/12: "כמה כל אחד השתמש באופן אישי על קרדיטים מנוי וכו', ושידע
 // באופן אוטומטי לחשב כמה צריך להחזיר"). סופר-אדמין. כל מי ששילם ל-bloc במסוף של bloc ב-Hyp: שולם, נוצל, הוחזר, ומגיע עכשיו.
 // הכסף לא זז מכאן: מחזירים בפורטל של Hyp, ורושמים כאן (bloc בודק ומפעיל את מה שנבחר).
+import { Pulse } from "@/components/ui/kit";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { RefreshCw, ArrowRight } from "@/components/icons";
@@ -62,17 +63,12 @@ export default function PayersPage() {
 
   return (
     <div dir="rtl" style={{ padding: "20px", maxWidth: "900px", display: "grid", gap: "14px" }} data-payers-page="">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-        <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800 }}>משלמים והחזרים</h1>
-          <p style={{ fontSize: "13px", color: "var(--text-3)" }}>מי שילם ל-bloc ב-Hyp, כמה נוצל, וכמה מגיע אם מחזירים עכשיו</p>
-        </div>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <Link href="/billing" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px" }}><ArrowRight size={14} /> חיוב ומנויים</Link>
-          <button type="button" onClick={() => { void load(); if (open) void loadDetail(open); }} aria-label="רענון"
-            style={{ background: "none", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "6px" }}><RefreshCw size={14} /></button>
-        </div>
-      </div>
+      <Pulse kicker="משלמים והחזרים" title="מי שילם ל-bloc" sub="מי שילם ב-Hyp, כמה נוצל, וכמה מגיע אם מחזירים עכשיו."
+        data={{ "data-payers-pulse": "" }}
+        actions={<>
+          <Link href="/billing" className="pulse-btn"><ArrowRight size={17} /> חיוב ומנויים</Link>
+          <button type="button" className="pulse-btn" onClick={() => { void load(); if (open) void loadDetail(open); }} aria-label="רענון"><RefreshCw size={17} /> רענון</button>
+        </>} />
 
       {open ? (
         <div style={{ display: "grid", gap: "10px" }}>

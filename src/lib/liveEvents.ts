@@ -12,6 +12,10 @@ export interface LiveEvent {
   message: string;
   at: string;          // ISO
   href: string;
+  /** panel 66: אותו אירוע בחלקים (המשפט המלא נשאר ב-message): מה קרה, על מה, ובאיזה בניין. */
+  kind?: string;
+  detail?: string | null;
+  place?: string | null;
 }
 
 export interface LiveSources {
@@ -36,26 +40,31 @@ const URGENT = new Set(["high", "urgent", "critical", "דחוף"]);
 
 export function buildLiveEvents(src: LiveSources, names: Record<string, string> = {}): LiveEvent[] {
   const where = (b: string | null) => (b && names[b] ? ` · ${names[b]}` : "");
+  const place = (b: string | null) => (b && names[b] ? names[b] : null);
   const out: LiveEvent[] = [];
   for (const t of src.tenants) {
     if (!t.created_at) continue;
     out.push({ id: `tenant:${t.id}`, type: "new_tenant", at: t.created_at, href: "/tenants",
+      kind: "דייר חדש ממתין לאישור", detail: t.full_name?.trim() || "ללא שם", place: place(t.building_id),
       message: `דייר חדש ממתין לאישור: ${t.full_name?.trim() || "ללא שם"}${where(t.building_id)}` });
   }
   for (const t of src.tickets) {
     if (!t.created_at) continue;
     const urgent = URGENT.has(String(t.urgency ?? "").toLowerCase());
     out.push({ id: `ticket:${t.id}`, type: urgent ? "urgent_ticket" : "new_ticket", at: t.created_at, href: "/tickets",
+      kind: urgent ? "תקלה דחופה" : "תקלה חדשה", detail: t.title?.trim() || "ללא כותרת", place: place(t.building_id),
       message: `${urgent ? "תקלה דחופה" : "תקלה חדשה"}: ${t.title?.trim() || "ללא כותרת"}${where(t.building_id)}` });
   }
   for (const p of src.declined) {
     if (!p.failed_at) continue;
     out.push({ id: `declined:${p.id}:${p.failed_at}`, type: "declined_payment", at: p.failed_at, href: "/money",
+      kind: "סליקה נדחתה", detail: `₪${Number(p.amount ?? 0).toLocaleString("he-IL")}`, place: place(p.building_id),
       message: `סליקה נדחתה: ₪${Number(p.amount ?? 0).toLocaleString("he-IL")}${where(p.building_id)}` });
   }
   for (const w of src.webhookErrors) {
     if (!w.created_at) continue;
     out.push({ id: `webhook:${w.id}`, type: "webhook_error", at: w.created_at, href: "/money",
+      kind: w.event_type === "ip_blocked" ? "webhook תשלומים נחסם (IP לא מורשה)" : "webhook תשלומים נכשל או לבדיקה", detail: null, place: place(w.building_id),
       message: `${w.event_type === "ip_blocked" ? "webhook תשלומים נחסם (IP לא מורשה)" : "webhook תשלומים נכשל / לבדיקה"}${where(w.building_id)}` });
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));

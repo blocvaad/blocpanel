@@ -2,7 +2,12 @@
 // המשכיות ועד — בקשות "ראש הוועד לא יכול להמשיך", בניינים בהעברה, בניינים בסיכון.
 // הפעולות נשלחות ל-bloc (חתום) דרך /api/committee — הפאנל לא כותב ישירות ל-DB.
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, AlertTriangle, Clock, X, Mail, Users, Info, CheckCircle2, ShieldX, Calendar } from "@/components/icons";
+import { RefreshCw, AlertTriangle, Clock, X, Mail, Users, Info, CheckCircle2, ShieldX, Calendar, UserCheck, Building2 } from "@/components/icons";
+import { Blank, Pulse, Quiet, Rows, St } from "@/components/ui/kit";
+import { Seg, SearchField, type SegItem } from "@/components/ui/kitClient";
+import { RowsSkeleton } from "@/components/ui/Skeleton";
+// panel 66 (הבעלים 12/12: "מבנה חדש לגמרי"): הדופק (בקשות פתוחות, בהעברה, בסיכון; לחיצה עוברת ללשונית), הלשוניות כגלולות,
+// חיפוש, והבניינים בסיכון כשורות על קווים.
 import { ContactSquare } from "@/components/ui/contactGlyphs";
 import {
   countdown, ilDate, ilDateTime, extendOptions, RISK_LABEL, CANCEL_KIND_LABEL, EXEC_MODE_LABEL, REASON_LABEL,
@@ -71,43 +76,39 @@ export default function CommitteePage() {
     { key: "history", label: "היסטוריה (60 יום)" },
   ];
 
+  const SEG: SegItem<Tab>[] = TABS.map((t) => ({ key: t.key, label: t.label, count: t.n ?? null }));
+  const nPending = data?.pending?.length ?? 0;
   return (
-    <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
-        <div style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 800 }}>המשכיות ועד</h1>
-          <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>
-            ראש ועד שלא יכול להמשיך, ממלאי מקום, והעברת המנוי לוועד החדש
-          </p>
-        </div>
-        <button onClick={load} disabled={loading} style={ghostBtn}><RefreshCw size={14} /> רענון</button>
-      </div>
+    <div dir="rtl" className="stack" style={{ gap: "18px" }}>
+      <Pulse kicker="המשכיות ועד, בכל הבניינים"
+        title={!data ? "המשכיות ועד" : nPending === 0 ? "אין בקשות פתוחות להחלפת ועד" : nPending === 1 ? "בקשה פתוחה אחת להחלפת ועד" : `${nPending} בקשות פתוחות להחלפת ועד`}
+        sub="ראש ועד שלא יכול להמשיך, ממלאי מקום, והעברת המנוי לוועד החדש."
+        data={{ "data-committee-pulse": "" }}
+        facts={data?.available ? [
+          { label: "בקשות פתוחות", value: nPending.toLocaleString("he-IL"), tone: nPending > 0 ? "alert" : undefined, onClick: () => setTab("pending") },
+          { label: "בהעברה", value: (data.handovers?.length ?? 0).toLocaleString("he-IL"), onClick: () => setTab("handover") },
+          { label: "בסיכון", value: riskCount.toLocaleString("he-IL"), tone: riskCount > 0 ? "alert" : undefined, onClick: () => setTab("risk") },
+        ] : undefined}
+        actions={<button type="button" className="pulse-btn" onClick={load} disabled={loading}><RefreshCw size={17} /> {loading ? "טוען…" : "רענון"}</button>} />
 
       {data && !data.available && (
-        <Notice tone="yellow">מיגרציה 133 (המשכיות ועד) עוד לא רצה ב-bloc — אין מה להציג.</Notice>
+        <Notice tone="yellow">מיגרציה 133 (המשכיות ועד) עוד לא רצה ב-bloc, ולכן אין מה להציג.</Notice>
       )}
       {data?.available && data.canManage && !data.configured && (
         <Notice tone="yellow">
           הצפייה עובדת, אבל הפעולות לא זמינות: ב-Vercel של הפאנל חסרים <code>BLOC_APP_URL</code> ו/או <code>PANEL_ACTION_SECRET</code> (אותו ערך כמו ב-bloc).
         </Notice>
       )}
-      {error && <div className="card" style={{ padding: "16px", color: "var(--red)" }}>{error}</div>}
+      {error && <Rows><Quiet bad>{error}</Quiet></Rows>}
 
       {data?.available && (
         <>
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-            <div className="chips">
-              {TABS.map((t) => (
-                <button key={t.key} className={`chip${tab === t.key ? " active" : ""}`} onClick={() => setTab(t.key)} style={{ fontSize: "13px", padding: "7px 14px" }}>
-                  {t.label}{t.n ? ` (${t.n})` : ""}{t.hot && tab !== t.key ? " •" : ""}
-                </button>
-              ))}
-            </div>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש בניין"
-              style={{ flex: 1, minWidth: "140px", ...input }} />
+          <div className="toolbar">
+            <Seg items={SEG} value={tab} onChange={setTab} label="מה להציג" />
+            <SearchField value={q} onChange={setQ} placeholder="חיפוש בניין" label="חיפוש בניין" />
           </div>
 
-          {loading && <div className="card" style={{ padding: "24px", color: "var(--text-3)" }}>טוען…</div>}
+          {loading && <RowsSkeleton rows={4} />}
 
           {!loading && tab === "pending" && (
             pending.length === 0 ? <Empty text="אין בקשות פתוחות" /> :
@@ -119,13 +120,13 @@ export default function CommitteePage() {
           )}
           {!loading && tab === "risk" && (
             <>
-              <div className="card" style={{ padding: "12px 16px", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.6 }}>
+              <div style={{ fontSize: "14px", color: "var(--text-2)", lineHeight: 1.65 }}>
                 <b>{data.risk?.counts.orphan ?? 0}</b> בניינים בלי ועד פעיל · <b>{data.risk?.counts.single_no_deputy ?? 0}</b> עם ועד יחיד בלי ממלא מקום
                 {" "}(מתוך {data.risk?.counts.buildings ?? 0}). בבניינים האלה, אם ראש הוועד ייעלם — אף אחד בבניין לא יוכל לבקש החלפה, והפנייה תגיע אלינו.
                 {data.risk?.partial && <span style={{ color: "var(--yellow)" }}> · הרשימה חלקית (תקרת קריאה).</span>}
               </div>
               {risk.length === 0 ? <Empty text="אין בניינים בסיכון" /> :
-                <List>{risk.map((r) => <RiskRow key={r.id} r={r} onOpen={() => setOpen(r.id)} />)}</List>}
+                <Rows>{risk.map((r) => <RiskRow key={r.id} r={r} onOpen={() => setOpen(r.id)} />)}</Rows>}
             </>
           )}
           {!loading && tab === "history" && (
@@ -248,14 +249,13 @@ function HandoverCard({ h, canManage, onOpen, onDone }: { h: Handover; canManage
 
 function RiskRow({ r, onOpen }: { r: Risk; onOpen: () => void }) {
   return (
-    <button onClick={onOpen} className="card" style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", textAlign: "right", cursor: "pointer", color: "var(--text)", width: "100%" }}>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: "14px", fontWeight: 700 }}>{r.name}</div>
-        <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "2px" }}>
-          {r.head ? `ראש ועד: ${r.head.name}` : "אין ראש ועד"} · {r.members} חברים פעילים
-        </div>
-      </div>
-      <span className={`badge ${r.level === "orphan" ? "badge-red" : "badge-yellow"}`} style={{ flexShrink: 0 }}>{RISK_LABEL[r.level]}</span>
+    <button type="button" onClick={onOpen} className="row">
+      <span className="row-lead"><Building2 size={28} /></span>
+      <span className="row-main">
+        <span className="row-title">{r.name}</span>
+        <span className="row-meta">{r.head ? `ראש ועד: ${r.head.name}` : "אין ראש ועד"}, {r.members} חברים פעילים</span>
+      </span>
+      <span className="row-end"><St tone={r.level === "orphan" ? "danger" : "wait"}>{RISK_LABEL[r.level]}</St></span>
     </button>
   );
 }
@@ -467,8 +467,8 @@ const SUB_LABEL: Record<string, string> = {
   cancelled: "בוטל", canceled: "בוטל", expired: "פג", none: "ללא",
 };
 
-const List = ({ children }: { children: React.ReactNode }) => <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>{children}</div>;
-const Empty = ({ text }: { text: string }) => <div className="card" style={{ padding: "32px", textAlign: "center", color: "var(--text-3)" }}>{text}</div>;
+const List = ({ children }: { children: React.ReactNode }) => <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>{children}</div>;
+const Empty = ({ text }: { text: string }) => <Blank icon={<UserCheck size={44} />} title={text} />;
 
 const input: React.CSSProperties = { width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13px" };
 const lbl: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", color: "var(--text-3)" };

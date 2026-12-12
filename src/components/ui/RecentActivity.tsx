@@ -1,49 +1,27 @@
-"use client";
+// panel 66: הפעילות האחרונה בסקירה: שורה לכל פעולה (מה נעשה, מי, ומתי), על קווים דקים. בלי רכיב לקוח.
 import { AUDIT_LABELS as AL } from "@/lib/auditLabels";
+import { History } from "@/components/icons";
+import { Quiet, Row, Rows, ago } from "./kit";
 
-function ago(d: string) {
-  const s = (Date.now() - new Date(d).getTime()) / 1000;
-  if (s < 60) return "עכשיו";
-  if (s < 3600) return `לפני ${Math.floor(s/60)}ד׳`;
-  if (s < 86400) return `לפני ${Math.floor(s/3600)}ש׳`;
-  return `לפני ${Math.floor(s/86400)}י׳`;
+/** הגוון של הפעולה (מהיומן) כנקודה: אישור ירוק, מחיקה / חסימה אדום, השעיה צהוב, השאר סגול. */
+export function toneOf(color: string | undefined): "ok" | "danger" | "wait" | "info" {
+  if (!color) return "info";
+  if (color.includes("green")) return "ok";
+  if (color.includes("red")) return "danger";
+  if (color.includes("orange") || color.includes("yellow")) return "wait";
+  return "info";
 }
 
 interface Log { id:string; action:string; admin_email:string|null; entity_type:string|null; created_at:string; }
 
-export default function RecentActivity({ logs }: { logs: Log[] }) {
-  if (logs.length === 0) {
-    return (
-      <div className="card" style={{ padding: "32px", textAlign: "center", color: "var(--text-3)" }}>
-        אין פעילות עדיין
-      </div>
-    );
-  }
+export default function RecentActivity({ logs, now }: { logs: Log[]; now?: number }) {
+  if (logs.length === 0) return <Rows><Quiet icon={<History size={20} />}>אין פעילות עדיין</Quiet></Rows>;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-      {logs.map(log => {
-        const meta = AL[log.action];
-        return (
-          <div key={log.id} className="card" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: "14px" }}>
-            <div style={{
-              padding: "6px 12px", borderRadius: "10px", flexShrink: 0,
-              background: meta?.bg ?? "var(--surface)",
-              color: meta?.color ?? "var(--text-3)",
-              fontSize: "13px", fontWeight: "600",
-            }}>
-              {meta?.label ?? log.action}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "13px", color: "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {log.admin_email ?? "system"}
-              </div>
-            </div>
-            <span style={{ fontSize: "12px", color: "var(--text-3)", flexShrink: 0, fontFamily: "var(--mono)" }}>
-              {ago(log.created_at)}
-            </span>
-          </div>
-        );
-      })}
-    </div>
+    <Rows data={{ "data-recent-activity": logs.length }}>
+      {logs.map(log => (
+        <Row key={log.id} lead={<span className={`dot ${toneOf(AL[log.action]?.color)}`} />} title={AL[log.action]?.label ?? log.action} meta={log.admin_email ?? "המערכת"}
+          time={ago(log.created_at, now)} data={{ "data-activity": log.action }} />
+      ))}
+    </Rows>
   );
 }

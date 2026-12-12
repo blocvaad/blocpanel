@@ -5,14 +5,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { PanelAdmin } from "@/lib/auth";
+// panel 66: לכל קטגוריה האייקון האישי שלה בסגנון של bloc (navIcons). ICONS (לפי השם ב-nav.ts) נשאר רק כגיבוי, מאותו סט:
+// אין יותר סט שני של אייקונים בדפדפן (הסט הדו-גוני של panel 65 יצא).
 import {
   LayoutDashboard, Building2, Users, CreditCard, Wrench,
-  ScrollText, Settings, BarChart3, X, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
+  ScrollText, Settings, BarChart3, Send, Search, Archive, TrendingDown, ShieldCheck, Radio, Briefcase, Wallet,
   BadgeCheck, ShieldAlert, UserCheck, Megaphone, Landmark, Flag, MessageCircle, LayoutTemplate, Activity, FileText, Sparkles, Star, Film, Receipt,
+  X,
 } from "@/components/icons";
 import { activeHref, badgeCount, navFor, type NavCounts } from "@/lib/nav";
 import { ROLE_LABELS } from "@/lib/permissions";
 import LogoutButton from "./LogoutButton";
+import { NAV_ICON } from "./navIcons";
 
 export const ICONS: Record<string, typeof LayoutDashboard> = {
   LayoutDashboard, Building2, Users, CreditCard, Wrench, ScrollText, Settings, BarChart3, Send, Search,
@@ -35,8 +39,11 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
     return () => { alive = false; };
   }, [pathname]);
 
+  // panel 66: גם בלי רשת (הבקשה נכשלת) — עוברים למסך הכניסה, לא נתקעים בפנים.
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch { /* בלי רשת: העוגייה תפוג בשרת; מסך הכניסה בכל מקרה */ }
     window.location.href = "/login";
   }
 
@@ -79,7 +86,8 @@ export default function Sidebar({ admin, isOpen, onClose }: Props) {
           <div key={group.title} style={{ marginBottom: "6px" }}>
             <div className="nav-group-title">{group.title}</div>
             {group.items.map(({ href, label, icon, badge }) => {
-              const Icon = ICONS[icon] ?? LayoutDashboard;
+              // panel 66: האייקון של bloc לכל קטגוריה (navIcons); ICONS נשאר לגלולות של הסקירה
+              const Icon = NAV_ICON[href] ?? ICONS[icon] ?? LayoutDashboard;
               const active = href === activeNav;
               const n = badgeCount(badge, counts);
               return (

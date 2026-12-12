@@ -6,6 +6,7 @@
 // בלי מי דיווח); כיבוי לבניין עם סיבה (גובר על הוועד). נכשל / ריק / חסר SQL: מצבים שונים. StoriesQueue: המצב והבקשה;
 // StoriesQueueView: התצוגה (טהורה, לבדיקות ולצילומים).
 // MOD-1 (MG-S1211): סינון לפי סיבה / בניין / גיל, סדר ("הישנים קודם" טוען את הישנים), ויעד לבדיקה (SLA) לכל פריט — בכתובת.
+import { Pulse } from "@/components/ui/kit";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -127,11 +128,10 @@ export function StoriesQueueView(p: StoriesQueueViewProps) {
   const { data } = p;
   const filter = p.filter ?? STORY_FILTER_DEFAULT;
   const now = p.now ?? Date.now();
+  // panel 66: הראש של המסך — דופק (הכותרת של המסך בסרגל העליון)
   const head = (
-    <div>
-      <h1 style={{ fontSize: "22px", fontWeight: 800 }}>סטורי - מיתון</h1>
-      <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px" }} data-story-state="">{data.state === "ok" ? storiesStateLine(data.platform) : ""} {STORIES_PRIVACY_TEXT}</p>
-    </div>
+    <Pulse kicker="סטורי - מיתון" title="מה שדיירים דיווחו בסטורי"
+      sub={<span data-story-state="">{data.state === "ok" ? storiesStateLine(data.platform) : ""} {STORIES_PRIVACY_TEXT}</span>} data={{ "data-stories-pulse": "" }} />
   );
   if (data.state === "missing") return <>{head}<Banner tone="warn">{STORIES_SQL_MISSING_TEXT}</Banner></>;
   if (data.state === "error") {

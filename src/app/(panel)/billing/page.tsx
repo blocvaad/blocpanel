@@ -1,6 +1,7 @@
 "use client";
 // חיוב ומנויים — מבט סופר-אדמין על חיוב הפלטפורמה (בניינים → bloc).
 // קריאה בלבד. אין "סמן כשולם": תשלום מאושר רק ע"י PayPlus דרך ה-webhook.
+import { Pulse } from "@/components/ui/kit";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, AlertTriangle, CheckCircle2 } from "@/components/icons";
@@ -84,14 +85,12 @@ export default function BillingPage() {
 
   return (
     <div dir="rtl" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <h1 style={{ fontSize: "22px", fontWeight: 800 }}>חיוב ומנויים</h1>
-        {/* bloc PAY-HYP-2b (1113–1114): מי שילם ל-bloc ב-Hyp, כמה נוצל וכמה מגיע — ורישום החזר */}
-        <Link href="/billing/payers" data-billing-payers-link="" style={{ marginInlineStart: "auto", marginInlineEnd: "8px", fontSize: "13px", fontWeight: 700 }}>משלמים והחזרים</Link>
-        <button onClick={load} disabled={loading} style={{ display: "flex", gap: "6px", alignItems: "center", border: "1px solid var(--border)", borderRadius: "var(--pill)", padding: "8px 12px", background: "transparent", color: "var(--text)", cursor: "pointer" }}>
-          <RefreshCw size={14}/> רענון
-        </button>
-      </div>
+      <Pulse kicker="חיוב ומנויים" title="המנויים של הבניינים ל-bloc" sub="מי משלם, מה נכשל ומה מחכה לטיפול. ההכנסה של bloc, לא כסף של בניינים."
+        data={{ "data-billing-pulse": "" }}
+        actions={<>
+          <Link href="/billing/payers" data-billing-payers-link="" className="pulse-btn">משלמים והחזרים</Link>
+          <button type="button" className="pulse-btn" onClick={load} disabled={loading}><RefreshCw size={17}/> {loading ? "טוען…" : "רענון"}</button>
+        </>} />
 
       <div style={card}>
         <div style={h2}>מצב תשלומים</div>

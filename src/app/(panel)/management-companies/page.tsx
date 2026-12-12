@@ -8,7 +8,10 @@
 // bloc ENTRY-2 (שלב 11, החלטות 1282, 1287): בכרטיס של בקשה — המסמכים, והאישור נפתח רק כשכל מה שחובה אושר; סופר-אדמין יכול לאשר
 // בחריגה (החלון שואל "בטוח?", סיבה, וקוד במייל).
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Check, X, AlertTriangle, Clock, RefreshCw } from "@/components/icons";
+import { Briefcase, RefreshCw } from "@/components/icons";
+import { Blank, Pulse } from "@/components/ui/kit";
+import { Seg, SearchField, Updated, type SegItem } from "@/components/ui/kitClient";
+import { RowsSkeleton } from "@/components/ui/Skeleton";
 import CompanyCard from "@/components/ui/CompanyCard";
 import CompanyDecisionModal, { type DecisionDone } from "@/components/ui/CompanyDecisionModal";
 import LinkRequestsPanel from "@/components/ui/LinkRequestsPanel";
@@ -18,19 +21,12 @@ import { verifyDoneText } from "@/components/ui/CompanyVerification";
 import { verifyStatus } from "@/lib/companyTrust";
 import { Banner } from "@/components/ui/panelKit";
 import { StopTaskFailedNotice, stopTaskNote } from "@/components/ui/LiveSubscriptionDialog";
-import { STATUS_LABEL, deliveredAll, doneText, sortCompanies, type Company, type CompanyAction, type CompanyStatus } from "@/lib/companies";
+import { STATUS_LABEL, deliveredAll, doneText, matchCompany, sortCompanies, type Company, type CompanyAction, type CompanyStatus } from "@/lib/companies";
 
 type Filter = "all" | CompanyStatus | "unverified";
 
 /** פעילה, ו-294 רץ (השדות קיימים), והאימות לא בתוקף. */
 const unverified = (c: Company) => c.status === "active" && "verified_at" in c && verifyStatus(c) !== "verified";
-
-const STATUS_CARD: { key: CompanyStatus; color: string; Icon: typeof Clock }[] = [
-  { key: "pending_approval", color: "var(--yellow)", Icon: Clock },
-  { key: "active",           color: "var(--green)", Icon: Check },
-  { key: "rejected",         color: "var(--red)", Icon: X },
-  { key: "suspended",        color: "var(--text-3)", Icon: AlertTriangle },
-];
 
 export default function ManagementCompaniesPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -47,6 +43,8 @@ export default function ManagementCompaniesPage() {
   const [done,      setDone]      = useState<{ text: string; warn: boolean } | null>(null);
   const [stopFailed, setStopFailed] = useState(false);
   const [stopNote,   setStopNote]   = useState<string | null>(null);
+  const [q,          setQ]          = useState("");
+  const [at,         setAt]         = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setLoadError("");
@@ -58,6 +56,7 @@ export default function ManagementCompaniesPage() {
       setCanGrant(!!d.canGrant);
       setCanDecide(!!d.canDecide);
       setCanNotes(!!d.canNotes);
+      setAt(Date.now());
     } catch {
       setLoadError("אין חיבור לשרת. בדקו את החיבור ונסו שוב.");
     } finally {
@@ -74,16 +73,18 @@ export default function ManagementCompaniesPage() {
   const count = (s: CompanyStatus) => companies.filter((c) => c.status === s).length;
   const pendingCount = count("pending_approval");
   const unverifiedCount = companies.filter(unverified).length;
-  const filtered = sortCompanies(filter === "all" ? companies : filter === "unverified" ? companies.filter(unverified) : companies.filter((c) => c.status === filter));
+  const filtered = sortCompanies((filter === "all" ? companies : filter === "unverified" ? companies.filter(unverified) : companies.filter((c) => c.status === filter))
+    .filter((c) => matchCompany(c, q)));
 
-  const FILTERS: { key: Filter; label: string }[] = [
-    { key: "pending_approval", label: `ממתינות (${pendingCount})` },
-    { key: "active",           label: "פעילות" },
-    ...(unverifiedCount > 0 ? [{ key: "unverified" as const, label: `לא מאומתות (${unverifiedCount})` }] : []),
-    { key: "suspended",        label: "מושעות" },
-    { key: "rejected",         label: "נדחו" },
-    { key: "all",              label: "הכל" },
+  const FILTERS: SegItem<Filter>[] = [
+    { key: "pending_approval", label: "ממתינות", count: pendingCount, data: { "data-filter": "pending_approval" } },
+    { key: "active",           label: "פעילות", count: count("active"), data: { "data-filter": "active" } },
+    ...(unverifiedCount > 0 ? [{ key: "unverified" as const, label: "לא מאומתות", count: unverifiedCount, data: { "data-filter": "unverified" } }] : []),
+    { key: "suspended",        label: "מושעות", count: count("suspended"), data: { "data-filter": "suspended" } },
+    { key: "rejected",         label: "נדחו", count: count("rejected"), data: { "data-filter": "rejected" } },
+    { key: "all",              label: "הכל", count: companies.length, data: { "data-filter": "all" } },
   ];
+  const active = count("active");
 
   const onDone = (d: DecisionDone) => {
     setDeciding(null);
@@ -94,70 +95,53 @@ export default function ManagementCompaniesPage() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>חברות ניהול</h1>
-          <p style={{ fontSize: "13.5px", color: "var(--text-3)", marginTop: "3px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
-            <span>{companies.length} חברות</span>
-            {pendingCount > 0 && <span style={{ color: "var(--yellow)", fontWeight: 600 }} data-pending-count="">{pendingCount} ממתינות לאישור</span>}
-          </p>
-        </div>
-        <button onClick={load} style={{ display: "flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text-2)", fontSize: "13.5px", cursor: "pointer" }}>
-          <RefreshCw size={14} strokeWidth={1.7} /> רענון
-        </button>
-      </div>
+    <div className="stack" style={{ gap: "22px" }}>
+      {/* panel 66: הדופק: מה מחכה (בקשות) או כמה פעילות; ארבעת המצבים כעובדות שמסננות את הרשימה */}
+      <Pulse kicker="חברות ניהול"
+        title={pendingCount > 0 ? (pendingCount === 1 ? "בקשה אחת ממתינה לאישור" : `${pendingCount} בקשות ממתינות לאישור`) : active === 1 ? "חברה פעילה אחת" : `${active} חברות פעילות`}
+        sub={loading && companies.length === 0 ? "טוען…" : `${companies.length} חברות${unverifiedCount ? `, ${unverifiedCount} פעילות בלי אימות בתוקף` : ""}`}
+        facts={[
+          { value: pendingCount, label: "ממתינות", onClick: () => setFilter("pending_approval"), tone: pendingCount > 0 ? "alert" : undefined, data: { "data-status-card": "pending_approval" } },
+          { value: active, label: "פעילות", onClick: () => setFilter("active"), data: { "data-status-card": "active" } },
+          { value: count("suspended"), label: "מושעות", onClick: () => setFilter("suspended"), data: { "data-status-card": "suspended" } },
+          { value: count("rejected"), label: "נדחו", onClick: () => setFilter("rejected"), data: { "data-status-card": "rejected" } },
+        ]}
+        actions={<>
+          <button type="button" className="pulse-btn" onClick={load} disabled={loading} data-companies-refresh=""><RefreshCw size={17} /> רענון</button>
+          <span style={{ alignSelf: "center", fontSize: "13px", color: "rgba(255,255,255,.82)" }}><Updated at={at} /></span>
+        </>}
+        data={{ "data-pending-count": pendingCount }} />
 
       {stopFailed && <StopTaskFailedNotice onClose={() => setStopFailed(false)} />}
       {done && <Banner tone={done.warn ? "warn" : "ok"}>{done.text}</Banner>}
       {done && stopNote && <Banner tone="info">{stopNote}</Banner>}
       {loadError && <Banner tone="error">{loadError}</Banner>}
 
+      <section className="sec" aria-label="הרשימה">
+        <div className="toolbar" style={{ marginBottom: "6px" }}>
+          {companies.length > 4 && <SearchField value={q} onChange={setQ} placeholder="חיפוש בשם, בבעלים, בטלפון או במייל" label="חיפוש חברה" />}
+          <Seg label="סינון החברות" items={FILTERS} value={filter} onChange={setFilter} />
+        </div>
+        {loading && companies.length === 0 ? (
+          <RowsSkeleton rows={4} />
+        ) : filtered.length === 0 ? (
+          <Blank icon={<Briefcase size={34} />} data={{ "data-companies-empty": filter }}>
+            {q ? "לא נמצאה חברה שמתאימה לחיפוש." : filter === "pending_approval" ? "אין בקשות שממתינות לאישור." : filter === "unverified" ? "כל החברות הפעילות מאומתות." : "אין חברות במצב הזה."}
+          </Blank>
+        ) : (
+          <div className="rows" data-companies-list={filtered.length}>
+            {filtered.map((c) => (
+              <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load} canNotes={canNotes} defaultOpen={focusId === c.id}
+                onDecide={(company, action, exception) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action, exception }); }}
+                onVerify={(company) => { setDone(null); setStopFailed(false); setStopNote(null); setVerifying(company); }} />
+            ))}
+          </div>
+        )}
+      </section>
+
       <CompanyInvitesPanel />
 
       <LinkRequestsPanel />
-
-      {/* Summary cards */}
-      <div className="stat-grid">
-        {STATUS_CARD.map(({ key, color, Icon }) => (
-          <button key={key} type="button" onClick={() => setFilter(key)} className="card" data-status-card={key}
-            style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: "6px", textAlign: "right", cursor: "pointer", borderColor: filter === key ? color : undefined }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <Icon size={14} color={color} strokeWidth={2} />
-              <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-3)" }}>{STATUS_LABEL[key]}</span>
-            </span>
-            <span style={{ fontSize: "26px", fontWeight: 800, color, lineHeight: 1 }}>{count(key)}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Filter tabs */}
-      <div className="chips" style={{ gap: "6px" }}>
-        {FILTERS.map((f) => (
-          <button key={f.key} onClick={() => setFilter(f.key)} className={`chip${filter === f.key ? " active" : ""}`} style={{ minHeight: "44px" }} data-filter={f.key}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Company list */}
-      {loading && companies.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "60px", color: "var(--text-3)", fontSize: "14px" }}>טוען...</div>
-      ) : filtered.length === 0 ? (
-        <div className="card" style={{ padding: "48px 20px", textAlign: "center" }}>
-          <Building2 size={32} color="var(--text-3)" strokeWidth={1.3} style={{ margin: "0 auto 12px" }} />
-          <p style={{ fontSize: "14px", color: "var(--text-3)" }}>{filter === "pending_approval" ? "אין בקשות שממתינות לאישור." : filter === "unverified" ? "כל החברות הפעילות מאומתות." : "אין חברות להצגה."}</p>
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {filtered.map((c) => (
-            <CompanyCard key={c.id} c={c} canGrant={canGrant} canDecide={canDecide} onAction={load} canNotes={canNotes} defaultOpen={focusId === c.id}
-              onDecide={(company, action, exception) => { setDone(null); setStopFailed(false); setStopNote(null); setDeciding({ c: company, action, exception }); }}
-              onVerify={(company) => { setDone(null); setStopFailed(false); setStopNote(null); setVerifying(company); }} />
-          ))}
-        </div>
-      )}
 
       {verifying && (
         <CompanyVerifyModal company={verifying} onClose={() => setVerifying(null)}

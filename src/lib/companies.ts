@@ -304,3 +304,10 @@ export function companyHistory(bloc: readonly BlocAuditRow[], panel: readonly Pa
   })).filter((p) => !fromBloc.some((b) => b.label === p.label && Math.abs(Date.parse(b.at) - Date.parse(p.at)) <= SAME_DECISION_MS));
   return [...fromBloc, ...fromPanel].sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)).slice(0, max);
 }
+
+/** panel 66: חיפוש בשם החברה, בשם הבעלים, בטלפון, במייל ובקוד ההזמנה. מה שהשרת מסתיר לתפקיד פשוט לא נמצא. */
+export function matchCompany(c: Company, q: string): boolean {
+  const t = q.trim().toLowerCase();
+  if (!t) return true;
+  return [c.name, c.owner?.full_name, c.phone, c.email, c.invite_code].some((v) => (v ?? "").toLowerCase().includes(t));
+}

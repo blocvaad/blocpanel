@@ -5,7 +5,9 @@
 // כל תצוגה (פתוחים / חדשים / דירוג נמוך / עם מילים / טופלו / הכל) מסוננת ונספרת במסד (review #4); "הצגת עוד" — עד 900.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, CheckCheck, MessageCircle, Pencil, RefreshCw, Star } from "@/components/icons";
+import { Check, CheckCheck, Feedback, MessageCircle, Pencil, RefreshCw } from "@/components/icons";
+import { Blank, Pulse, Quiet, Rows, Sec } from "./kit";
+import { Seg, type SegItem } from "./kitClient";
 import { agoLabel } from "@/lib/ops";
 import {
   face, FACES, FEEDBACK_FILTERS, FEEDBACK_LIST_LIMIT, FEEDBACK_LIST_MAX, ROLE_LABEL, STAFF_NOTE_MAX, STATUS_BADGE, STATUS_LABEL,
@@ -150,14 +152,17 @@ export function FeedbackInboxView(p: FeedbackInboxViewProps) {
   const max = s ? Math.max(1, ...s.dist) : 1;
   const newCount = data ? data.counts.new : null;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }} data-fb-inbox="">
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.03em", display: "flex", alignItems: "center", gap: 8 }}><Star size={20} />משוב על bloc</h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>מה דיירים, ועדים, חברות ניהול וספקים כותבים מההגדרות באפליקציה. בלי שמות: התפקיד והבניין.</p>
-        </div>
-        <button type="button" className="btn btn-ghost" onClick={onRefresh} disabled={loading} data-fb-refresh=""><RefreshCw size={14} />{loading ? "טוען…" : "רענון"}</button>
-      </div>
+    <div className="stack" style={{ gap: 20 }} data-fb-inbox="">
+      {/* panel 66: הדופק (כמה חדשים ופתוחים; לחיצה מסננת), סיכום 30 הימים על קווים, סינון בגלולות */}
+      <Pulse kicker="משוב על bloc, מכל האפליקציות"
+        title={newCount === null ? "משוב על bloc" : newCount === 0 ? "אין משוב חדש" : newCount === 1 ? "משוב חדש אחד" : `${newCount} משובים חדשים`}
+        sub="מה דיירים, ועדים, חברות ניהול וספקים כותבים מההגדרות באפליקציה. בלי שמות: התפקיד והבניין."
+        data={{ "data-fb-pulse": "" }}
+        facts={data ? FEEDBACK_FILTERS.filter((f) => f.key === "open" || f.key === "low" || f.key === "words").map((f) => ({
+          label: f.label, value: data.counts[f.key] === null ? "—" : String(data.counts[f.key]), tone: f.key === "low" && (data.counts.low ?? 0) > 0 ? ("alert" as const) : undefined,
+          onClick: () => onFilter(f.key),
+        })) : undefined}
+        actions={<button type="button" className="pulse-btn" onClick={onRefresh} disabled={loading} data-fb-refresh=""><RefreshCw size={17} />{loading ? "טוען…" : "רענון"}</button>} />
 
       {loadError && !data && <div role="alert" className="card" style={{ padding: "12px 16px", color: "var(--red)", borderColor: "var(--red-line)" }} data-fb-load-error="">{loadError}</div>}
       {loadError && current && (
@@ -167,7 +172,7 @@ export function FeedbackInboxView(p: FeedbackInboxViewProps) {
       )}
 
       {data && (
-        <div className="card" style={{ padding: "16px 18px", display: "flex", gap: 20, flexWrap: "wrap", alignItems: "center" }} data-fb-summary="">
+        <div className="fb-summary" data-fb-summary="">
           <div style={{ minWidth: 160 }}>
             <div style={{ fontSize: 12, color: "var(--text-3)" }}>30 הימים האחרונים</div>
             <div style={{ fontSize: 26, fontWeight: 700 }} data-fb-avg="">{s ? (s.avg !== null ? s.avg : "—") : "לא נטען"}</div>
@@ -192,29 +197,20 @@ export function FeedbackInboxView(p: FeedbackInboxViewProps) {
       )}
 
       {data && (
-        <div role="group" aria-label="סינון" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {FEEDBACK_FILTERS.map((f) => {
-            const n = data.counts[f.key];
-            return (
-              <button key={f.key} type="button" onClick={() => onFilter(f.key)} aria-pressed={filter === f.key} data-fb-filter={f.key}
-                className={`btn ${filter === f.key ? "btn-primary" : "btn-ghost"}`} style={{ padding: "5px 12px" }}>
-                {`${f.label}${n !== null ? ` (${n})` : ""}`}
-              </button>
-            );
-          })}
-        </div>
+        <Seg items={FEEDBACK_FILTERS.map((f): SegItem<typeof f.key> => ({ key: f.key, label: f.label, count: data.counts[f.key], data: { "data-fb-filter": f.key } }))}
+          value={filter} onChange={onFilter} label="סינון" />
       )}
 
       {data && (!current ? (
         loading || !loadError
-          ? <p style={{ color: "var(--text-3)", fontSize: 14 }} data-fb-list-loading="">טוען…</p>
-          : <p role="alert" style={{ color: "var(--red)", fontSize: 14 }} data-fb-rows-error="">{loadError}</p>
+          ? <Rows><Quiet icon={null} data={{ "data-fb-list-loading": "" }}>טוען…</Quiet></Rows>
+          : <Rows><Quiet bad data={{ "data-fb-rows-error": "" }}>{loadError}</Quiet></Rows>
       ) : rows === null ? (
-        <p role="alert" style={{ color: "var(--red)", fontSize: 14 }} data-fb-rows-error="">{current.error ?? "המשוב לא נטען"}</p>
+        <Rows><Quiet bad data={{ "data-fb-rows-error": "" }}>{current.error ?? "המשוב לא נטען"}</Quiet></Rows>
       ) : rows.length === 0 ? (
-        <p style={{ color: "var(--text-3)", fontSize: 14, display: "flex", alignItems: "center", gap: 6 }} data-fb-empty="">
-          <MessageCircle size={14} />{data.counts.all === 0 ? "עוד אין משוב. הוא יופיע כאן כשמישהו ישלח מההגדרות באפליקציה." : "אין משוב בסינון הזה."}
-        </p>
+        data.counts.all === 0
+          ? <Blank icon={<Feedback size={44} />} title="עוד אין משוב" data={{ "data-fb-empty": "" }}>הוא יופיע כאן כשמישהו ישלח מההגדרות באפליקציה.</Blank>
+          : <Rows><Quiet icon={<MessageCircle size={22} />} data={{ "data-fb-empty": "" }}>אין משוב בסינון הזה.</Quiet></Rows>
       ) : (
         <>
           <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10 }} data-fb-list="">

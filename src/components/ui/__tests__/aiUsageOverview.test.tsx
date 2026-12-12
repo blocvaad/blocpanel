@@ -19,7 +19,7 @@ describe("AIUsageOverview", () => {
   it("ok: the week, the tiers, near the ceiling with a link to the building, features and models; no user anywhere", () => {
     const h = html("ok");
     expect(h).toContain('data-ai-overview="ok"');
-    expect(h).toContain("שימוש ב-AI — השבוע");
+    expect(h).toContain("שימוש ב-AI השבוע");   // panel 66: a section title, no long dash
     expect(h).toContain("$1.25 (₪5)");
     expect(h).toContain('data-ai-overview-tier="Plus"');
     expect(h).toContain('href="/buildings/b1"');

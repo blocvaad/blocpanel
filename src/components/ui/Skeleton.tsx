@@ -42,3 +42,30 @@ export function SkeletonTable({ rows = 6 }: { rows?: number }) {
     </div>
   );
 }
+
+/** panel 66: שלד של מסך במבנה החדש: הדופק (בסגול רך) ושורות על קווים דקים. */
+export function PageSkeleton({ rows = 5, pulse = true }: { rows?: number; pulse?: boolean }) {
+  return (
+    <div className="stack" aria-busy="true" aria-label="טוען" data-page-skeleton="">
+      {pulse && (
+        <div style={{ height: "164px", borderRadius: "28px", position: "relative", overflow: "hidden", background: "var(--brand-soft)" }}>
+          <div className="skeleton-shimmer" style={{ opacity: 0.55 }} />
+        </div>
+      )}
+      <RowsSkeleton rows={rows} />
+    </div>
+  );
+}
+
+/** שורות ריקות שמהבהבות, בגובה של שורה אמיתית. */
+export function RowsSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="rows" aria-hidden>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="row" style={{ position: "relative", overflow: "hidden" }}>
+          <div className="skeleton-shimmer" style={{ inset: "20px 6px", borderRadius: "10px" }} />
+        </div>
+      ))}
+    </div>
+  );
+}

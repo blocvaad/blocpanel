@@ -3,6 +3,7 @@
 // להוצאה). כשמישהו מתלונן — מוצאים את המסמך: מספר, קוד אימות, סוג, מצב, תאריכים; לחיצה על בניין / חברה / ספק בשורה מסננת לפיו.
 // ברשימה — בלי שמות של אנשים (הדירה בלבד), מספר עוסק מקוצר. "פתיחה" (מנהל וסופר-אדמין) — המסמך המלא / הקובץ, ונרשמת ביומן (ב-bloc
 // לפני שהמסמך יוצא, ובפאנל). כשל — "לא נטען" עם המשפט של bloc, אף פעם לא "אין מסמכים".
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -248,16 +249,12 @@ export function DocumentsView(p: DocumentsViewProps) {
   const issued = f.tab === "issued";
   const ok = data && data.state === "ok" && data.tab === f.tab ? data : null;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 1000 }} data-docs="" data-docs-tab={f.tab}>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.03em", display: "flex", alignItems: "center", gap: 8 }}><FileText size={20} />מסמכים</h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>
-            הקבלות שהוועדים נתנו לדיירים, והחשבוניות שעסקים נתנו לבניינים. ברשימה — בלי שמות של אנשים; פתיחה של מסמך מלא נרשמת ביומן.
-          </p>
-        </div>
-        <button type="button" className="btn btn-ghost" onClick={p.onRefresh} disabled={loading} data-docs-refresh=""><RefreshCw size={14} />{loading ? "טוען…" : "רענון"}</button>
-      </div>
+    <div className="stack" style={{ gap: 18, maxWidth: 1000 }} data-docs="" data-docs-tab={f.tab}>
+      {/* panel 66: הראש של המסך — דופק (הכותרת בסרגל העליון) */}
+      <Pulse kicker="מסמכים" title="קבלות וחשבוניות, לבירור תלונה"
+        sub="הקבלות שהוועדים נתנו לדיירים, והחשבוניות שעסקים נתנו לבניינים. ברשימה — בלי שמות של אנשים; פתיחה של מסמך מלא נרשמת ביומן."
+        data={{ "data-docs-pulse": "" }}
+        actions={<button type="button" className="pulse-btn" onClick={p.onRefresh} disabled={loading} data-docs-refresh=""><RefreshCw size={17} />{loading ? "טוען…" : "רענון"}</button>} />
 
       <div role="tablist" aria-label="סוג המסמכים" style={{ display: "flex", gap: 6 }}>
         <button type="button" role="tab" aria-selected={issued} className={`btn ${issued ? "btn-primary" : "btn-ghost"}`} onClick={() => p.onGo({ tab: "issued" })} data-docs-tab-issued="">קבלות של ועדים</button>

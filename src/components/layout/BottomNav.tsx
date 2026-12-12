@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { PanelAdmin } from "@/lib/auth";
 import { activeHref, bottomNavFor } from "@/lib/nav";
 import { ICONS } from "./Sidebar";
+import { NAV_ICON } from "./navIcons";
 import { LayoutDashboard, Menu } from "@/components/icons";
 
 /** השם הקצר בסרגל (המקום צר): "סקירה כללית" → "סקירה". */
@@ -22,7 +23,7 @@ export default function BottomNav({ admin, onAll, menuOpen }: { admin: PanelAdmi
   return (
     <nav className="bottom-nav" aria-label="ניווט מהיר" data-bottom-nav="">
       {items.map((it) => {
-        const Icon = ICONS[it.icon] ?? LayoutDashboard;
+        const Icon = NAV_ICON[it.href] ?? ICONS[it.icon] ?? LayoutDashboard;
         const active = it.href === current;
         return (
           <Link key={it.href} href={it.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>

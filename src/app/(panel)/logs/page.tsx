@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pulse } from "@/components/ui/kit";
 import { adminClient } from "@/lib/supabase";
 import { requirePageSession } from "@/lib/pageAuth";
 import { AUDIT_LABELS as AL } from "@/lib/auditLabels";
@@ -40,22 +41,15 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }} dir="rtl">
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>לוג פעולות</h1>
-          <p style={{ fontSize: "13.5px", color: "var(--text-3)", marginTop: "3px" }} data-logs-total={total ?? ""}>
-            {error ? "היומן לא נטען" : total === null ? "" : hasFilters(f) ? `${total} פעולות לפי הסינון` : `${total} פעולות נרשמו`}
-          </p>
-        </div>
-        {!error && (total ?? 0) > 0 && (
-          <a href={`/api/logs/export${logsQuery({ ...f, page: 1 })}`} data-logs-export=""
-            style={{ minHeight: "44px", display: "inline-flex", alignItems: "center", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", color: "var(--text)", textDecoration: "none", fontSize: "14px" }}>
-            ייצוא CSV
-          </a>
-        )}
-      </div>
+      {/* panel 66: הראש של המסך — דופק */}
+      <Pulse kicker="לוג פעולות" title={error ? "היומן לא נטען" : total === null ? "לוג פעולות" : hasFilters(f) ? `${total.toLocaleString("he-IL")} פעולות לפי הסינון` : `${total.toLocaleString("he-IL")} פעולות נרשמו`}
+        sub={<span data-logs-total={total ?? ""}>כל פעולה של הצוות בפאנל, מי ומתי. אפשר לסנן לפי איש צוות, פעולה, ישות ותאריכים.</span>}
+        data={{ "data-logs-pulse": "" }}
+        actions={!error && (total ?? 0) > 0 ? (
+          <a href={`/api/logs/export${logsQuery({ ...f, page: 1 })}`} data-logs-export="" className="pulse-btn">ייצוא CSV</a>
+        ) : undefined} />
 
-      <form method="get" className="card" style={{ padding: "14px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px", alignItems: "end" }} data-logs-filters="">
+      <form method="get" className="logs-filters" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px", alignItems: "end" }} data-logs-filters="">
         <label style={label}>איש צוות (מייל)<input name="admin" defaultValue={f.admin ?? ""} style={input} inputMode="email" /></label>
         <label style={label}>פעולה
           <select name="action" defaultValue={f.action ?? ""} style={input}>

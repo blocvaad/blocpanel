@@ -1,4 +1,5 @@
 import { requirePageSession } from "@/lib/pageAuth";
+import { Pulse } from "@/components/ui/kit";
 import { adminClient } from "@/lib/supabase";
 import SecurityClient from "@/components/ui/SecurityClient";
 import SecurityHealth from "@/components/ui/SecurityHealth";
@@ -23,10 +24,7 @@ export default async function SecurityPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "640px" }}>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>אבטחה</h1>
-        <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>הגדרות אבטחה וניהול סשן</p>
-      </div>
+      <Pulse kicker="אבטחה" title="הפאנל, הסשנים ומפתחות ההצפנה" sub="מצב האבטחה של המערכת, מפתחות ההצפנה וניהול הסשן שלך." data={{ "data-security-pulse": "" }} />
 
       {session.role === "superadmin" && <SecurityHealth />}
 

@@ -4,6 +4,7 @@
 // PANEL-PAY א1 (החלטה 363): בלי מסלול ובלי "סיבה למנוי ללא תשלום". מסלול בלי חיוב מוענק ומסתיים מהכרטיס "מסלול בלי
 // חיוב" בדף הבניין — סופר-אדמין, עם קוד אישור, דרך bloc. הטופס אומר לאן זה עבר, עם קישור.
 // BuildingEditFormView — התצוגה בלבד (props → markup), לבדיקה בשרת ולצילומי המסך.
+import { Pulse } from "./kit";
 import Link from "next/link";
 import { ArrowRight, Save, Gift } from "@/components/icons";
 
@@ -38,10 +39,7 @@ export function BuildingEditFormView({ id, form, loading, error, success, onChan
       <Link href={`/buildings/${id}`} style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "var(--text-3)", textDecoration: "none" }}>
         <ArrowRight size={14} />חזרה
       </Link>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>עריכת בניין</h1>
-        <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>עדכון פרטי הבניין</p>
-      </div>
+      <Pulse kicker="עריכת בניין" title="עדכון פרטי הבניין" sub="השם, הכתובת והגדרות הבניין. השינוי נשמר ב-bloc." data={{ "data-editb-pulse": "" }} />
 
       <form onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
         <div className="card" style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>

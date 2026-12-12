@@ -40,7 +40,10 @@ describe("the bell list", () => {
   it("every row is a button; a report row carries its icon", () => {
     const out = html({ notifs: [row, { ...row, id: "n2", type: "payment", title: "תשלום", content: "c", is_read: true }] });
     expect(out.match(/<button type="button"/g)).toHaveLength(2);
-    expect(out).toContain("💬");
-    expect(out).toContain("₪");
+    // panel 66: the icons of bloc's style, one per subject (no emoji)
+    expect(out).toContain('data-icon="ChatLock"');
+    expect(out).toContain('data-icon="CreditCard"');
+    expect(out).toContain('data-nc-unread="1"');
+    expect(out).toContain('data-nc-unread="0"');
   });
 });

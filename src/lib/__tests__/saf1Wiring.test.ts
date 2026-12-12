@@ -87,7 +87,7 @@ describe("SAFETY-1 — the bell, the log", () => {
     expect(WITHOUT_REPORT_ROWS).toBe("entity_type.is.null,and(entity_type.neq.dm_report,entity_type.neq.content_report,entity_type.neq.review_report)");
     // the roles as they are today: a viewer sees neither kind
     expect(reportRowsFilter(can("viewer", "dm_reports.read"), can("viewer", "content_reports.read"))).toBe(WITHOUT_REPORT_ROWS);
-    expect(read("src/components/layout/TopBar.tsx")).toContain('content_report: "🚩"');
+    expect(read("src/lib/notifications.ts")).toContain('content_report: { platform: "tenants", icon: "Flag"');   // panel 66: the center
   });
   it("the panel log names the four actions in Hebrew", () => {
     for (const a of ["CONTENT_REPORT_VIEW", "CONTENT_REPORT_HIDE", "CONTENT_REPORT_RESTORE", "CONTENT_REPORT_REFER"]) expect(AUDIT_LABELS[a]?.label).toMatch(/[א-ת]/);

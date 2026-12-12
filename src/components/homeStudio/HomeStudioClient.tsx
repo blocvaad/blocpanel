@@ -5,6 +5,7 @@
 //   • הרשימה: מצב, תוקף ("הסתיים" / "נגמר בעוד N ימים"), 7 ימים של צפיות ואחוז לחיצה; עריכה, שכפול וספירות.
 //   • אזהרה כשיותר מ-2 כרטיסים פעילים (687: במסך בית אחד מוצגים עד 2, לפי הסדר במסך).
 //   • "מה חדש ב-bloc" — לשונית משלו. קריאה שנכשלה — במשפט עם "נסו שוב", אף פעם לא "אין כרטיסים"; לפני SQL 256 — אומר את זה.
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus, BarChart3, Copy, Pencil, RefreshCw } from "@/components/icons";
 import { Banner, Tag, ghostBtn, solidBtn } from "@/components/ui/panelKit";
@@ -209,12 +210,8 @@ export default function HomeStudioClient({ canManage, myEmail, initial }: { canM
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }} data-hs-screen="">
       <style>{STUDIO_CSS}</style>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: 800 }}>מסך הבית</h1>
-        <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px", lineHeight: 1.6 }}>
-          כרטיסים של bloc במסך הבית של הדיירים והוועד: שש צורות, בכל מקום בין השורות, לפי קהל ותאריכים. שום דבר לא מוצג עד שמפרסמים, והוועד וחברת הניהול לא רואים את הניהול.
-        </p>
-      </div>
+      <Pulse kicker="מסך הבית של bloc" title="הכרטיסים במסך הבית של הדיירים והוועד"
+        sub="שש צורות, בכל מקום בין השורות, לפי קהל ותאריכים. שום דבר לא מוצג עד שמפרסמים, והוועד וחברת הניהול לא רואים את הניהול." data={{ "data-studio-pulse": "" }} />
       {state.unknown > 0 && <Banner tone="warn">{state.unknown === 1 ? "פריט אחד מ-bloc לא מוצג כאן, כי הפאנל לא מכיר את הצורה שלו." : `${state.unknown} פריטים מ-bloc לא מוצגים כאן, כי הפאנל לא מכיר את הצורה שלהם.`} עדכנו את הפאנל לגרסה האחרונה.</Banner>}
       {note && <Banner tone={note.tone}>{note.text}</Banner>}
 

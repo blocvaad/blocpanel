@@ -9,7 +9,8 @@ import { summarizeMoney } from "@/lib/money";
 let tables: Record<string, TableResult | ((q: { ops: string[] }) => TableResult)>;
 vi.mock("@/lib/guard", () => ({ guard: async () => ({ ok: true, session: { id: "s", role: "admin" } }) }));
 vi.mock("@/lib/supabase", () => ({ get adminClient() { return makeAdminClient(tables); } }));
-vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: unknown }) => createElement("a", { href }, children as never) }));
+// panel 66: the rows are links now; the mock keeps their data attributes
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: unknown }) => createElement("a", { href, ...rest }, children as never) }));
 import MoneyBoard from "@/components/ui/MoneyBoard";
 
 const isStuckQuery = (q: { ops: string[] }) => q.ops.some((o) => o.startsWith('eq:["status","received"]'));
@@ -52,7 +53,11 @@ describe("GET /api/money — stuck callbacks", () => {
   it("rendered: a failed read shows a dash, never 0; a count shows the number", async () => {
     tables.billing_webhook_events = (q) => isStuckQuery(q) ? { error: { message: "x" } } : { data: [], count: 0 };
     const failed = renderToStaticMarkup(createElement(MoneyBoard, { data: await get() }));
-    expect(failed).toMatch(/data-money-tile="stuck_callbacks"[\s\S]*?—[\s\S]*?הקריאה נכשלה/);
+    // panel 66: the tile is a row (the hint under the title, the dash at the end); the row itself has both, and no 0
+    const row = failed.match(/data-money-tile="stuck_callbacks"[\s\S]*?<\/a>/)?.[0] ?? "";
+    expect(row).toContain(">—<");
+    expect(row).toContain("הקריאה נכשלה");
+    expect(row).not.toContain(">0<");
     tables.billing_webhook_events = (q) => isStuckQuery(q) ? { count: 4 } : { data: [], count: 0 };
     const ok = renderToStaticMarkup(createElement(MoneyBoard, { data: await get() }));
     expect(ok).toMatch(/data-money-tile="stuck_callbacks"[\s\S]*?>4</);

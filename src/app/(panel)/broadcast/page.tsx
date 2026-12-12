@@ -1,4 +1,5 @@
 import { adminClient } from "@/lib/supabase";
+import { Pulse } from "@/components/ui/kit";
 import { requirePageSession } from "@/lib/pageAuth";
 import { fetchAll } from "@/lib/fetchAll";
 import { blocConfig } from "@/lib/blocApi";
@@ -20,12 +21,8 @@ export default async function BroadcastPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "760px" }}>
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: 800, color: "var(--text)", letterSpacing: "-.02em" }}>הודעות לבניינים</h1>
-        <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px", lineHeight: 1.6 }}>
-          הודעה מצוות bloc לדיירים, לכל הבניינים או לבניינים נבחרים. אפשר להוריד, לערוך ולשנות תוקף גם אחרי השליחה.
-        </p>
-      </div>
+      <Pulse kicker="הודעות לבניינים" title="הודעה מצוות bloc לדיירים"
+        sub="לכל הבניינים או לבניינים נבחרים. אפשר להוריד, לערוך ולשנות תוקף גם אחרי השליחה." data={{ "data-broadcast-pulse": "" }} />
       <BroadcastCenter buildings={buildings} configured={!!blocConfig()} buildingsError={res.error} />
     </div>
   );

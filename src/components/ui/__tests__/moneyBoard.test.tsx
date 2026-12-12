@@ -27,7 +27,7 @@ describe("MoneyBoard", () => {
   it("a review row says why, with what was paid and what is owed; the header counts every item, not the 50 shown", () => {
     const h = html();
     expect(h).toContain("שולם ₪200, החיוב ₪250");
-    expect(h).toContain("תשלומים מקוונים לבדיקה (63)");
+    expect(h).toContain('תשלומים מקוונים לבדיקה <span class="sec-count">63</span>');
     expect(h).toContain("השקד 104");
   });
   it("a review that was not proven by the provider (no URL token) says so", () => {
@@ -35,7 +35,7 @@ describe("MoneyBoard", () => {
   });
   it("rejected bloc subscription charges: the list and its count", () => {
     const h = html();
-    expect(h).toContain("חיובי מנוי ל-bloc שנדחו (1)");
+    expect(h).toContain('חיובי מנוי ל-bloc שנדחו <span class="sec-count">1</span>');
     expect(h).toContain("זיכוי או ביטול מ-PayPlus");
     expect(h).toContain("₪119");
   });
@@ -63,9 +63,12 @@ describe("MoneyBoard", () => {
     expect(h).not.toContain("אין מחלוקות פתוחות");
     // read, with one — the row (supplier ← building · amount) and the reason
     const one = html({ disputes: [{ id: "d1", building_id: "b1", building_name: "השקד 104", supplier_name: "כהן אינסטלציה", amount: 1400, dispute_reason: "לא התקבל", disputed_at: "2026-11-01T08:00:00Z" }] });
-    expect(one).toContain("מחלוקות ספקים (1)");
-    expect(one).toContain("כהן אינסטלציה ← השקד 104 · ₪1,400");
-    expect(one).toContain("לא התקבל");
+    expect(one).toContain('מחלוקות ספקים <span class="sec-count">1</span>');
+    // panel 66: a row: the supplier, to which building and why, and the amount at the end
+    const row = one.match(/data-money-list="disputes"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(row).toContain("כהן אינסטלציה");
+    expect(row).toContain("לבניין השקד 104. לא התקבל");
+    expect(row).toContain("₪1,400");
   });
   it("empty lists say they are empty", () => {
     const h = html({ reviews: [], reviewTotal: 0, billingRejected: [], billingRejectedTotal: 0 });

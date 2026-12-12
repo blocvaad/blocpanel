@@ -2,6 +2,7 @@
 // החיפוש הגלובלי (bloc PANEL-OPS-1, ביקורת הפאנל #1): אדם (שם / מייל / טלפון), בניין (שם / כתובת / קוד), חברה, ספק ותקלה.
 // הקלדה — חיפוש אחרי הפסקה קצרה (300ms), ותשובה ישנה לא דורסת חדשה. כשל — נאמר ("לא הצלחנו לחפש"), לא "לא נמצאו
 // תוצאות"; חלק שנכשל — שורה שאומרת מה לא נבדק. התוצאות מקובצות לפי סוג.
+import { Pulse } from "@/components/ui/kit";
 import { useEffect, useRef, useState } from "react";
 import { Search, Building2, Users, Wrench, Briefcase, BadgeCheck } from "@/components/icons";
 import Link from "next/link";
@@ -46,10 +47,8 @@ export default function SearchPage() {
   const q = query.trim();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }} dir="rtl">
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>חיפוש</h1>
-        <p style={{ fontSize: "14px", color: "var(--text-3)", marginTop: "3px" }}>אדם לפי שם, מייל או טלפון; בניין לפי שם, כתובת או קוד הצטרפות; חברת ניהול, ספק ותקלה.</p>
-      </div>
+      <Pulse kicker="חיפוש בכל הפלטפורמה" title="מה מחפשים?"
+        sub="אדם לפי שם, מייל או טלפון; בניין לפי שם, כתובת או קוד הצטרפות; חברת ניהול, ספק ותקלה." data={{ "data-search-pulse": "" }} />
 
       <div style={{ position: "relative" }}>
         <Search size={18} style={{ position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", color: "var(--text-3)" }} />

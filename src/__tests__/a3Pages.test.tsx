@@ -17,7 +17,7 @@ vi.mock("@/lib/supabase", () => ({
 // await לתוצאת ה-factory, ו-Proxy שעונה על then הוא thenable שלא נגמר — הקובץ נתקע).
 vi.mock("next/link", () => ({ default: ({ children }: { children: unknown }) => createElement("a", null, children as never) }));
 vi.mock("@/components/ui/StatCard", () => ({ default: (p: { label: string; value: unknown }) => createElement("div", { "data-stat": p.label }, String(p.value)) }));
-vi.mock("@/components/charts/RevenueChart", () => ({ default: (p: { data: unknown; failed?: boolean }) => createElement("div", { "data-revenue": JSON.stringify(p.data), "data-revenue-failed": String(!!p.failed) }) }));
+vi.mock("@/components/charts/RevenueChart", () => ({ default: (p: { data: unknown; failed?: boolean; last30?: number | null }) => createElement("div", { "data-revenue": JSON.stringify(p.data), "data-revenue-failed": String(!!p.failed), "data-last30": String(p.last30) }) }));
 vi.mock("@/components/ui/AlertsPanel", () => ({ default: (p: unknown) => createElement("div", { "data-alerts": JSON.stringify(p) }) }));
 vi.mock("@/components/ui/RecentActivity", () => ({ default: (p: { logs: unknown[] }) => createElement("div", { "data-logs": p.logs.length }) }));
 vi.mock("@/components/charts/AnalyticsCharts", () => ({ default: (p: unknown) => createElement("div", { "data-charts": JSON.stringify(p) }) }));
@@ -58,8 +58,8 @@ describe("/overview", () => {
     h.result = { overview: { ok: true, data: overview } };
     const s = await html(OverviewPage({ searchParams: Promise.resolve({}) }));
     expect(s).toContain('data-stat="דיירים פעילים">7<');
-    expect(s).toContain('data-stat="דיווחים ממתינים לוועד">2<');
-    expect(s).toContain("₪1,500");
+    expect(s).toContain('data-stat="דיווחים לוועד">2<');
+    expect(s).toContain('data-last30="1500"');   // panel 66: the 30 days of collection are said in the head of the chart
     expect(attr(s, "data-revenue")).toEqual([{ month: heMonthLabel("2026-10"), amount: 100 }, { month: heMonthLabel("2026-11"), amount: 50 }]);
     expect(attr(s, "data-alerts")).toEqual({ stats: { pending_approvals: 1, open_tickets: 3 }, extra: { pendingReports: 2, supplierQueue: 1, declined30: 1, companiesPending: 1, linkRequests: 2 } });
     expect(s).toContain('data-revenue-failed="false"');
@@ -77,7 +77,7 @@ describe("/overview", () => {
     expect(s).toContain(OVERVIEW_FAILED_TEXT);
     expect(s).toContain("הסיבה: bloc לא ענה בזמן");          // the reason on a line of its own (no "bloc: bloc" run in RTL)
     expect(s).toContain('data-stat="דיירים פעילים">—<');
-    expect(s).toContain('data-stat="דיווחים ממתינים לוועד">—<');
+    expect(s).toContain('data-stat="דיווחים לוועד">—<');
     expect(s).toContain("הבניינים האחרונים לא נטענו");
     expect(s).not.toContain("אין בניינים עדיין");
     // the chart and the alerts are told nothing loaded (not ₪0, not "all fine")
@@ -88,8 +88,8 @@ describe("/overview", () => {
     h.result = { overview: { ok: true, data: { ...overview, stats: null, counts: { pendingReports: null, supplierQueue: 1, declined30: 1 }, failed: ["stats", "pendingReports"] } } };
     const s = await html(OverviewPage({ searchParams: Promise.resolve({}) }));
     expect(s).toContain(OVERVIEW_PARTIAL_TEXT);
-    expect(s).toContain('data-stat="סה״כ בניינים">—<');
-    expect(s).toContain('data-stat="דיווחים ממתינים לוועד">—<');
+    expect(s).toContain('data-stat="בניינים פעילים">—<');   // panel 66: the total is the line under the active count
+    expect(s).toContain('data-stat="דיווחים לוועד">—<');
     // bloc בלי השדות של COMPANY-1 (גרסה קודמת) — null ("לא נטען"), לא 0
     expect(attr(s, "data-alerts")).toEqual({ stats: null, extra: { pendingReports: null, supplierQueue: 1, declined30: 1, companiesPending: null, linkRequests: null } });
     expect(s).toContain('data-revenue-failed="false"');

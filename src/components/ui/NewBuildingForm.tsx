@@ -2,6 +2,7 @@
 // src/components/ui/NewBuildingForm.tsx — הטופס של "בניין חדש" (שני שלבים: פרטי בניין, ראש ועד) — התצוגה בלבד.
 // PANEL-PAY א2: הוצא מהדף כדי לרנדר בשרת כל מצב (בפאנל אין happy-dom) — גם את מה שקורה אחרי "צור בניין" (NewBuildingNotice).
 // המצב והשליחה (stepUpFetch, הגוף, המעבר לדף הבניין) נשארים בדף.
+import { Pulse } from "./kit";
 import Link from "next/link";
 import { Building2, UserCheck, ArrowRight, Gift } from "@/components/icons";
 import { createLocked, type NewBuildingOutcome } from "@/lib/blocActionsUi";
@@ -40,10 +41,7 @@ export function NewBuildingFormView({ form, step, loading, outcome, onChange, on
         </Link>
       </div>
 
-      <div>
-        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "var(--text)", letterSpacing: "-.03em" }}>בניין חדש</h1>
-        <p style={{ fontSize: "13px", color: "var(--text-3)", marginTop: "3px" }}>צור בניין ושייך ראש ועד</p>
-      </div>
+      <Pulse kicker="בניין חדש" title="פותחים בניין ומשייכים ראש ועד" sub="שני צעדים: פרטי הבניין, ואז מי ראש הוועד." data={{ "data-newb-pulse": "" }} />
 
       {/* Steps */}
       <div style={{ display: "flex", gap: "8px" }}>

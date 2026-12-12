@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const html = (el: any) => renderToStaticMarkup(el);
 
 describe("the logout button of bloc", () => {
-  it("white, a thin red line, the word in red, 52px, full width — like the settings of bloc", () => {
+  it("white, a thin red line, the word in red, 52px, full width — like the settings of bloc; a pill (panel 66, the owner 12/12)", () => {
     const h = html(createElement(LogoutButton, { onClick: () => {} }));
     expect(h).toContain('data-panel-logout=""');
     expect(h).toContain('type="button"');
@@ -23,7 +23,8 @@ describe("the logout button of bloc", () => {
     expect(h).toContain("width:100%");
     expect(h).toContain("font-size:17px");
     expect(h).toContain("font-weight:900");
-    expect(h).toContain("border-radius:16px");
+    expect(h).toContain("border-radius:var(--pill)");
+    expect(h).not.toContain("border-radius:16px");
     expect(h.replace(/<[^>]+>/g, "")).toBe("התנתקות");
   });
   it("the icon of bloc: the same three paths, a line of 1.8 on 24 in #EF4444 — not lucide", () => {

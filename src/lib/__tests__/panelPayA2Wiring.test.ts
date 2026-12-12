@@ -215,7 +215,8 @@ describe("review fixes (PANEL-PAY א2)", () => {
   it("#6 suppliers: a failed load is never \"no suppliers\" or \"0 pending\"; a failed refresh says the list may be stale", () => {
     const p = read("app/(panel)/suppliers/page.tsx");
     expect(p).toContain("{!loading && !error && shown.length === 0 && ");
-    expect(p).toContain("{loadedOnce && <p ");
+    // panel 66: the numbers are in the pulse; before the first load they are "—", never 0
+    expect(p).toContain('const v = (n: number | undefined) => (loadedOnce ? (n ?? 0).toLocaleString("he-IL") : "—");');
     expect(p).toContain("setError(loadedOnce ? STALE_TEXT : (j.error ?? LOAD_FAILED_TEXT));");
     expect(p).toContain("catch { setError(loadedOnce ? STALE_TEXT : LOAD_FAILED_TEXT); }");
   });

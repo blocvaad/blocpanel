@@ -40,7 +40,8 @@ export async function GET(req: NextRequest) {
   await auditLog(g.session, "LOGS_EXPORTED", "panel_audit_logs", undefined, {
     filters: { admin: f.admin, action: f.action, entity: f.entity, entity_id: f.entityId, from: f.from, to: f.to }, rows: rows.length, truncated: r.truncated,
   }, firstIp(req.headers.get("x-forwarded-for")));
-  const day = new Date().toISOString().slice(0, 10);
+  // panel 66: התאריך בשם הקובץ לפי ישראל (בחצות לא "אתמול" של UTC)
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

@@ -1,161 +1,101 @@
 "use client";
-import { useState } from "react";
-import { Search, ChevronLeft, ChevronRight } from "@/components/icons";
+// תקלות. panel 66 (הבעלים 12/12: "מבנה חדש לגמרי ... איפה שיש לייעל תייעל"): הדופק (כמה פתוחות, בטיפול ודחופות בכל הבניינים;
+// לחיצה מסננת), חיפוש וסינון שעוברים לשרת (על כל התקלות), שורה לכל תקלה (מה, איפה, מי דיווח, המצב והדחיפות), ועמודים.
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Wrench } from "@/components/icons";
 import type { PanelTicket } from "@/types";
+import { TICKETS_PAGE, TICKET_STATUS_LABEL, ticketStatusKey, ticketsHref, URGENT_PRIORITIES, type TicketStatus, type TicketsQuery } from "@/lib/ticketsQuery";
+import { Blank, Pulse, Quiet, Row, Rows, St } from "./kit";
+import { Seg, SearchField, type SegItem } from "./kitClient";
+import { ghostBtn } from "./panelKit";
 
-const PAGE_SIZE = 20;
-
-const SC: Record<string, { label: string; bg: string; color: string }> = {
-  "פתוח":      { label:"פתוח",   bg:"var(--red-soft)", color:"var(--red)" },
-  open:        { label:"פתוח",   bg:"var(--red-soft)", color:"var(--red)" },
-  "בטיפול":    { label:"בטיפול", bg:"var(--brand-soft)", color:"var(--brand)" },
-  in_progress: { label:"בטיפול", bg:"var(--brand-soft)", color:"var(--brand)" },
-  "טופל":      { label:"טופל",   bg:"var(--green-soft)", color:"var(--green)" },
-  resolved:    { label:"טופל",   bg:"var(--green-soft)", color:"var(--green)" },
-  "סגור":      { label:"סגור",   bg:"var(--surface)", color:"var(--text-3)" },
-  closed:      { label:"סגור",   bg:"var(--surface)", color:"var(--text-3)" },
+const PRIORITY: Record<string, { label: string; tone: "danger" | "wait" | "muted" }> = {
+  critical: { label: "קריטית", tone: "danger" }, urgent: { label: "דחופה", tone: "danger" }, "דחוף": { label: "דחופה", tone: "danger" },
+  high: { label: "גבוהה", tone: "wait" }, medium: { label: "בינונית", tone: "muted" }, low: { label: "נמוכה", tone: "muted" },
 };
+const STATUS_TONE: Record<Exclude<TicketStatus, "">, "danger" | "info" | "ok" | "muted"> = { open: "danger", in_progress: "info", resolved: "ok", closed: "muted" };
+const day = (d: string) => new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "2-digit", timeZone: "Asia/Jerusalem" });
 
-const UC: Record<string, { label: string; color: string }> = {
-  high:     { label:"גבוה",   color:"var(--orange)" },
-  medium:   { label:"בינוני", color:"var(--yellow)" },
-  low:      { label:"נמוך",   color:"var(--text-3)" },
-  urgent:   { label:"דחוף",   color:"var(--red)" },
-  critical: { label:"קריטי",  color:"var(--red)" },
-};
+export default function TicketsTable({ rows, total, query, counts }: {
+  rows: PanelTicket[] | null; total: number | null; query: TicketsQuery; counts: { open: number | null; inProgress: number | null; urgent: number | null };
+}) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [q, setQ] = useState(query.q);
+  const go = (f: Partial<TicketsQuery>) => start(() => router.replace(ticketsHref({ ...query, ...f }), { scroll: false }));
 
-const FILTERS = ["הכל", "פתוח", "בטיפול", "טופל", "סגור"];
-const STATUS_MAP: Record<string, string> = { "פתוח":"open", "בטיפול":"in_progress", "טופל":"resolved", "סגור":"closed" };
+  useEffect(() => {
+    if (q.trim() === query.q) return;
+    const t = setTimeout(() => go({ q: q.trim(), page: 1 }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
-export default function TicketsTable({ initialData }: { initialData: PanelTicket[] }) {
-  const [search, setSearch] = useState("");
-  const [sf, setSf] = useState("הכל");
-  const [page, setPage] = useState(1);
-
-  const filtered = initialData.filter(t => {
-    const ms = t.title.toLowerCase().includes(search.toLowerCase()) ||
-      t.building_name.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = sf === "הכל" || t.status === sf || t.status === STATUS_MAP[sf];
-    return ms && matchStatus;
-  });
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
-  function handleSearch(v: string) { setSearch(v); setPage(1); }
-  function handleFilter(f: string) { setSf(f); setPage(1); }
-
-  const counts: Record<string, number> = {};
-  for (const f of FILTERS) {
-    counts[f] = f === "הכל" ? initialData.length
-      : initialData.filter(t => t.status === f || t.status === STATUS_MAP[f]).length;
-  }
+  const pages = total ? Math.max(1, Math.ceil(total / TICKETS_PAGE)) : 1;
+  const v = (x: number | null) => (x === null ? "—" : x.toLocaleString("he-IL"));
+  const openNow = (counts.open ?? 0) + (counts.inProgress ?? 0);
+  const BASE_FILTERS: SegItem<TicketStatus>[] = [
+    { key: "", label: "הכל" },
+    { key: "open", label: "פתוחות", count: counts.open },
+    { key: "in_progress", label: "בטיפול", count: counts.inProgress },
+    { key: "resolved", label: "טופלו" },
+    { key: "closed", label: "סגורות" },
+  ];
+  const FILTERS: SegItem<TicketStatus>[] = BASE_FILTERS.map((f) => ({ ...f, data: { "data-tickets-filter": f.key || "all" } }));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ position: "relative" }}>
-        <Search size={16} style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-3)" }} />
-        <input className="input" value={search} onChange={e => handleSearch(e.target.value)}
-          placeholder="חיפוש לפי כותרת או בניין..."
-          style={{ paddingRight: "44px", fontSize: "15px", height: "48px" }} />
-      </div>
+    <div className="stack" data-tickets="">
+      <Pulse kicker="תקלות, בכל הבניינים"
+        title={counts.open === null ? "התקלות" : openNow === 0 ? "אין תקלות פתוחות" : `${v(openNow)} תקלות פתוחות`}
+        sub={(counts.urgent ?? 0) > 0 ? `${v(counts.urgent)} מהן דחופות. הדחופות קודם.` : "החיפוש והסינון על כל התקלות, לא רק על האחרונות."}
+        data={{ "data-tickets-pulse": "" }}
+        facts={[
+          { label: "פתוחות", value: v(counts.open), tone: (counts.open ?? 0) > 0 ? "alert" : undefined, onClick: () => go({ status: "open", urgent: false, page: 1 }) },
+          { label: "בטיפול", value: v(counts.inProgress), onClick: () => go({ status: "in_progress", urgent: false, page: 1 }) },
+          { label: "דחופות", value: v(counts.urgent), tone: (counts.urgent ?? 0) > 0 ? "alert" : undefined, onClick: () => go({ status: "", urgent: true, page: 1 }) },
+        ]} />
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "8px" }}>
-        {FILTERS.filter(f => f !== "הכל").map(f => {
-          const sc = SC[f] ?? { bg: "var(--surface)", color: "var(--text-3)" };
-          const active = sf === f;
-          return (
-            <button key={f} onClick={() => handleFilter(active ? "הכל" : f)} style={{
-              padding: "12px 8px", borderRadius: "var(--pill)", border: `1px solid ${active ? `color-mix(in srgb, ${sc.color} 38%, transparent)` : "var(--border)"}`,
-              background: active ? sc.bg : "var(--card)", cursor: "pointer", textAlign: "center",
-            }}>
-              <div style={{ fontSize: "20px", fontWeight: "700", color: sc.color }}>{counts[f]}</div>
-              <div style={{ fontSize: "12px", color: "var(--text-3)", marginTop: "3px" }}>{f}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-        {FILTERS.map(f => (
-          <button key={f} onClick={() => handleFilter(f)} style={{
-            padding: "8px 18px", borderRadius: "var(--pill)", border: "1px solid",
-            borderColor: sf === f ? "var(--brand)" : "var(--border)",
-            background: sf === f ? "var(--brand)" : "transparent",
-            color: sf === f ? "#FFFFFF" : "var(--text-3)",
-            fontSize: "14px", fontWeight: "500", cursor: "pointer",
-          }}>{f}</button>
-        ))}
-      </div>
-
-      {filtered.length > 0 && (
-        <div style={{ fontSize: "13px", color: "var(--text-3)" }}>
-          {filtered.length} תקלות · עמוד {safePage} מתוך {totalPages}
-        </div>
-      )}
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {paged.map(t => {
-          const sc = SC[t.status] ?? SC.open;
-          const uc = UC[t.priority] ?? { label: t.priority ?? "—", color: "var(--text-3)" };
-          return (
-            <div key={t.id} className="card" style={{ padding: "16px 18px" }}>
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", marginBottom: "12px" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "15px", fontWeight: "600", color: "var(--text)", marginBottom: "4px" }}>{t.title}</div>
-                  <div style={{ fontSize: "13px", color: "var(--text-3)" }}>{t.building_name}</div>
-                </div>
-                <span className="badge" style={{ background: sc.bg, color: sc.color, flexShrink: 0 }}>{sc.label}</span>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "10px" }}>
-                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>מדווח</div>
-                  <div style={{ fontSize: "13px", color: "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.reporter_name ?? "—"}</div>
-                </div>
-                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>עדיפות</div>
-                  <div style={{ fontSize: "13px", fontWeight: "600", color: uc.color }}>{uc.label}</div>
-                </div>
-                <div style={{ background: "var(--surface)", borderRadius: "10px", padding: "8px 10px" }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-3)", marginBottom: "3px", textTransform: "uppercase", letterSpacing: ".05em" }}>תאריך</div>
-                  <div style={{ fontSize: "12px", color: "var(--text-3)", fontFamily: "var(--mono)" }}>{new Date(t.created_at).toLocaleDateString("he-IL")}</div>
-                </div>
-              </div>
-
-              {t.description && (
-                <div style={{ fontSize: "13px", color: "var(--text-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {t.description}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        {paged.length === 0 && (
-          <div className="card" style={{ padding: "40px", textAlign: "center", color: "var(--text-3)" }}>לא נמצאו תקלות</div>
+      <div className="toolbar">
+        <SearchField value={q} onChange={setQ} placeholder="חיפוש לפי כותרת או בניין" label="חיפוש בתקלות" data={{ "data-tickets-search": "" }} />
+        <Seg items={FILTERS} value={query.status} onChange={(s) => go({ status: s, page: 1 })} label="סינון לפי מצב" />
+        {query.urgent && (
+          <div><button type="button" className="chip active" onClick={() => go({ urgent: false, page: 1 })} data-tickets-urgent="">רק דחופות, לביטול</button></div>
         )}
       </div>
 
-      {totalPages > 1 && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
-            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===1?.4:1 }}>
-            <ChevronRight size={16}/>
-          </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-            <button key={p} onClick={() => setPage(p)} style={{
-              width:"34px",height:"34px",borderRadius: "50%",border:"1px solid",
-              borderColor: p === safePage ? "var(--brand)" : "var(--border)",
-              background: p === safePage ? "var(--brand)" : "transparent",
-              color: p === safePage ? "#FFFFFF" : "var(--text-3)",
-              fontSize:"13px",fontWeight:"600",cursor:"pointer",
-            }}>{p}</button>
-          ))}
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-            style={{ width:"34px",height:"34px",borderRadius: "50%",border:"1px solid var(--border)",background:"transparent",color:"var(--text-3)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",opacity:safePage===totalPages?.4:1 }}>
-            <ChevronLeft size={16}/>
-          </button>
+      <div style={{ opacity: busy ? 0.55 : 1, transition: "opacity .15s" }}>
+        {rows === null ? (
+          <Rows><Quiet bad data={{ "data-tickets-failed": "" }}>התקלות לא נטענו. רעננו את הדף בעוד רגע.</Quiet></Rows>
+        ) : rows.length === 0 ? (
+          <Blank icon={<Wrench size={44} />} title={query.q || query.status || query.urgent ? "לא נמצאו תקלות" : "אין תקלות"}>
+            {query.q || query.status || query.urgent ? "נסו חיפוש אחר או סינון אחר." : "תקלה שדייר מדווח תופיע כאן."}
+          </Blank>
+        ) : (
+          <>
+            <p className="list-count">{`${(total ?? 0).toLocaleString("he-IL")} תקלות${query.q ? ` לחיפוש "${query.q}"` : ""}${pages > 1 ? `, עמוד ${query.page} מתוך ${pages}` : ""}`}</p>
+            <Rows data={{ "data-tickets-rows": rows.length }}>
+              {rows.map((t) => {
+                const k = ticketStatusKey(t.status);
+                const pr = PRIORITY[t.priority] ?? null;
+                return (
+                  <Row key={t.id} href={`/buildings/${t.building_id}`} lead={<Wrench size={26} />} title={t.title} wrap
+                    meta={`${t.building_name}${t.reporter_name ? `, דיווח: ${t.reporter_name}` : ""}${t.description ? `. ${t.description.length > 90 ? `${t.description.slice(0, 90)}…` : t.description}` : ""}`}
+                    time={day(t.created_at)}
+                    tags={<><St tone={STATUS_TONE[k]}>{TICKET_STATUS_LABEL[k]}</St>{pr && pr.tone !== "muted" && <St tone={pr.tone}>{pr.label}</St>}</>}
+                    data={{ "data-ticket": k, "data-ticket-urgent": URGENT_PRIORITIES.includes(t.priority) ? "1" : "0" }} />
+                );
+              })}
+            </Rows>
+          </>
+        )}
+      </div>
+
+      {rows && pages > 1 && (
+        <div className="pager">
+          <button type="button" style={ghostBtn} disabled={query.page <= 1 || busy} onClick={() => go({ page: query.page - 1 })} aria-label="העמוד הקודם"><ChevronRight size={18} /> הקודם</button>
+          <span>עמוד {query.page} מתוך {pages}</span>
+          <button type="button" style={ghostBtn} disabled={query.page >= pages || busy} onClick={() => go({ page: query.page + 1 })} aria-label="העמוד הבא">הבא <ChevronLeft size={18} /></button>
         </div>
       )}
     </div>

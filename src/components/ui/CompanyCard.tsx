@@ -7,8 +7,11 @@
 // "אימות" (CompanyVerifyModal) למי שמחליט.
 // bloc ENTRY-2 (שלב 11; החלטות 1282, 1287): בקשה שבבדיקה או שלא אושרה — המסמכים (CompanyDocumentsBox), ו"אישור החברה" סגור עד שכל מה
 // שחובה אושר (bloc עוצר גם הוא: DOCS_MISSING). סופר-אדמין רואה גם "אישור חריג בלי כל המסמכים" (שואל "בטוח?" ושולח קוד למייל).
+// panel 66: שורה (לא כרטיס): עיגול עם האות הראשונה, השם, התגיות והבעלים; נפתחת למשטח רך עם העובדות, המסמכים, המסלול, ההיסטוריה
+// והפעולות בגלולות. האייקונים בקו אפור; בלי עיגולים סגולים.
 import { useCallback, useEffect, useState } from "react";
-import { Building2, ChevronDown, ChevronUp, Gift, History, AlertTriangle } from "@/components/icons";
+import { ChevronDown, Gift, History, AlertTriangle } from "@/components/icons";
+import { Avatar } from "./kit";
 import { Banner, Tag, ghostBtn, solidBtn } from "./panelKit";
 import StaffNotes from "./StaffNotes";
 import { ContactSquare } from "./contactGlyphs";
@@ -29,10 +32,8 @@ const STATUS_TONE: Record<CompanyStatus, "wait" | "ok" | "danger" | "muted"> = {
 };
 // פעילה — "מאז" (אישור או ביטול השעיה: מהשורה לא ידוע איזה מהם; ההיסטוריה בכרטיס אומרת).
 const DECIDED_VERB: Partial<Record<CompanyStatus, string>> = { active: "פעילה מאז", rejected: "נדחתה", suspended: "הושעתה" };
-const TONE_COLOR: Record<string, { color: string; bg: string }> = {
-  green: { color: "var(--green)", bg: "var(--green-soft)" }, blue: { color: "var(--brand)", bg: "var(--brand-soft)" },
-  yellow: { color: "var(--yellow)", bg: "var(--yellow-soft)" }, red: { color: "var(--red)", bg: "var(--red-soft)" }, muted: { color: "var(--text-3)", bg: "var(--surface)" },
-};
+/** panel 66: הגוון של המסלול כנקודה בתגית האפורה. */
+const ST_OF: Record<string, string> = { green: "ok", blue: "info", yellow: "wait", red: "danger", muted: "" };
 
 /** שורת הזמן בכותרת: בקשה ממתינה — כמה זמן היא בתור; אחרת — מתי הוחלט (או נפתחה, לחברה מלפני REG-2). */
 export function cardWhen(c: Company, now: Date = new Date()): string {
@@ -57,7 +58,7 @@ export function CompanyFacts({ c }: { c: Company }) {
   const edited = editedAfterSend(c);
   const owner = c.owner;
   return (
-    <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px 18px" }}>
+    <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "14px 18px" }}>
       <Fact k="tax" label="ח.פ. / ע.מ.">
         {isMasked(c.tax_id) ? <>
           <span dir="ltr" style={{ fontFamily: "var(--mono)" }}>{c.tax_id}</span>
@@ -85,7 +86,7 @@ export function CompanyFacts({ c }: { c: Company }) {
         </span>
       </Fact>
       <Fact k="code" label="קוד החברה">
-        {c.invite_code ? <span dir="ltr" style={{ fontFamily: "var(--mono)", color: "var(--blue)" }}>{c.invite_code}</span> : "—"}
+        {c.invite_code ? <span className="code">{c.invite_code}</span> : "—"}
       </Fact>
       <Fact k="sent" label="נשלחה">
         <span title={fullWhen(sent)}>{whenText(sent) ?? "—"}</span>
@@ -103,7 +104,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
   return (
     <ol style={{ display: "flex", flexDirection: "column", gap: "10px", listStyle: "none", padding: 0, margin: 0 }} data-history="">
       {items.map((h) => (
-        <li key={h.id} style={{ borderInlineStart: "2px solid var(--border-2)", paddingInlineStart: "10px" }} data-history-item={h.id}>
+        <li key={h.id} style={{ borderInlineStart: "2px solid var(--brand-line)", paddingInlineStart: "12px" }} data-history-item={h.id}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px", alignItems: "baseline" }}>
             <b style={{ fontSize: "14px", color: "var(--text)" }}>{h.label}</b>
             <span style={{ fontSize: "13px", color: "var(--text-2)" }}>{h.who}</span>
@@ -148,8 +149,8 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
   };
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "16px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>
-      <div style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-3)" }}>מסלול וחיוב</div>
+    <div style={{ background: "var(--card)", borderRadius: "18px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: "8px" }} data-company-billing="">
+      <div style={{ fontSize: "14px", fontWeight: 800, color: "var(--text)" }}>מסלול וחיוב</div>
       <div style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.7 }}>
         <div>{lcCfg.label}: {companySummary(c.billing)}</div>
         <div>בניינים בתיק: {c.billing.active_buildings}{c.billing.pending_buildings ? `, ועוד ${c.billing.pending_buildings} בקשות ממתינות` : ""}</div>
@@ -162,14 +163,14 @@ function BillingBox({ c, canGrant, onAction }: { c: Company; canGrant: boolean; 
           </button>
         ) : !c.billing.live_subscription_status ? (
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-            <Gift size={14} color="var(--text-3)" />
+            <Gift size={18} />
             <select value={grantPlan} onChange={(e) => setGrantPlan(e.target.value)}
-              style={{ minHeight: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }}>
+              className="input" style={{ height: "44px", width: "auto", fontSize: "14px" }}>
               {/* PRICING-2b: בלי מסלול קודם שכבר לא נמכר (bloc מסרב להעניק אותו) */}
               {MGMT_PLAN_OPTIONS.filter((p) => p.value !== "mgmt_free" && !p.legacy).map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
             <input value={grantReason} onChange={(e) => setGrantReason(e.target.value)} placeholder="סיבה (פיילוט, שותפות...)"
-              style={{ flex: 1, minWidth: "140px", minHeight: "44px", padding: "0 10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)", color: "var(--text)", fontSize: "13.5px" }} />
+              className="input" style={{ flex: 1, minWidth: "140px", height: "44px", fontSize: "14px" }} />
             <button onClick={() => doGrant("grant")} disabled={!!loading || grantReason.trim().length < 3}
               style={{ ...solidBtn("var(--brand)"), minHeight: "44px", fontSize: "13.5px", opacity: grantReason.trim().length < 3 ? 0.5 : 1 }}>
               {loading === "grant" ? "מעניק..." : "הענקת מסלול ללא תשלום"}
@@ -246,36 +247,29 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
   }, [expanded, c.id, c.decided_at, c.details_updated_at, c.status]);
 
   return (
-    <div className="card" style={{ padding: 0, overflow: "hidden" }} data-company={c.id} data-company-status={c.status}>
-      <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} data-company-toggle=""
-        style={{ width: "100%", minHeight: "64px", padding: "14px 16px", display: "flex", alignItems: "center", gap: "12px", background: "transparent", border: "none", textAlign: "right", color: "var(--text)", cursor: "pointer" }}>
-        <span aria-hidden style={{ width: "40px", height: "40px", borderRadius: "50%", background: "var(--brand-soft)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <Building2 size={20} color="var(--brand)" strokeWidth={1.7} />
-        </span>
+    <div style={{ borderBottom: "1px solid var(--hair)" }} data-company={c.id} data-company-status={c.status}>
+      <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} data-company-toggle="" className="row" style={{ borderBottom: "none", alignItems: "flex-start" }}>
+        <Avatar name={c.name} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "15.5px", fontWeight: 700 }}>{c.name}</span>
+            <span className="row-title" style={{ whiteSpace: "normal" }}>{c.name}</span>
             <Tag tone={STATUS_TONE[c.status] ?? "muted"}>{STATUS_LABEL[c.status] ?? c.status}</Tag>
             {edited && <Tag tone="info">עודכנה אחרי השליחה</Tag>}
             {vTag && <span data-verify-tag={verifyStatus(c)}><Tag tone={vTag.tone}>{vTag.text}</Tag></span>}
-            {c.billing && lcCfg && (
-              <span style={{ fontSize: "12px", fontWeight: 600, padding: "2px 10px", borderRadius: "99px", background: TONE_COLOR[lcCfg.tone].bg, color: TONE_COLOR[lcCfg.tone].color }}>
-                {companySummary(c.billing)}
-              </span>
-            )}
+            {c.billing && lcCfg && <span className={`st ${ST_OF[lcCfg.tone] ?? ""}`.trim()}>{companySummary(c.billing)}</span>}
           </span>
-          <span style={{ display: "block", fontSize: "13px", color: "var(--text-2)", marginTop: "3px" }}>
+          <span className="row-meta">
             {c.owner?.full_name?.trim() || "ללא שם"}
+            <span style={{ color: c.status === "pending_approval" ? "#B45309" : "var(--text-3)", fontWeight: c.status === "pending_approval" ? 700 : 400 }} data-company-when="">
+              {" "}{cardWhen(c)}
+            </span>
           </span>
         </span>
-        <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px", flexShrink: 0 }}>
-          <span style={{ fontSize: "12.5px", color: c.status === "pending_approval" ? "var(--yellow)" : "var(--text-3)" }} data-company-when="">{cardWhen(c)}</span>
-          {expanded ? <ChevronUp size={16} color="var(--text-3)" /> : <ChevronDown size={16} color="var(--text-3)" />}
-        </span>
+        <ChevronDown size={18} className="row-chev" style={{ marginTop: "10px", transform: expanded ? "rotate(180deg)" : undefined, transition: "transform .2s" }} />
       </button>
 
       {expanded && (
-        <div style={{ borderTop: "1px solid var(--border)", padding: "16px", display: "flex", flexDirection: "column", gap: "16px" }} data-company-body="">
+        <div style={{ margin: "0 0 14px", padding: "16px", borderRadius: "22px", background: "var(--wash)", display: "flex", flexDirection: "column", gap: "16px" }} data-company-body="">
           {edited && <Banner tone="warn">הבעלים עדכן את הבקשה אחרי שנשלחה ({whenText(c.details_updated_at)}). עברו על הפרטים לפני שמחליטים.</Banner>}
           <CompanyFacts c={c} />
           {canNotes && <StaffNotes entity="company" id={c.id} collapsible />}
@@ -285,7 +279,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
               <div style={{ fontSize: "12.5px", color: "var(--text-3)", marginBottom: "6px" }}>ערים ({(c.coverage_areas ?? []).length})</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {(c.coverage_areas ?? []).map((a) => (
-                  <span key={a} style={{ fontSize: "13px", padding: "4px 10px", borderRadius: "99px", background: "var(--brand-soft)", color: "var(--text)" }}>{a}</span>
+                  <span key={a} className="st plain" style={{ background: "var(--card)" }}>{a}</span>
                 ))}
               </div>
             </div>
@@ -299,8 +293,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
           )}
 
           {reason && (
-            <div style={{ display: "flex", gap: "10px", padding: "12px 14px", borderRadius: "16px", background: "var(--yellow-soft)", border: "1px solid var(--yellow-line)" }} data-company-reason="">
-              <AlertTriangle size={16} color="var(--yellow)" style={{ flexShrink: 0, marginTop: "3px" }} />
+            <div style={{ display: "flex", gap: "10px", padding: "12px 14px", borderRadius: "18px", background: "var(--card)" }} data-company-reason="">
+              <AlertTriangle size={19} style={{ flexShrink: 0, marginTop: "1px" }} />
               <div>
                 <div style={{ fontSize: "12.5px", color: "var(--text-3)" }}>הסיבה שנמסרה לחברה</div>
                 <p style={{ fontSize: "14px", color: "var(--text)", whiteSpace: "pre-line", marginTop: "2px" }}>{reason}</p>
@@ -313,8 +307,8 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
           <BillingBox c={c} canGrant={canGrant} onAction={onAction} />
 
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12.5px", color: "var(--text-3)", marginBottom: "8px" }}>
-              <History size={14} /> מה קרה עם הבקשה
+            <div style={{ display: "flex", alignItems: "center", gap: "7px", fontSize: "14px", fontWeight: 800, color: "var(--text)", marginBottom: "10px" }}>
+              <History size={18} /> מה קרה עם הבקשה
             </div>
             {historyError ? <p style={{ fontSize: "13.5px", color: "var(--text-3)" }}>טעינת ההיסטוריה נכשלה.</p>
               : history === null ? <p style={{ fontSize: "13.5px", color: "var(--text-3)" }}>טוען…</p>
@@ -322,7 +316,7 @@ export default function CompanyCard({ c, canGrant, canDecide, onAction, onDecide
           </div>
 
           {(actions.length > 0 || canVerify) && (
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingTop: "12px", borderTop: "1px solid var(--border)" }} data-company-actions="">
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingTop: "14px", borderTop: "1px solid var(--hair)" }} data-company-actions="">
               {canVerify && (
                 <button type="button" onClick={() => onVerify!(c)} data-company-verify={verifyStatus(c)}
                   style={{ ...(verifyStatus(c) === "verified" ? { ...ghostBtn, minHeight: "48px" } : solidBtn("var(--blue)")), flex: 1 }}>

@@ -6,6 +6,7 @@
 //     הערה, מתי) — ושלוש החלטות: להסתיר לכולם (עם סיבה, לא חובה), להשאיר (חוזר ומוצג, הדיווחים נסגרים), להעביר לוועד (לא הודעה על
 //     מודעה — שיחה של שניים). הצלחה רק כש-bloc אישר; אחרת המשפט שלו.
 //   • שלושה מצבים נפרדים לתור: טוען, כשל ("וזה לא אומר שאין דיווחים"), ריק.
+import { Pulse } from "@/components/ui/kit";
 import { useCallback, useEffect, useState } from "react";
 import { Banner, Tag, ghostBtn, solidBtn, textareaStyle } from "@/components/ui/panelKit";
 import {
@@ -194,14 +195,12 @@ export function ContentReportsView({ data, filter, now, canManage, onRetry, onDo
   data: Queue; filter: CrFilter; now: number; canManage: boolean; onRetry?: () => void; onDone: (m: string) => void; message?: string | null
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  // panel 66: הראש של המסך — דופק
   const head = (
-    <div>
-      <h1 style={{ fontSize: "22px", fontWeight: 800 }}>דיווחים על תוכן</h1>
-      <p style={{ fontSize: "14px", color: "var(--text-2)", marginTop: "4px", lineHeight: 1.6 }} data-cr-privacy="">
-        הודעות בצ&apos;אט הבניין, בקשות ותגובות בלוח, מודעות בשוק והודעות על מודעה. אחרי 3 דיווחים של דיירים שונים הפריט מוסתר אוטומטית עד ההחלטה כאן. {CR_PRIVACY_TEXT}
-      </p>
-    </div>
+    <Pulse kicker="דיווחים על תוכן" title="תוכן שדיירים דיווחו עליו"
+      sub={<span data-cr-privacy="">הודעות בצ&apos;אט הבניין, בקשות ותגובות בלוח, מודעות בשוק והודעות על מודעה. אחרי 3 דיווחים של דיירים שונים הפריט מוסתר אוטומטית עד ההחלטה כאן. {CR_PRIVACY_TEXT}</span>} data={{ "data-cr-pulse": "" }} />
   );
+
   if (data.state === "missing") return <>{head}<Banner tone="warn">{CR_SQL_MISSING_TEXT}</Banner></>;
   const tabs = (
     <nav aria-label="מצב" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }} data-cr-tabs="">

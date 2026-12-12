@@ -1,7 +1,8 @@
 "use client";
 // broadcastKit — חלקים משותפים לשליחת הודעה לבניינים ולניהול מה שנשלח (bloc UI-R5a):
 // כרטיס עם כותרת, חלון, מתג, בחירת עדיפות, בחירת "כמה זמן תוצג", הודעה, ובקשה ל-API.
-import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
+import { Sheet } from "./kitClient";
 import { X, AlertTriangle, Info, CheckCircle2 } from "@/components/icons";
 import { ilDateTime } from "@/lib/committee";
 import {
@@ -21,40 +22,11 @@ export function Section({ title, hint, children, id }: { title: string; hint?: s
   );
 }
 
+/** panel 66: החלון של הפאנל: בטלפון עולה מלמטה (כמו ב-bloc), במחשב באמצע (ה-Sheet של kitClient; אותם props ואותו מיקוד). */
 export function Modal({ title, onClose, children, width = 520, busy = false }: {
   title: string; onClose: () => void; children: React.ReactNode; width?: number; busy?: boolean;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  // Escape לפי המצב העדכני (ref), בלי להריץ מחדש את ההתמקדות בכל רינדור.
-  const live = useRef({ busy, onClose });
-  live.current = { busy, onClose };
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !live.current.busy) live.current.onClose(); };
-    window.addEventListener("keydown", onKey);
-    box.current?.querySelector<HTMLElement>("input, textarea, button:not([data-modal-close])")?.focus();
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      // החלון נסגר — המיקוד חוזר לכפתור שפתח אותו.
-      if (back && document.contains(back)) back.focus();
-    };
-  }, []);
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", background: "rgba(28,10,60,.32)", backdropFilter: "blur(4px)" }}
-      onClick={() => { if (!busy) onClose(); }}>
-      <div ref={box} dir="rtl" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: `${width}px`, maxHeight: "92dvh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "22px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
-          <h2 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text)" }}>{title}</h2>
-          <button type="button" data-modal-close="" onClick={onClose} disabled={busy} aria-label="סגירה"
-            style={{ width: "44px", height: "44px", margin: "-10px -10px 0 0", background: "none", border: "none", color: "var(--text-2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <X size={20} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
+  return <Sheet title={title} onClose={onClose} width={width} busy={busy}>{children}</Sheet>;
 }
 
 export function Toggle({ checked, onChange, label, hint, name }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; name: string }) {
@@ -132,13 +104,16 @@ export function DurationPicker({ value, date, keepNone, onChange, onDate, onKeep
   );
 }
 
+/** panel 66: הודעה בתוך מסך: משטח בגוון רך של המצב, בלי מסגרת; האייקון בקו אפור (כמו כל האייקונים בפנים), הכתב שחור. */
 export function Banner({ tone, children, action }: { tone: "ok" | "error" | "warn" | "info"; children: React.ReactNode; action?: React.ReactNode }) {
   const c = tone === "ok" ? "var(--green)" : tone === "error" ? "var(--red)" : tone === "warn" ? "var(--yellow)" : "var(--brand)";
+  // panel 66: רקע רך בלי מסגרת; לאזהרה הצהוב הרך של הטוקנים (הצהוב הכהה מעורבב נראה חום).
+  const bg = tone === "warn" ? "var(--yellow-soft)" : `color-mix(in srgb, ${c} 8%, white)`;
   const Icon = tone === "ok" ? CheckCircle2 : tone === "info" ? Info : AlertTriangle;
   return (
-    <div role={tone === "error" ? "alert" : "status"} style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "12px 14px", borderRadius: "16px", background: `color-mix(in srgb, ${c} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${c} 25%, transparent)`, fontSize: "14px", color: "var(--text)", lineHeight: 1.6 }}>
-      <Icon size={17} color={c} style={{ flexShrink: 0, marginTop: "3px" }} />
-      <div style={{ flex: 1, minWidth: 0 }}>{children}{action && <div style={{ marginTop: "8px" }}>{action}</div>}</div>
+    <div role={tone === "error" ? "alert" : "status"} data-banner={tone} style={{ display: "flex", gap: "10px", alignItems: "flex-start", padding: "13px 14px", borderRadius: "18px", background: bg, color: "var(--text)", fontSize: "14px", lineHeight: 1.55 }}>
+      <Icon size={19} style={{ flexShrink: 0, marginTop: "1px" }} />
+      <div style={{ flex: 1, minWidth: 0 }}>{children}{action && <div style={{ marginTop: "10px" }}>{action}</div>}</div>
     </div>
   );
 }
@@ -169,6 +144,8 @@ export async function sendBroadcastApi<T = Record<string, unknown>>(method: "POS
   }
 }
 
-export const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minHeight: "44px", padding: "0 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontSize: "14px", fontWeight: 600 };
-export const solidBtn = (bg: string, fg = "white"): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "48px", padding: "0 18px", borderRadius: "var(--pill)", border: "none", background: bg, color: fg, fontSize: "15px", fontWeight: 700 });
+/** panel 66: כפתור משני: גלולה לבנה עם קו דק; האייקון בו אפור (כמו בכל המסך). */
+export const ghostBtn: React.CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "7px", minHeight: "44px", padding: "0 16px", borderRadius: "var(--pill)", border: "1px solid var(--border-2)", background: "var(--card)", color: "var(--text)", fontSize: "14.5px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" };
+/** כפתור מלא: גלולה בצבע; האייקון בצבע הכתב (לבן על סגול). */
+export const solidBtn = (bg: string, fg = "white"): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "48px", padding: "0 20px", borderRadius: "var(--pill)", border: "none", background: bg, color: fg, fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer", ...({ "--ic": "currentColor", "--ic-deep": "currentColor", "--ic-fill": "rgba(255,255,255,.22)", "--ic-cut": "transparent" } as CSSProperties) });
 export const fieldLabel: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "6px", fontSize: "13.5px", color: "var(--text-2)" };

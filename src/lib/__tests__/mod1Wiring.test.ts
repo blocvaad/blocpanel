@@ -76,7 +76,7 @@ describe("MOD-1 — private-message reports in the panel", () => {
       expect(c, f).toContain('reportRowsFilter(can(g.session.role, "dm_reports.read"), can(g.session.role, "content_reports.read"))');
       expect(c, f).toContain("if (hidden) q = q.or(hidden);");
     }
-    expect(read("src/components/layout/TopBar.tsx")).toContain("ההתראות לא נטענו. נסו שוב בעוד רגע.");
+    expect(read("src/components/layout/NotificationCenter.tsx")).toContain("ההתראות לא נטענו. נסו שוב בעוד רגע.");   // panel 66: the center
   });
 
   it("a reported file opens in the browser only: POST (logged), the AAD of bloc, a safe type; the blob is released", () => {

@@ -6,13 +6,14 @@ import { actorOf } from "@/lib/moneyActions";
 import { can } from "@/lib/permissions";
 import { reportRowsFilter } from "@/lib/dmReports";
 import { OVERVIEW_FAILED_TEXT, OVERVIEW_PARTIAL_TEXT, OVERVIEW_CAPPED_TEXT } from "@/lib/dashboardTexts";
-import StatCard from "@/components/ui/StatCard";
+import { Ledger, Lg, Quiet, Row, Rows, Sec } from "@/components/ui/kit";
+import { planLabel } from "@/lib/plans";
 import RevenueChart from "@/components/charts/RevenueChart";
 import AlertsPanel from "@/components/ui/AlertsPanel";
 import RecentActivity from "@/components/ui/RecentActivity";
 import Link from "next/link";
 import CategoryPills from "@/components/layout/CategoryPills";
-import { Building2, Users, CreditCard, Wrench, Clock, TrendingUp, AlertTriangle, CheckCircle } from "@/components/icons";
+import { Building2, Users, CreditCard, Wrench, Hourglass, Receipt } from "@/components/icons";
 export const dynamic = "force-dynamic";
 
 
@@ -39,7 +40,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   // גבייה בבניינים (כספי הבניינים — לא הכנסה של bloc), לפי מועד התשלום בפועל, חודש בשעון ישראל.
   const revenueData = (d?.revenueByMonth ?? []).map(({ month, amount }) => ({ month: heMonthLabel(month), amount }));
   const buildings = d && !failed.has("recentBuildings") ? d.recentBuildings : null;
-  const value = (v: unknown) => (stats ? Number(v ?? 0) : "—");
+  const value = (v: unknown) => (stats ? Number(v ?? 0).toLocaleString("he-IL") : "—");
+  const num = value;
   // מונה שלא נטען — null (בכרטיס "—", ובהתראות "לא נטען"), אף פעם 0.
   const pendingReports = d?.counts.pendingReports ?? null;
   const supplierQueue = d?.counts.supplierQueue ?? null;
@@ -65,7 +67,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const anyLoaded = !!stats || companiesPending !== null || linkRequests !== null || pendingReports !== null;
 
   return (
-    <div style={{display:"flex",flexDirection:"column",gap:"24px"}}>
+    <div className="stack" style={{gap:"26px"}}>
 
       {denied && (
         <div className="card" style={{padding:"12px 16px",fontSize:"13px",color:"var(--yellow)",borderColor:"var(--yellow-line)"}}>
@@ -108,60 +110,48 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       <CategoryPills role={session.role} skip={["/overview"]} />
 
-      {/* Stats - 2x2 on mobile, 4x2 on desktop */}
-      <div>
-        <h2 className="section-title" style={{marginBottom:"12px"}}>נתונים כלליים</h2>
-        <div className="stat-grid">
-          <StatCard label="בניינים פעילים" value={value(stats?.active_buildings)} total={stats ? Number(stats.total_buildings ?? 0) : undefined} icon={Building2} color="blue" href="/buildings"/>
-          <StatCard label="דיירים פעילים" value={value(stats?.total_tenants)} icon={Users} color="muted" href="/tenants"/>
-          <StatCard label="ממתינים לאישור" value={value(stats?.pending_approvals)} icon={Clock} color="yellow" href="/tenants" alert={Number(stats?.pending_approvals ?? 0)>0}/>
-          <StatCard label="תקלות פתוחות" value={value(stats?.open_tickets)} icon={Wrench} color="red" href="/tickets" alert={Number(stats?.open_tickets ?? 0)>0}/>
-          <StatCard label="תשלומים 30י" value={value(stats?.payments_30d)} icon={CreditCard} color="blue" href="/payments"/>
-          <StatCard label="גבייה בבניינים 30י" value={stats ? `₪${Number(stats.revenue_30d ?? 0).toLocaleString("he-IL")}` : "—"} icon={TrendingUp} color="green" href="/payments"/>
-          <StatCard label="דיווחים ממתינים לוועד" value={pendingReports ?? "—"} icon={AlertTriangle} color="yellow" href="/debt" alert={(pendingReports ?? 0)>0}/>
-          <StatCard label="סה״כ בניינים" value={value(stats?.total_buildings)} icon={CheckCircle} color="muted" href="/buildings"/>
-        </div>
-      </div>
+      {/* panel 66 (הבעלים 12/12: "בסקירה ... רק מה שמתחתיו צריך שדרוג"): מתחת לגלולות, מבנה חדש: ספר מספרים על קווים (במקום
+          ריבועים), הגבייה בעמודות שלנו, מה מחכה לטיפול כשורות, והבניינים והפעילות האחרונים כשורות. במחשב: שני טורים. */}
+      <Sec title="המספרים" data={{ "data-overview-numbers": stats ? "loaded" : "missing" }}>
+        <Ledger cols={3} label="המספרים של הפלטפורמה">
+          <Lg label="בניינים פעילים" icon={<Building2 size={18} />} value={value(stats?.active_buildings)} href="/buildings"
+            sub={stats ? `מתוך ${Number(stats.total_buildings ?? 0).toLocaleString("he-IL")}` : undefined} data={{ "data-stat-card": "buildings" }} />
+          <Lg label="דיירים פעילים" icon={<Users size={18} />} value={num(stats?.total_tenants)} href="/tenants" data={{ "data-stat-card": "tenants" }} />
+          <Lg label="ממתינים לאישור" icon={<Hourglass size={18} />} value={num(stats?.pending_approvals)} href="/tenants"
+            tone={Number(stats?.pending_approvals ?? 0) > 0 ? "red" : undefined} data={{ "data-stat-card": "pending" }} />
+          <Lg label="תקלות פתוחות" icon={<Wrench size={18} />} value={num(stats?.open_tickets)} href="/tickets"
+            tone={Number(stats?.open_tickets ?? 0) > 0 ? "red" : undefined} data={{ "data-stat-card": "tickets" }} />
+          <Lg label="תשלומים ב-30 יום" icon={<CreditCard size={18} />} value={num(stats?.payments_30d)} href="/payments" data={{ "data-stat-card": "payments" }} />
+          <Lg label="דיווחים לוועד" icon={<Receipt size={18} />} value={pendingReports === null ? "—" : pendingReports.toLocaleString("he-IL")} href="/debt"
+            tone={(pendingReports ?? 0) > 0 ? "red" : undefined} sub="ממתינים לאישור הוועד" data={{ "data-stat-card": "reports" }} />
+        </Ledger>
+      </Sec>
 
-      {/* Revenue + Alerts */}
-      <div className="charts-row">
-        <RevenueChart data={revenueData} failed={revenueFailed}/>
+      <div className="duo">
+        <RevenueChart data={revenueData} failed={revenueFailed} last30={stats ? Number(stats.revenue_30d ?? 0) : null}/>
         <AlertsPanel stats={stats ? { pending_approvals: Number(stats.pending_approvals ?? 0), open_tickets: Number(stats.open_tickets ?? 0) } : null} extra={{ pendingReports, supplierQueue, declined30, companiesPending, linkRequests }}/>
       </div>
 
-      {/* Recent buildings */}
-      <div>
-        <h2 className="section-title" style={{marginBottom:"12px"}}>בניינים אחרונים</h2>
-        {buildings!==null&&buildings.length>0&&(
-          <div className="card" style={{overflow:"hidden"}} data-recent-buildings="">
-            {buildings.map((b,i)=>(
-              <div key={b.id} style={{padding:"12px 16px",display:"flex",alignItems:"center",gap:"12px",borderTop:i?"1px solid var(--border)":"none"}}>
-                <span className="icon-circle sm" aria-hidden><Building2 size={17}/></span>
-                <span style={{flex:1,fontSize:"15px",fontWeight:600,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.name}</span>
-                <span className="badge badge-blue" style={{fontSize:"12px"}}>{b.plan??"free"}</span>
-                <span style={{fontSize:"12.5px",color:"var(--text-3)",flexShrink:0}}>{b.created_at ? new Date(b.created_at).toLocaleDateString("he-IL") : ""}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {buildings===null&&(
-          <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>הבניינים האחרונים לא נטענו</div>
-        )}
-        {buildings!==null&&buildings.length===0&&(
-          <div className="card" style={{padding:"32px",textAlign:"center",color:"var(--text-3)"}}>אין בניינים עדיין</div>
-        )}
-        <Link href="/buildings" className="btn btn-ghost" style={{marginTop:"12px",width:"100%"}}>
-          לכל הבניינים
-        </Link>
-      </div>
+      <div className="duo">
+        <Sec title="בניינים אחרונים" link={{ href: "/buildings", label: "לכל הבניינים" }}>
+          {buildings===null ? (
+            <Rows><Quiet bad>הבניינים האחרונים לא נטענו</Quiet></Rows>
+          ) : buildings.length===0 ? (
+            <Rows><Quiet icon={<Building2 size={20}/>}>אין בניינים עדיין</Quiet></Rows>
+          ) : (
+            <Rows data={{ "data-recent-buildings": buildings.length }}>
+              {buildings.map((b)=>(
+                <Row key={b.id} href={`/buildings/${b.id}`} lead={<Building2 size={22}/>} title={b.name}
+                  meta={b.created_at ? `נפתח ${new Date(b.created_at).toLocaleDateString("he-IL",{timeZone:"Asia/Jerusalem"})}` : undefined}
+                  end={<span className="st plain">{planLabel(b.plan ?? "free")}</span>} />
+              ))}
+            </Rows>
+          )}
+        </Sec>
 
-      {/* Recent activity */}
-      <div>
-        <h2 className="section-title" style={{marginBottom:"12px"}}>פעילות אחרונה</h2>
-        <RecentActivity logs={logs??[]}/>
-        <Link href="/logs" className="btn btn-ghost" style={{marginTop:"12px",width:"100%"}}>
-          לכל הפעולות
-        </Link>
+        <Sec title="פעילות אחרונה" link={{ href: "/logs", label: "לכל הפעולות" }}>
+          <RecentActivity logs={logs??[]}/>
+        </Sec>
       </div>
 
     </div>
