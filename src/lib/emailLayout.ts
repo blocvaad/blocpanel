@@ -20,8 +20,8 @@ const ORIGIN = 'https://www.blocvaad.co.il'
 export const BRAND = '#0050E0'
 export const BRAND_GRAD = 'linear-gradient(135deg,#005CEA 0%,#0050E0 50%,#0044D2 100%)'
 /**
- * הלוגו המקורי (BrandLogo — b גרפי, l קפסולה, o/c טבעות) כ-PNG לבן שקוף, 3x.
- * נוצר מהרכיב עצמו (components/ui/BrandB.tsx), לא שרטוט חדש. PNG ולא SVG —
+ * הלוגו של bloc כ-PNG לבן שקוף, 3x, מהאתר של bloc. panel 68 (bloc BRAND-4, הבעלים 13/12 20:02): המילה החדשה, הלבנה עם ההצללה הרכה;
+ * אותה כתובת, ולכן גם המיילים של הפאנל מקבלים אותה בלי שינוי כאן. נוצר ב-bloc מ-lib/brand/wordmark, לא שרטוט חדש. PNG ולא SVG —
  * Gmail/Outlook לא מציגים SVG במייל. כתובת קנונית: Gmail מושך את התמונה
  * דרך ה-proxy שלו מהדומיין הציבורי. אם התמונות חסומות — alt "bloc" בלבן.
  */

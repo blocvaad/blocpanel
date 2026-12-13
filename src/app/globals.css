@@ -44,7 +44,7 @@ html { direction: rtl; }
   --radius:      14px;
   --pill:        999px;
   --sidebar-w:   288px;
-  --bottom-nav-h: 72px;
+  --bottom-nav-h: 80px;   /* panel 68: 72 עד שהאייקונים נכנסו לעיגולים של 40 */
   /* panel 66 (הבעלים 12/12): בתוך המסכים: אייקונים בקו דק אפור, קווי הפרדה דקים במקום מסגרות, ומשטח רך לשדות ולשורה שנלחצת */
   --icon:        #7C7B8A;
   --hair:        #EEEDF3;
@@ -124,8 +124,10 @@ input, select, textarea { font-family: inherit; color: var(--text); }
     padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--border); }
   .bottom-nav a, .bottom-nav button { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px;
     border:none; background:none; color:var(--text-3); font:inherit; font-size:11.5px; font-weight:600; text-decoration:none; position:relative; }
-  .bottom-nav .bn-icon { width:52px; height:30px; border-radius:var(--pill); display:flex; align-items:center; justify-content:center; transition:background .15s, color .15s;
-    --ic: var(--icon); --ic-deep: #56556A; --ic-fill: #EDECF3; --ic-cut: #FFFFFF; }
+  /* panel 68 (bloc BRAND-4; הבעלים 13/12 21:10, 21:17: "עגולים כמו תפריט הצד... בכל הפלטפורמות"): כל אייקון בעיגול, כמו ‎.nav-dot של
+     התפריט (אותו רקע ואותם צבעים לאייקון), 40px; הפעיל: העיגול הסגול והאייקון בלבן */
+  .bottom-nav .bn-icon { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background .15s, color .15s;
+    background:var(--surface); --ic: var(--icon); --ic-deep: #56556A; --ic-fill: #E9E8F0; --ic-cut: #FFFFFF; }
   .bottom-nav .active { color:var(--brand); }
   /* panel 66: האייקונים רק אפור או לבן (הבעלים): הפעיל — גלולה סגולה ואייקון לבן */
   .bottom-nav .active .bn-icon { background:var(--brand-grad); color:#FFFFFF; --ic: #FFFFFF; --ic-deep: #FFFFFF; --ic-fill: rgba(255,255,255,.22); --ic-cut: transparent; }

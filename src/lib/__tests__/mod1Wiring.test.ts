@@ -119,7 +119,8 @@ describe("MOD-1 — the logos (MG-S1177)", () => {
     }
     expect(read("src/app/(panel)/buildings/[id]/report/page.tsx")).toContain("<span>bloc · ניהול בניינים</span>");
     expect(read("src/app/(panel)/buildings/[id]/report/page.tsx")).not.toContain("blocpanel — ניהול בניינים");
-    expect(read("public/brand/bloc-wordmark-blue.svg")).toContain('stop-color="#2B2BD7"');
+    // panel 68 (bloc BRAND-4, the owner 13/12 20:02): the new logo of bloc, generated from bloc lib/brand/wordmark (src/lib/__tests__/brand4Logo.test.ts)
+    expect(read("public/brand/bloc-wordmark-blue.svg")).toContain('stop-color="#011289"');
     expect(read("public/brand/bloc-icon.svg")).toContain('viewBox="0 0 512 512"');
   });
 });
