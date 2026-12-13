@@ -10,7 +10,7 @@ describe("twoFactorEmail", () => {
   const m = twoFactorEmail("482913", new Date("2026-09-28T09:00:00Z"));
   it("the bloc branded layout: RTL, blue header, the original logo", () => {
     expect(m.html).toContain('dir="rtl"');
-    expect(m.html).toContain("#1D4ED8");
+    expect(m.html).toContain("#0050E0");   // panel 67: the blue of the logo
     expect(m.html).toContain("https://www.blocvaad.co.il/brand/bloc-logo-white.png");
     expect(m.html).not.toContain("#09090b");          // the old dark card is gone
   });

@@ -73,7 +73,7 @@ describe("the map, the list, the switch", () => {
     const rows = [...out.matchAll(/data-hs-map-row="([a-z_]+)"/g)].map((m) => m[1]);
     // bloc HOME-14 (982): no row for the place of the four buttons (they left the home); the place itself stays, with its cards.
     // bloc HOME-15b (1012): none for the places after the daily question and the weather either (both went up to two squares under mine)
-    expect(rows).toEqual(["top", "after_insights", "after_event", "after_main", "after_market", "after_holiday", "after_weekly", "after_progress", "end"]);
+    expect(rows).toEqual(["top", "after_insights", "after_event", "after_main", "after_holiday", "after_market", "after_weekly", "after_progress", "end"]);   // bloc UI-R9h
     expect(out).toContain('data-hs-zone="after_question"');
     expect(out).toContain('data-hs-zone="after_happening"');
     expect(out).toMatch(new RegExp(`data-hs-zone="after_tiles"[\\s\\S]*?data-hs-zone-card="${C1}"`));
@@ -226,9 +226,14 @@ describe("the phone — each shape like bloc", () => {
     expect(withImg).toContain("חדש");
     expect(plain).toContain("גוף שנשאר");
   });
+  it("the top of the phone: the waves in the blue of the logo, like the home of bloc (bloc UI-R9h)", () => {
+    const out = html(createElement(PhoneFrame, { width: 390, slot: "after_main", children: createElement("div") }));
+    expect(out).toContain("%230050E0");
+    expect(out).not.toMatch(/%231D4ED8|%232563EB/);
+  });
   it("a solid banner: blue, white text; the X says until tomorrow when daily", () => {
     const out = P({ style: "solid", dismiss: "daily", items: [item({ cta: "לפרטים", link: { kind: "route", path: "/chat" } })] });
-    expect(out).toContain("background:#1D4ED8");
+    expect(out).toContain("background:#0050E0");   // bloc UI-R9h: the blue of the logo
     expect(out).toContain('aria-label="סגירה עד מחר"');
     expect(out).toContain("לפרטים");
   });
@@ -254,7 +259,7 @@ describe("the phone — each shape like bloc", () => {
     // the rows of the bloc home after HOME-15b, in order: no row for the place of the four buttons (they left the home), and none for the
     // places after the daily question and the weather (both went up to two squares under mine)
     const rows = [...f.matchAll(/data-phone-row="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"'));
-    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (דייר), מזג האוויר ושאלת היום, ו"לטיפול שלך" (ועד)', "בלוק מרקט", "החג",
+    expect(rows).toEqual(["המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", '"עכשיו בבניין"', '"שלי" (דייר), מזג האוויר ושאלת היום', "החג", "בלוק מרקט",
       '"מה מבשלים?" ו"סרטים מומלצים"', '"השכנים ממליצים" ומדד הבניין']);
     // a card in that place sits right after the top screen
     const g = html(createElement(PhoneFrame, { width: 390, slot: "after_tiles", children: createElement("i", { "data-x": "2" }) }));

@@ -40,7 +40,10 @@ export async function middleware(req: NextRequest) {
     // bloc PANEL-OPS-1 (החלטה 918): הזמנה לצוות — מי שמחזיק בקישור עוד אין לו חשבון. הדף רק קורא; הקבלה מאמתת את הקישור
     // (256 ביט אקראי, במסד רק הטביעה) ומגבילה קצב בעצמה. התאמה מדויקת לנתיב ה-API.
     pathname.startsWith("/invite/") ||
-    pathname === "/api/auth/invite"
+    pathname === "/api/auth/invite" ||
+    // panel 67 (bloc UI-R9h): "העתקת הקוד" במייל הקוד פותח את /code — מי שמחכה לקוד עוד לא מחובר. הדף רק קורא את הקוד מה-#
+    // (שלא נשלח לשרת) ומעתיק; אין בו קריאה לשרת. התאמה מדויקת.
+    pathname === "/code" || pathname === "/code/"
   ) {
     return NextResponse.next();
   }

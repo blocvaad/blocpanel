@@ -119,7 +119,7 @@ describe("the preview: the coupon chip and the offer line — exactly bloc's wor
     expect(tag(light, "data-ad-preview-coupon-chip")).toContain("border:1.5px dashed var(--ink-faint);color:var(--ink)");
     expect(tag(light, "data-ad-preview-coupon-copy")).toContain("background:var(--brand-light);color:var(--brand)");
     // bloc's tokens on the root, so the var()s resolve exactly as in the app
-    expect(tag(light, "data-ad-preview-coupon=")).toContain("--ink:#0F172A;--ink-soft:#475569;--ink-faint:#94A3B8;--ink-desc:#0F172A;--brand:#1D4ED8;--brand-light:#EFF6FF");
+    expect(tag(light, "data-ad-preview-coupon=")).toContain("--ink:#0F172A;--ink-soft:#475569;--ink-faint:#94A3B8;--ink-desc:#0F172A;--brand:#0050E0;--brand-light:#EDF4FF");
     // on a light background bloc's globals.css draws var(--ink-soft) text in the description voice: #0F172A, weight 400
     expect(tag(light, "data-ad-preview-offer")).toContain("font-size:13px;font-weight:400;line-height:1.375;color:var(--ink-desc);font-family:Assistant, Heebo");
     expect(light).toMatch(/font-size:15px;font-weight:400;color:var\(--ink-desc\);font-family:Assistant, Heebo[^"]*">קוד:</);

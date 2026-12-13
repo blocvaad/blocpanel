@@ -6,7 +6,7 @@
 //   • תוקף, ספירה ל-2, מפה, סטטיסטיקה, תבניות, כשל → משפט, וסכמת הפעולות (strict).
 import { describe, it, expect } from "vitest";
 import {
-  STUDIO_SHAPES, STUDIO_SLOTS, STUDIO_SOURCES, STUDIO_STATUSES, STUDIO_FREQUENCIES, STUDIO_ACCENTS, STUDIO_ICONS, STUDIO_ROUTES, HOME_MAP, SHAPE_INFO, SLOT_LABEL,
+  STUDIO_SHAPES, STUDIO_SLOTS, STUDIO_SOURCES, STUDIO_STATUSES, STUDIO_FREQUENCIES, STUDIO_ACCENTS, STUDIO_ICONS, STUDIO_ROUTES, HOME_MAP, SHAPE_INFO, SLOT_LABEL, ACCENT_INFO,
   LIMITS, CARD_TRANSITIONS, UPDATE_TRANSITIONS, STUDIO_PLANS, WHATS_NEW_SHAPES, STUDIO_TEMPLATES, STUDIO_CAP,
   itemCountOk, itemsRule, fitCount, safeHttpsUrl, parseLink, linkFromText, parseCard, parseUpdate, parseStudioList, parseStats, parseSwitchAnswer,
   parseCardAnswer, formFromCard, emptyForm, withShape, payloadOf, cardProblems, endedForm, validity, liveNow, liveCount, slotCards, countdownText,
@@ -43,17 +43,18 @@ describe("the constants — the same explicit values as the bloc test", () => {
     expect([...STUDIO_SHAPES]).toEqual(["banner", "tile", "circles", "carousel", "list", "deck"]);
     // bloc HOME-13 (decisions 956, 959, 973): the order of the home (the same keys): the top screen, (HOME-14: a second place), now in the building,
     // mine / to handle, the holiday under it, the daily question (for the committee above the score), the movie, the weather, the board, the score
-    // bloc HOME-19 (1147): the market went up above the holiday — its place with it
-    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_market", "after_holiday", "after_question", "after_weekly", "after_happening", "after_progress", "end"]);
+    // bloc HOME-19 (1147): the market went up above the holiday — its place with it. bloc UI-R9h (1438; MG-S1621, closed here): the
+    // holiday right under the weather and the question, the market after it; "to handle" left the home
+    expect([...STUDIO_SLOTS]).toEqual(["top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_market", "after_question", "after_weekly", "after_happening", "after_progress", "end"]);
     expect(HOME_MAP.map((r) => r.slot)).toEqual(STUDIO_SLOTS.slice(0, -1));
     // bloc HOME-14 (982, 979): the four buttons left the home (their place stays, with no row of its own); the movie row is the shelf
     // bloc HOME-17 (1029; MG-S1466, closed in panel 58): the committee "to handle" under the two squares, "neighbors recommend" above the score.
     // bloc HOME-20 (1167): "what's cooking" above the movies — the places did not move, only the names (like bloc lib/homeStudio/model)
-    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "מקום נוסף אחרי המסך העליון", '"עכשיו בבניין"', '"שלי" (דייר), מזג האוויר ושאלת היום, ו"לטיפול שלך" (ועד)', "בלוק מרקט", "החג",
-      "מקום נוסף אחרי החג", '"מה מבשלים?" ו"סרטים מומלצים"', 'מקום נוסף אחרי "סרטים מומלצים"', '"השכנים ממליצים" ומדד הבניין']);
+    expect(HOME_MAP.map((r) => r.row)).toEqual(["הכותרת", "המסך העליון (מה חדש, סרט, ספורט, מתכון וטיפ)", "מקום נוסף אחרי המסך העליון", '"עכשיו בבניין"', '"שלי" (דייר), מזג האוויר ושאלת היום', "החג", "בלוק מרקט",
+      "מקום נוסף אחרי בלוק מרקט", '"מה מבשלים?" ו"סרטים מומלצים"', 'מקום נוסף אחרי "סרטים מומלצים"', '"השכנים ממליצים" ומדד הבניין']);
     // bloc HOME-15b (1012): the weather and the daily question went up to two squares under mine — their places stay, with no row of their own
     expect(HOME_MAP.filter((r) => r.ghost).map((r) => r.slot)).toEqual(["after_tiles", "after_question", "after_happening"]);
-    expect([SLOT_LABEL.after_main, SLOT_LABEL.after_question, SLOT_LABEL.after_happening]).toEqual(['אחרי "שלי", מזג האוויר ושאלת היום ו"לטיפול שלך"', "אחרי החג (מקום נוסף)", 'אחרי "סרטים מומלצים" (מקום נוסף)']);
+    expect([SLOT_LABEL.after_main, SLOT_LABEL.after_question, SLOT_LABEL.after_happening]).toEqual(['אחרי "שלי", מזג האוויר ושאלת היום', "אחרי בלוק מרקט (מקום נוסף)", 'אחרי "סרטים מומלצים" (מקום נוסף)']);
     expect(SLOT_LABEL.after_progress).toBe('אחרי "השכנים ממליצים" ומדד הבניין');
     expect([SLOT_LABEL.top, SLOT_LABEL.after_insights, SLOT_LABEL.after_tiles]).toEqual(["בראש המסך, לפני המסך העליון", "אחרי המסך העליון", "אחרי המסך העליון (מקום נוסף)"]);
     expect(SLOT_LABEL.after_weekly).toBe('אחרי "מה מבשלים?" ו"סרטים מומלצים"');
@@ -71,6 +72,9 @@ describe("the constants — the same explicit values as the bloc test", () => {
     expect(UPDATE_TRANSITIONS).toEqual({ draft: ["live", "archived"], live: ["draft", "archived"], archived: ["draft"] });
     expect(STUDIO_PLANS.map((p) => p.key)).toEqual(["free", "building", "large", "tower", "company"]);
     expect(STUDIO_CAP).toBe(2);
+  });
+  it("the blue accent of a card is the blue of bloc now (bloc UI-R9h, decision 1448: --brand, --brand-light, --brand-line)", () => {
+    expect(ACCENT_INFO.brand).toEqual({ label: "כחול", ink: "#0050E0", light: "#EDF4FF", line: "#BCD4FC" });
   });
   it("items per shape: a tile — 2 or 4 only; the rule as a sentence; fitting a count to a shape", () => {
     expect([1, 2, 3, 4, 5].map((n) => itemCountOk("tile", n))).toEqual([false, true, false, true, false]);

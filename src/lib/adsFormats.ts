@@ -143,8 +143,8 @@ export function focalFromPoint(rect: { left: number; top: number; width: number;
 export const HEX = /^#[0-9A-Fa-f]{6}$/;
 export const isHexColor = (v: unknown): v is string => typeof v === "string" && HEX.test(v);
 export const parseHex = (v: unknown): string | null => (isHexColor(v) ? v.toUpperCase() : null);
-/** הכפתור כשאין צבע משלכם — הצבע של bloc (AD_DEFAULT_ACCENT ב-bloc = ‎--brand‎ שלו). */
-export const BLOC_ACCENT = "#1D4ED8";
+/** הכפתור כשאין צבע משלכם — הצבע של bloc (AD_DEFAULT_ACCENT ב-bloc = ‎--brand‎ שלו; bloc UI-R9h: הכחול מהלוגו). */
+export const BLOC_ACCENT = "#0050E0";
 export const CTA_DARK_TEXT = "#0F172A";
 export const CTA_LIGHT_TEXT = "#FFFFFF";
 /** בהירות יחסית (WCAG 2): 0 שחור, 1 לבן. */

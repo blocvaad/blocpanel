@@ -49,11 +49,11 @@ describe("where it is used", () => {
     expect(c.slice(c.indexOf('data-ad-preview-cta-icon="call"'), c.indexOf("data-ad-preview-cta-label"))).toContain('data-contact-mark="call"');
   });
   it("the square (1191): solid blue / green with the mark in white, 60% of the square; for the eye only", () => {
-    expect(CONTACT_SOLID).toEqual({ call: "#1D4ED8", whatsapp: "#0D7F3C" });
+    expect(CONTACT_SOLID).toEqual({ call: "#0050E0", whatsapp: "#0D7F3C" });   // bloc UI-R9h: the blue of the logo
     const s = html(createElement(ContactSquare, { kind: "call", size: 30 }));
     expect(s).toContain('data-contact-square="call"');
     expect(s).toContain('aria-hidden="true"');
-    expect(s).toContain("background:#1D4ED8");
+    expect(s).toContain("background:#0050E0");
     expect(s).toContain("width:30px;height:30px;border-radius:9px");
     expect(s).toContain('width="18"');
     expect(s).toContain('stroke="#fff"');

@@ -13,7 +13,12 @@
 
 const ORIGIN = 'https://www.blocvaad.co.il'
 
-export const BRAND = '#1D4ED8'
+// panel 67 (bloc UI-R9h; הבעלים 13/12 16:01, עם תמונה של המייל הזה: "במיילים אני רוצה את הרקע הכחול שיהיה בצבעים של הלוגו והלוגו ישאר
+// לבן והמספרים שיהיה גם בלבן ותוסיף כפתור העתקה תעשה ככה בכלל המיילים"): הכחול של הלוגו, כמו ב-bloc (src/lib/emails/layout.ts), והפס
+// העליון והקופסה של הקוד במעבר קטן ממנו, עם הצבע המלא מתחת (תוכנות דואר שמתעלמות ממעבר מציגות את אותו כחול). הלוגו לבן, הקוד בלבן,
+// ומתחתיו "העתקת הקוד": במייל אין JavaScript, אז הכפתור פותח את /code של הפאנל, שמעתיק (הקוד אחרי ה-#, ולא נשלח לשרת).
+export const BRAND = '#0050E0'
+export const BRAND_GRAD = 'linear-gradient(135deg,#005CEA 0%,#0050E0 50%,#0044D2 100%)'
 /**
  * הלוגו המקורי (BrandLogo — b גרפי, l קפסולה, o/c טבעות) כ-PNG לבן שקוף, 3x.
  * נוצר מהרכיב עצמו (components/ui/BrandB.tsx), לא שרטוט חדש. PNG ולא SVG —
@@ -38,10 +43,19 @@ export function multiline(v: unknown): string {
   return esc(v).replace(/\r?\n/g, '<br>')
 }
 
+/** הכפתור הראשי: גלולה כחולה (panel 67, כמו ב-bloc; היה פינות 12). */
 export function button(label: string, href: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:24px 0 4px;">
-<tr><td align="center" bgcolor="${BRAND}" style="border-radius:12px;background:${BRAND};">
-<a href="${esc(href)}" target="_blank" style="display:block;padding:15px 20px;font:900 16px/1.2 ${FONT};color:#ffffff;text-decoration:none;border-radius:12px;">${esc(label)}</a>
+<tr><td align="center" bgcolor="${BRAND}" style="border-radius:999px;background:${BRAND};background-image:${BRAND_GRAD};">
+<a href="${esc(href)}" target="_blank" style="display:block;padding:15px 20px;font:900 16px/1.2 ${FONT};color:#ffffff;text-decoration:none;border-radius:999px;">${esc(label)}</a>
+</td></tr></table>`
+}
+
+/** panel 67: "העתקת הקוד", גלולה לבנה עם קו כחול מתחת לקוד. href: הדף שמעתיק (codeCopyHref), עם הקוד אחרי ה-#. */
+export function copyButton(href: string, label = 'העתקת הקוד'): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:14px auto 6px;">
+<tr><td align="center" bgcolor="#ffffff" style="border:1.5px solid ${BRAND};border-radius:999px;background:#ffffff;">
+<a href="${esc(href)}" target="_blank" style="display:inline-block;padding:11px 24px;font:900 15px/1.2 ${FONT};color:${BRAND};text-decoration:none;border-radius:999px;">${esc(label)}</a>
 </td></tr></table>`
 }
 
@@ -56,13 +70,15 @@ export function panel(innerHtml: string, tone: 'plain' | 'brand' | 'warn' | 'dan
 /**
  * קוד חד-פעמי (אימות / כניסה) — גדול, מרווח, LTR, קל להעתקה. `code` יכול להיות
  * גם placeholder של תבנית Supabase ({{ .Token }}) — לא עובר esc() על הסוגריים.
+ * panel 67: הקופסה בכחול של הלוגו (מעבר, והצבע המלא מתחתיו) והקוד בלבן, כמו הלוגו בפס העליון; גם במצב כהה של Gmail לבן על כחול
+ * נשאר קריא. copyHref: "העתקת הקוד" מתחת (הדף /code של הפאנל); בלי כתובת, בלי הכפתור.
  */
-export function codeBox(code: string, caption: string): string {
+export function codeBox(code: string, caption: string, opts: { copyHref?: string | null } = {}): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:20px 0 8px;">
-<tr><td align="center" style="background:#EFF6FF;border:1px solid #DBEAFE;border-radius:16px;padding:18px 12px 20px;">
-<div dir="rtl" style="font:700 13px/1.4 ${FONT};color:#64748B;margin-bottom:10px;">${esc(caption)}</div>
-<div dir="ltr" style="font:900 36px/1.1 'SFMono-Regular',Menlo,Consolas,'Courier New',monospace;letter-spacing:8px;color:${BRAND};">${esc(code)}</div>
-</td></tr></table>`
+<tr><td align="center" bgcolor="${BRAND}" style="background:${BRAND};background-image:${BRAND_GRAD};border-radius:20px;padding:18px 12px 22px;">
+<div dir="rtl" style="font:700 13px/1.4 ${FONT};color:#DBEAFE;margin-bottom:10px;">${esc(caption)}</div>
+<div dir="ltr" style="font:900 36px/1.1 'SFMono-Regular',Menlo,Consolas,'Courier New',monospace;letter-spacing:8px;color:#ffffff;">${esc(code)}</div>
+</td></tr></table>${opts.copyHref ? copyButton(opts.copyHref) : ''}`
 }
 
 /** תווית מצב קטנה ("טופל", "נכשל", "ממתין"). */
@@ -115,7 +131,7 @@ export function emailLayout(o: {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BG};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td dir="rtl" align="right" bgcolor="${BRAND}" style="background:${BRAND};background-image:linear-gradient(135deg,#1D4ED8 0%,#2563EB 50%,#3B82F6 100%);border-radius:20px 20px 0 0;padding:22px 24px;">
+<tr><td dir="rtl" align="right" bgcolor="${BRAND}" style="background:${BRAND};background-image:${BRAND_GRAD};border-radius:20px 20px 0 0;padding:22px 24px;">
 <img src="${LOGO_URL}" width="85" height="40" alt="bloc" style="display:block;border:0;outline:none;height:40px;width:85px;font:900 26px/40px ${FONT};color:#ffffff;">
 <div style="font:700 13px/1.4 ${FONT};color:#DBEAFE;margin-top:6px;">${esc(o.kicker)}</div>
 </td></tr>
@@ -126,14 +142,14 @@ ${o.cta ? button(o.cta.label, o.cta.href) : ''}
 ${o.note ? `<p dir="rtl" style="margin:18px 0 0;font:400 12px/1.6 ${FONT};color:${FAINT};">${esc(o.note)}</p>` : ''}
 </td></tr>
 <tr><td dir="rtl" align="center" style="padding:18px 8px 6px;font:400 12px/1.7 ${FONT};color:${FAINT};">
-blocpanel · ניהול מרכזי של bloc
+blocpanel, ניהול מרכזי של bloc
 </td></tr>
 </table>
 </td></tr></table>
 </body></html>`
 }
 
-/** גרסת טקסט (חלק מהלקוחות / סינון ספאם) — שורות, בלי HTML. */
+/** גרסת טקסט (חלק מהלקוחות / סינון ספאם): שורות, בלי HTML, והחתימה בלי קו (panel 67). */
 export function textVersion(lines: (string | null | undefined | false)[]): string {
-  return lines.filter((l): l is string => typeof l === 'string').join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n— blocpanel'
+  return lines.filter((l): l is string => typeof l === 'string').join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\nblocpanel'
 }

@@ -64,7 +64,7 @@ describe("AdPreview — an exact mirror of bloc's components, all seven formats"
       expect(h, f).toContain(`data-ad-format-preview="${f}"`);
       expect(h, f).toContain("ממומן");
       expect(h, f).toContain("פיצה השכונה");
-      expect(h, f).toMatch(/data-ad-preview-cta=""[^>]*background:#1D4ED8;color:#FFFFFF/);
+      expect(h, f).toMatch(/data-ad-preview-cta=""[^>]*background:#0050E0;color:#FFFFFF/);
       expect(h, f).toContain(`aria-label="תצוגה מקדימה של המודעה: ${FORMAT_INFO[f].label}"`);
     }
   });
@@ -106,7 +106,7 @@ describe("AdPreview — an exact mirror of bloc's components, all seven formats"
   });
   it("the CTA's text by contrast: a yellow accent → the dark text; an invalid accent → bloc's color", () => {
     expect(html(createElement(AdPreview, P({ accent: "#FACC15" })))).toMatch(/data-ad-preview-cta=""[^>]*background:#FACC15;color:#0F172A/);
-    expect(html(createElement(AdPreview, P({ accent: "red" })))).toMatch(/data-ad-preview-cta=""[^>]*background:#1D4ED8;color:#FFFFFF/);
+    expect(html(createElement(AdPreview, P({ accent: "red" })))).toMatch(/data-ad-preview-cta=""[^>]*background:#0050E0;color:#FFFFFF/);
   });
   it("the focal point is the image's object-position (object-fit: cover) — the same crop as the app", () => {
     const h = html(createElement(AdPreview, P({ format: "native", focal: [0.3, 0.7] })));
@@ -229,7 +229,7 @@ describe("AccentPicker — bloc's color, the brand's, presets, any color; the co
   it("the swatches: bloc first, the brand second (when it differs), presets without duplicates", () => {
     expect(swatches(null).map((s) => s.key).slice(0, 2)).toEqual(["bloc", "#16A34A"]);
     expect(swatches("#dc2626").map((s) => s.key)).toEqual(["bloc", "brand", "#16A34A", "#D97706", "#7C3AED", "#DB2777", "#0F172A", "#FACC15"]);
-    expect(swatches("#1D4ED8").some((s) => s.key === "brand")).toBe(false);
+    expect(swatches("#0050E0").some((s) => s.key === "brand")).toBe(false);   // bloc UI-R9h: the blue of the logo is bloc's
     expect(swatches("#2563EB").some((s) => s.key === "brand")).toBe(true);
     expect(swatches("blue").some((s) => s.key === "brand")).toBe(false);
   });

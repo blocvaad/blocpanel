@@ -49,8 +49,9 @@ export function fitCount(shape: StudioShape, n: number): number {
 // נשאר כמקום נוסף אחרי הלוח. שורת החירום עברה לתפריט הראשי, ולכן אינה עוד השורה האחרונה בבית.
 // bloc HOME-12 (03/12): הסדר החדש של הבית — אותם מפתחות, סדר אחר (כמו bloc lib/homeStudio/model; SLOT_ORDER שם מדרג לפיו).
 // bloc HOME-19 (08/12, החלטה 1147): בלוק מרקט עלה מעל החג — הסדר של המקומות כסדר השורות במסך (כמו ב-bloc lib/homeStudio/model).
+// bloc UI-R9h (13/12, החלטה 1438; MG-S1621, נסגר כאן): החג עלה אל מתחת לתחזית ולשאלת היום, ובלוק מרקט אחריו; "לטיפול שלך" ירד מהבית.
 export const STUDIO_SLOTS = [
-  "top", "after_insights", "after_tiles", "after_event", "after_main", "after_market", "after_holiday", "after_question",
+  "top", "after_insights", "after_tiles", "after_event", "after_main", "after_holiday", "after_market", "after_question",
   "after_weekly", "after_happening", "after_progress", "end",
 ] as const;
 export type StudioSlot = typeof STUDIO_SLOTS[number];
@@ -69,11 +70,12 @@ export const HOME_MAP: ReadonlyArray<{ row: string; slot: StudioSlot; ghost?: tr
   // bloc HOME-15b (04/12, החלטה 1012): מזג האוויר ושאלת היום בשני ריבועים מתחת ל"שלי" ("לטיפול שלך" לוועד). המקומות של
   // after_question ו-after_happening נשארו (כרטיס שכבר שובץ לא זז), בלי שורה משלהם: אחרי החג ואחרי "סרטים מומלצים".
   // bloc HOME-17 (החלטה 1029; MG-S1466, נסגר כאן): "לטיפול שלך" של הוועד מתחת לשני הריבועים — השורה כמו ב-bloc.
-  { row: '"שלי" (דייר), מזג האוויר ושאלת היום, ו"לטיפול שלך" (ועד)', slot: "after_main" },
-  // bloc HOME-19 (08/12, החלטה 1147): "בלוק מרקט" בעברית, ומעל החג (המתכונים מתחתיו); המקום שאחריו עלה איתו
-  { row: "בלוק מרקט", slot: "after_market" },
+  // bloc HOME-19 (08/12, החלטה 1147): "בלוק מרקט" בעברית, ומעל החג. bloc UI-R9h (13/12, החלטה 1438): "לטיפול שלך" ירד מהבית, החג
+  // מיד מתחת לשני הריבועים, ובלוק מרקט אחריו (המקומות לא זזו, רק הסדר)
+  { row: '"שלי" (דייר), מזג האוויר ושאלת היום', slot: "after_main" },
   { row: "החג", slot: "after_holiday" },
-  { row: "מקום נוסף אחרי החג", slot: "after_question", ghost: true },
+  { row: "בלוק מרקט", slot: "after_market" },
+  { row: "מקום נוסף אחרי בלוק מרקט", slot: "after_question", ghost: true },
   // bloc HOME-14 (החלטה 979): "סרט הערב" הוא הכרטיס הראשון במדף "סרטים מומלצים". bloc HOME-20 (08/12, החלטה 1167): "מה מבשלים?"
   // עלה מעל הסרטים — המקומות לא זזו, רק השמות (כמו ב-bloc lib/homeStudio/model).
   { row: '"מה מבשלים?" ו"סרטים מומלצים"', slot: "after_weekly" },
@@ -87,8 +89,8 @@ export const SLOT_LABEL: Record<StudioSlot, string> = {
   after_tiles: "אחרי המסך העליון (מקום נוסף)",
   after_holiday: "אחרי החג",
   after_event: 'אחרי "עכשיו בבניין"',
-  after_main: 'אחרי "שלי", מזג האוויר ושאלת היום ו"לטיפול שלך"',
-  after_question: "אחרי החג (מקום נוסף)",
+  after_main: 'אחרי "שלי", מזג האוויר ושאלת היום',
+  after_question: "אחרי בלוק מרקט (מקום נוסף)",
   after_weekly: 'אחרי "מה מבשלים?" ו"סרטים מומלצים"',
   after_happening: 'אחרי "סרטים מומלצים" (מקום נוסף)',
   after_market: "אחרי בלוק מרקט",
@@ -111,7 +113,8 @@ export const STUDIO_ACCENTS = ["brand", "green", "amber", "pink", "indigo"] as c
 export type StudioAccent = typeof STUDIO_ACCENTS[number];
 /** הצבעים של bloc (globals.css שם) — לתצוגה בטלפון; ב-bloc הם טוקנים. */
 export const ACCENT_INFO: Record<StudioAccent, { label: string; ink: string; light: string; line: string }> = {
-  brand:  { label: "כחול", ink: "#1D4ED8", light: "#EFF6FF", line: "#BFDBFE" },
+  // bloc UI-R9h (13/12, החלטה 1448): הכחול מהלוגו (‎--brand, ‎--brand-light, ‎--brand-line שם)
+  brand:  { label: "כחול", ink: "#0050E0", light: "#EDF4FF", line: "#BCD4FC" },
   green:  { label: "ירוק", ink: "#047857", light: "#EAF8F0", line: "#BFE8D0" },
   amber:  { label: "צהוב", ink: "#92400E", light: "#FFF8E6", line: "#FBE3A6" },
   pink:   { label: "ורוד", ink: "#EC4899", light: "#FDF2F8", line: "#FBCFE8" },

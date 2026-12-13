@@ -137,7 +137,7 @@ export const AD_COUPON_CLASSES = {
 /** המיקום (המחלקה שהמארח נותן ל-AdCoupon ב-bloc): מעל הכפתור — mt-3; בקרוסלה, מתחת למסגרות — mx-3.5 mt-2.5. */
 export const AD_COUPON_PLACE = { above_cta: "mt-3", carousel: "mx-3.5 mt-2.5" } as const;
 /** הטוקנים של bloc (globals.css, ‎:root) — מוגדרים על השורש של השבב, כדי שהסגנונות יכתבו בדיוק כמו ב-bloc (var(--ink-faint) וכו'). */
-export const BLOC_TOKENS = { "--ink": "#0F172A", "--ink-soft": "#475569", "--ink-faint": "#94A3B8", "--ink-desc": "#0F172A", "--brand": "#1D4ED8", "--brand-light": "#EFF6FF" } as const;
+export const BLOC_TOKENS = { "--ink": "#0F172A", "--ink-soft": "#475569", "--ink-faint": "#94A3B8", "--ink-desc": "#0F172A", "--brand": "#0050E0", "--brand-light": "#EDF4FF" } as const;   // bloc UI-R9h
 /** הגדלים כמו שה-globals.css של bloc מציירים אותם (‎.text-[14px] → 15px, ‎.text-[13.5px] → 13px). */
 export const BLOC_TEXT_SIZE: Record<string, string> = { "14px": "15px", "13.5px": "13px" };
 const TW_SCALE = 4;   // Tailwind: 1 = 0.25rem = 4px

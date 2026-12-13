@@ -15,7 +15,7 @@ import { isOurAdImage } from "@/lib/adsUi";
 import { STUDIO_IMAGE_BASE } from "@/components/ads/studio/kit";
 
 /** הטוקנים של bloc (globals.css שם). */
-const T = { ink: "#0F172A", mute: "#64748B", line: "#E6EAF0", surface: "#FFFFFF", bg: "#F0F4F8", brand: "#1D4ED8", onBrand: "#FFFFFF", brandLine: "#BFDBFE", watchLine: "#FDE68A", watchInk: "#B45309" };
+const T = { ink: "#0F172A", mute: "#64748B", line: "#E6EAF0", surface: "#FFFFFF", bg: "#F0F4F8", brand: "#0050E0", onBrand: "#FFFFFF", brandLine: "#BCD4FC", watchLine: "#FDE68A", watchInk: "#B45309" };
 const SURFACE: React.CSSProperties = { background: T.surface, border: `1px solid ${T.line}`, borderRadius: "20px" };
 type Lucide = typeof Sparkles;
 export const STUDIO_ICON: Record<StudioIcon, Lucide> = {
@@ -330,7 +330,7 @@ export function PhoneCard({ card, now }: { card: PreviewCard; now: Date }) {
   );
 }
 
-const WAVES = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='150' viewBox='0 0 420 150' preserveAspectRatio='none'%3E%3Cpath d='M0 12 H300 C230 30 160 34 100 60 S30 104 0 112Z' fill='%231D4ED8' fill-opacity='0.045'/%3E%3Cpath d='M0 150 V92 C80 62 140 104 220 70 S350 8 420 14 V150Z' fill='%23fff' fill-opacity='0.55'/%3E%3Cpath d='M0 150 V124 C100 98 170 132 260 102 S370 58 420 64 V150Z' fill='%23fff' fill-opacity='0.75'/%3E%3C/svg%3E\")";
+const WAVES = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='150' viewBox='0 0 420 150' preserveAspectRatio='none'%3E%3Cpath d='M0 12 H300 C230 30 160 34 100 60 S30 104 0 112Z' fill='%230050E0' fill-opacity='0.045'/%3E%3Cpath d='M0 150 V92 C80 62 140 104 220 70 S350 8 420 14 V150Z' fill='%23fff' fill-opacity='0.55'/%3E%3Cpath d='M0 150 V124 C100 98 170 132 260 102 S370 58 420 64 V150Z' fill='%23fff' fill-opacity='0.75'/%3E%3C/svg%3E\")";
 function Row({ label }: { label: string }) {
   return (
     <div aria-hidden="true" data-phone-row={label}

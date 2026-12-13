@@ -27,8 +27,8 @@ export function WhatsAppGlyph({ size = 24, color = "currentColor", ...rest }: Gl
   return <svg {...base(size, color)} data-contact-mark="whatsapp" {...rest}><path d={WA_BUBBLE} /></svg>;
 }
 
-/** הצבע המלא של bloc (‎--call = כחול המותג, ‎--wa): לבן עליהם 6.7:1 ו-5.1:1 — גם על הרקע הכהה של הפאנל. */
-export const CONTACT_SOLID = { call: "#1D4ED8", whatsapp: "#0D7F3C" } as const;
+/** הצבע המלא של bloc (‎--call = כחול המותג, ‎--wa): לבן עליהם 6.5:1 ו-5.1:1 — גם על הרקע הכהה של הפאנל (bloc UI-R9h: הכחול מהלוגו). */
+export const CONTACT_SOLID = { call: "#0050E0", whatsapp: "#0D7F3C" } as const;
 
 /** 1191: ריבוע מלא — כחול לשיחה, ירוק לוואטסאפ — והסימן בלבן, בגודל 60% מהריבוע. לעין (התווית — על הקישור שסביבו). */
 export function ContactSquare({ kind, size = 30 }: { kind: "call" | "whatsapp"; size?: number }) {

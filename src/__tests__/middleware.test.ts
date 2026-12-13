@@ -76,4 +76,14 @@ describe("middleware — MFA enforcement (P0.2)", () => {
   it("redirects a page route with no token to /login", async () => {
     expect(isRedirect(await middleware(req("/overview")))).toBe(true);
   });
+
+  // panel 67 (bloc UI-R9h): "העתקת הקוד" in the code email opens /code; whoever waits for a code is not signed in yet
+  it("lets /code through without a session (exact match only)", async () => {
+    for (const p of ["/code", "/code/"]) {
+      const res = await middleware(req(p));
+      expect([p, isBlocked(res), isRedirect(res)]).toEqual([p, false, false]);
+    }
+    expect(isRedirect(await middleware(req("/codes")))).toBe(true);
+    expect(isRedirect(await middleware(req("/code/x")))).toBe(true);
+  });
 });

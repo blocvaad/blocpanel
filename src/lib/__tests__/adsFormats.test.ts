@@ -152,10 +152,10 @@ describe("the CTA color and its text — white or #0F172A, whichever contrasts m
     expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 10);
     expect(luminance("#2563EB")).toBeCloseTo(0.1531, 3);
   });
-  it("bloc's blue (and no accent, and junk) → white text, 6.7:1; yellow / white → the dark text; black → white", () => {
-    expect([CTA_LIGHT_TEXT, CTA_DARK_TEXT, BLOC_ACCENT]).toEqual(["#FFFFFF", "#0F172A", "#1D4ED8"]);
+  it("bloc's blue (and no accent, and junk) → white text, 6.5:1; yellow / white → the dark text; black → white", () => {
+    expect([CTA_LIGHT_TEXT, CTA_DARK_TEXT, BLOC_ACCENT]).toEqual(["#FFFFFF", "#0F172A", "#0050E0"]);   // bloc UI-R9h: the blue of the logo
     for (const a of [null, undefined, "#2563EB", "red", "#12"]) expect(ctaTextColor(a), String(a)).toBe("#FFFFFF");
-    expect(contrastInfo(null)).toEqual({ text: "#FFFFFF", ratio: 6.7, ok: true });   // bloc's AD_DEFAULT_ACCENT #1D4ED8
+    expect(contrastInfo(null)).toEqual({ text: "#FFFFFF", ratio: 6.5, ok: true });   // bloc's AD_DEFAULT_ACCENT #0050E0
     expect(ctaTextColor("#FACC15")).toBe("#0F172A");
     expect(ctaTextColor("#FFFFFF")).toBe("#0F172A");
     expect(ctaTextColor("#000000")).toBe("#FFFFFF");
