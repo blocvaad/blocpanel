@@ -1,6 +1,5 @@
 import { Resend } from "resend";
 import { emailLayout, codeBox, esc, panel, para, rows, textVersion } from "@/lib/emailLayout";
-import { codeCopyLink, codeCopyOrigin } from "@/lib/codeCopy";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -20,20 +19,19 @@ export interface SendResult { ok: boolean; error?: string }
 /**
  * תוכן מייל קוד הכניסה לפאנל — טהור, נבדק ביחידה. אותה מעטפת של כל מיילי bloc
  * (לוגו, פס כחול, RTL), עם קופסת קוד גדולה. תוקף: 10 דקות (api/auth/2fa).
- * panel 67 (bloc UI-R9h; הבעלים 13/12 16:01, עם תמונה של המייל הזה): הקופסה בכחול של הלוגו והקוד בלבן, ומתחתיו "העתקת הקוד"
- * לדף /code של הפאנל (origin: הכתובת של הפאנל; בלי כתובת, בלי הכפתור). פסיק במקום נקודה באמצע.
+ * panel 69 (bloc MAIL-1, החלטה 1495; הבעלים 14/12 07:36): בסגול של הפאנל, הקוד בלבן, ובלי "העתקת הקוד": הכפתור פתח את /code של
+ * הפאנל והוציא מהמסך של הקוד. הקוד בראש הנושא ובשורת התצוגה: הוא נראה כבר בהתראה ובתיבה, וההתראה לא חותכת אותו.
  */
-export function twoFactorEmail(otp: string, at: Date = new Date(), origin: string | null = codeCopyOrigin()): { subject: string; html: string; text: string } {
+export function twoFactorEmail(otp: string, at: Date = new Date()): { subject: string; html: string; text: string } {
   const when = at.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
   return {
-    // הקוד בנושא — כמו קודם: אדמין מעתיק אותו ישר מההתראה.
-    subject: `קוד אימות blocpanel: ${otp}`,
+    subject: `${otp} הוא קוד הכניסה שלך ל-blocpanel`,
     html: emailLayout({
-      preheader: "קוד חד-פעמי לכניסה ל-blocpanel, תקף 10 דקות",
+      preheader: `קוד הכניסה: ${otp}, תקף 10 דקות`,
       kicker: "blocpanel, ניהול מרכזי",
       title: "קוד הכניסה לפאנל",
       body: para("הזינו את הקוד במסך האימות של blocpanel כדי להשלים את הכניסה.", { muted: true })
-        + codeBox(otp, "קוד כניסה חד-פעמי, תקף 10 דקות", { copyHref: codeCopyLink(otp, origin) })
+        + codeBox(otp, "קוד כניסה חד-פעמי, תקף 10 דקות")
         + rows(null, [["נשלח", esc(when)]])
         + panel("<strong>לא ניסיתם להיכנס?</strong> מישהו יודע את הסיסמה שלכם לפאנל. החליפו אותה מיד ועדכנו סופר-אדמין. אל תשתפו את הקוד עם אף אחד.", "warn"),
       note: "נשלח אוטומטית מ-blocpanel לאדמין רשום.",
@@ -62,19 +60,19 @@ export async function send2FACode(to: string, otp: string): Promise<SendResult> 
 
 /**
  * קוד אישור לפעולה רגישה בפאנל (PANEL-PAY א1, החלטה 364; א2, החלטה 369 — גם ארכוב / השעיה / הפעלה של בניין ואימות ספק)
- * — טהור, נבדק ביחידה. אותה מעטפת כמו קוד הכניסה; הקוד בנושא (מעתיקים מההתראה). תוקף: 10 דקות, רק לחיבור שביקש אותו
+ * — טהור, נבדק ביחידה. אותה מעטפת כמו קוד הכניסה; הקוד בראש הנושא (מעתיקים מההתראה). תוקף: 10 דקות, רק לחיבור שביקש אותו
  * (api/auth/stepup).
  */
-export function stepUpEmail(otp: string, at: Date = new Date(), origin: string | null = codeCopyOrigin()): { subject: string; html: string; text: string } {
+export function stepUpEmail(otp: string, at: Date = new Date()): { subject: string; html: string; text: string } {
   const when = at.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
   return {
-    subject: `קוד אישור לפעולה רגישה ב-blocpanel: ${otp}`,
+    subject: `${otp} הוא הקוד לאישור פעולה רגישה ב-blocpanel`,
     html: emailLayout({
-      preheader: "קוד חד-פעמי לאישור פעולה רגישה ב-blocpanel, תקף 10 דקות",
+      preheader: `קוד האישור: ${otp}, תקף 10 דקות`,
       kicker: "blocpanel, אישור פעולה רגישה",
       title: "קוד לאישור פעולה רגישה",
       body: para("ביקשתם לבצע בפאנל פעולה שמשנה כסף, זכאות או גישה (מסלול, קרדיטים, ספקי סליקה, ראשות ועד, השעיה או ארכוב של בניין, אימות ספק). הזינו את הקוד בחלון האישור.", { muted: true })
-        + codeBox(otp, "קוד אישור חד-פעמי, תקף 10 דקות", { copyHref: codeCopyLink(otp, origin) })
+        + codeBox(otp, "קוד אישור חד-פעמי, תקף 10 דקות")
         + rows(null, [["נשלח", esc(when)]])
         + panel("<strong>לא ביקשתם?</strong> מישהו מחובר לפאנל בחשבון שלכם. התנתקו מכל המכשירים, החליפו סיסמה ועדכנו סופר-אדמין. אל תשתפו את הקוד עם אף אחד.", "warn"),
       note: "נשלח אוטומטית מ-blocpanel לאדמין רשום.",
@@ -87,17 +85,17 @@ export function stepUpEmail(otp: string, at: Date = new Date(), origin: string |
  * bloc ENTRY-2 (הבעלים 10/12 21:03): קוד לאישור חריג של חברת ניהול בלי כל המסמכים שחובה — לסופר-אדמין שביקש. טהור, נבדק ביחידה.
  * מה חסר ושם החברה — כדי שמי שמקבל יודע בדיוק מה הוא מאשר.
  */
-export function exceptionEmail(p: { otp: string; company: string; missing: string[] }, at: Date = new Date(), origin: string | null = codeCopyOrigin()): { subject: string; html: string; text: string } {
+export function exceptionEmail(p: { otp: string; company: string; missing: string[] }, at: Date = new Date()): { subject: string; html: string; text: string } {
   const when = at.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
   const missing = p.missing.length ? p.missing.join(", ") : "לא ידוע";
   return {
-    subject: `קוד לאישור חריג של ${p.company} ב-blocpanel: ${p.otp}`,
+    subject: `${p.otp} הוא הקוד לאישור חריג של ${p.company} ב-blocpanel`,
     html: emailLayout({
-      preheader: `אישור חברה בלי כל המסמכים. קוד חד-פעמי, תקף 10 דקות`,
+      preheader: `קוד האישור: ${p.otp}, לאישור חברה בלי כל המסמכים, תקף 10 דקות`,
       kicker: "blocpanel, אישור חריג",
       title: "קוד לאישור חריג של חברת ניהול",
       body: para(`ביקשתם לאשר את <strong>${esc(p.company)}</strong> בלי כל המסמכים שחובה. הקוד מאשר רק את החברה הזו, פעם אחת.`, { html: true })
-        + codeBox(p.otp, "קוד חד-פעמי, תקף 10 דקות", { copyHref: codeCopyLink(p.otp, origin) })
+        + codeBox(p.otp, "קוד חד-פעמי, תקף 10 דקות")
         + rows(null, [["מה חסר", esc(missing)], ["נשלח", esc(when)]])
         + panel("<strong>לא ביקשתם?</strong> מישהו מחובר לפאנל בחשבון שלכם. אל תמסרו את הקוד, התנתקו מכל המכשירים והחליפו סיסמה.", "warn"),
       note: "נשלח אוטומטית מ-blocpanel לסופר-אדמין רשום.",

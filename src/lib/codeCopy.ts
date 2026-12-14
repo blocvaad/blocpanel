@@ -4,6 +4,8 @@
 // JavaScript, ולכן "העתקת הקוד" במייל הוא קישור לדף קטן של הפאנל (/code) שמעתיק בנגיעה. הקוד עובר אחרי ה-# בכתובת: החלק הזה לא
 // נשלח לשרת בכלל (לא ב-log, לא ב-CDN), והדף מוחק אותו מהכתובת ומההיסטוריה מיד כשהוא נטען. אותו קוד כמו ב-bloc (src/lib/codeCopy.ts),
 // עם הכתובת של הפאנל: קוד של הפאנל לא עובר דרך הדף של bloc. pure.
+// panel 69 (bloc MAIL-1, החלטה 1495; הבעלים 14/12 07:36: "שיהיה לי רק העתקת קוד במייל עצמו שלא יעביר אותי החוצה"): המיילים כבר לא
+// מקשרים לכאן. הדף נשאר רק למיילים שנשלחו לפני כן (קוד של 10 דקות), ויוצא בחבילת הניקוי (MG-S1628).
 
 /** הדף שמעתיק. */
 export const CODE_PAGE_PATH = "/code";
@@ -20,7 +22,7 @@ export function codeFromHash(hash: string | null | undefined): string | null {
   return CODE_RE.test(code) ? code : null;
 }
 
-/** הקישור של כפתור ההעתקה במייל: הדף, והקוד אחרי ה-#. */
+/** הקישור שהיה בכפתור ההעתקה במיילים שלפני panel 69: הדף, והקוד אחרי ה-#. */
 export function codeCopyHref(origin: string, code: string): string {
   return `${origin.replace(/\/+$/, "")}${CODE_PAGE_PATH}#${code}`;
 }
@@ -28,19 +30,4 @@ export function codeCopyHref(origin: string, code: string): string {
 /** הקוד מוצג בקבוצות של שלוש ("466 505"): קל לקרוא ולהקליד; ההעתקה היא של הקוד עצמו, בלי רווחים. */
 export function codeGroups(code: string): string {
   return code.length > 4 ? code.replace(/(.{3})(?=.)/g, "$1 ") : code;
-}
-
-/**
- * הכתובת של הפאנל לכפתור במייל: הדומיין של הייצור ב-Vercel (משתנה מערכת, קיים גם בזמן ריצה). בלי דומיין (פיתוח מקומי),
- * המייל בלי הכפתור, והקוד עדיין במייל ובנושא.
- */
-export function codeCopyOrigin(env: Record<string, string | undefined> = process.env): string | null {
-  const prod = (env.VERCEL_PROJECT_PRODUCTION_URL ?? "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-  return prod ? `https://${prod}` : null;
-}
-
-/** הקישור לכפתור, או null כשאין כתובת או שהקוד לא תקין (אז אין כפתור). */
-export function codeCopyLink(code: string, origin: string | null = codeCopyOrigin()): string | null {
-  if (!origin || !CODE_RE.test(code)) return null;
-  return codeCopyHref(origin, code);
 }

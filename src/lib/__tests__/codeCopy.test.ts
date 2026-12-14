@@ -1,13 +1,16 @@
-// panel 67 (bloc UI-R9h; הבעלים 13/12 16:01, עם תמונה של מייל הקוד לפאנל: "ותוסיף כפתור העתקה תעשה ככה בכלל המיילים"): הכפתור
-// "העתקת הקוד" במייל, והדף /code של הפאנל שמעתיק. הקוד אחרי ה-# בלבד (לא מגיע לשרת), והדף לא שואל את השרת כלום.
+// panel 67 (bloc UI-R9h; הבעלים 13/12 16:01): הדף /code של הפאנל שמעתיק. הקוד אחרי ה-# בלבד (לא מגיע לשרת), והדף לא שואל את השרת
+// כלום. panel 69 (bloc MAIL-1, 1495; הבעלים 14/12 07:36: "שיהיה לי רק העתקת קוד במייל עצמו שלא יעביר אותי החוצה... עם זה קוד מהפנאל
+// אז שיהיה בצבע סגול לבן אפור"): המיילים בסגול של הפאנל, הקוד במחרוזת אחת בלי כפתור; הדף נשאר רק למיילים שנשלחו לפני כן.
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("resend", () => ({ Resend: class { emails = { send: async () => ({ error: null }) }; } }));
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { CODE_PAGE_PATH, codeCopyHref, codeCopyLink, codeCopyOrigin, codeFromHash, codeGroups } from "@/lib/codeCopy";
-import { codeBox, copyButton, button, emailLayout, textVersion, BRAND, BRAND_GRAD } from "@/lib/emailLayout";
+import * as CodeCopyLib from "@/lib/codeCopy";
+import { CODE_PAGE_PATH, codeCopyHref, codeFromHash, codeGroups } from "@/lib/codeCopy";
+import * as Layout from "@/lib/emailLayout";
+import { codeBox, button, emailLayout, panel, steps, textVersion, BRAND, BRAND_GRAD } from "@/lib/emailLayout";
 import { twoFactorEmail, stepUpEmail, exceptionEmail, inviteEmail } from "@/lib/email";
 import CodeCopy from "@/components/ui/CodeCopy";
 
@@ -24,7 +27,7 @@ describe("the code in the address", () => {
   it("nothing that is not a code: too short or too long, other characters, a broken escape, empty", () => {
     for (const h of ["", "#", "#123", "#1234567890123", "#12<34", "#12345'6", "#%E0%A4%A", "#%", null, undefined]) expect([h, codeFromHash(h)]).toEqual([h, null]);
   });
-  it("the link of the button: the page of the panel and the code after the #", () => {
+  it("the link that was in the button (emails sent before panel 69): the page of the panel and the code after the #", () => {
     expect(CODE_PAGE_PATH).toBe("/code");
     expect(codeCopyHref("https://panel.example.test", "466505")).toBe("https://panel.example.test/code#466505");
     expect(codeCopyHref("https://panel.example.test///", "466505")).toBe("https://panel.example.test/code#466505");
@@ -34,51 +37,58 @@ describe("the code in the address", () => {
     expect(codeGroups("12345678")).toBe("123 456 78");
     expect(codeGroups("1234")).toBe("1234");
   });
-  it("the address of the panel from Vercel (the production domain); none in local development, and then no button", () => {
-    expect(codeCopyOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "panel.example.test" })).toBe("https://panel.example.test");
-    expect(codeCopyOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "https://panel.example.test/" })).toBe("https://panel.example.test");
-    expect(codeCopyOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "  " })).toBeNull();
-    expect(codeCopyOrigin({})).toBeNull();
-    expect(codeCopyLink("466505", "https://panel.example.test")).toBe("https://panel.example.test/code#466505");
-    expect(codeCopyLink("466505", null)).toBeNull();
-    expect(codeCopyLink("46<505", "https://panel.example.test")).toBeNull();
-  });
 });
 
-describe("the emails in the blue of the logo (the owner, 16:01)", () => {
-  it("the brand and the light touch of its gradient, the same as bloc", () => {
-    expect(BRAND).toBe("#0050E0");
-    expect(BRAND_GRAD).toBe("linear-gradient(135deg,#005CEA 0%,#0050E0 50%,#0044D2 100%)");
+describe("the emails in the purple of the panel (bloc MAIL-1, panel 69; the owner 14/12 07:36)", () => {
+  it("the purple of the panel and its gradient, the full purple under it (clients without gradients show it)", () => {
+    expect(BRAND).toBe("#7605E9");
+    expect(BRAND_GRAD).toBe("linear-gradient(135deg,#B105FB 0%,#9205F1 30%,#7605E9 60%,#5C04CD 100%)");
+    const css = readFileSync("src/app/globals.css", "utf8");
+    for (const c of ["#B105FB", "#7605E9", "#5C04CD"]) expect(css).toContain(c);
   });
-  it("the code box: the gradient over the full blue, the caption light, the code white; the copy button under it only with an address", () => {
-    const with_ = codeBox("466505", "קוד כניסה חד-פעמי, תקף 10 דקות", { copyHref: "https://panel.example.test/code#466505" });
-    expect(with_).toContain(`bgcolor="${BRAND}" style="background:${BRAND};background-image:${BRAND_GRAD};`);
-    expect(with_).toContain("color:#DBEAFE;");
-    expect(with_).toContain('letter-spacing:8px;color:#ffffff;">466505</div>');
-    expect(with_).toContain('href="https://panel.example.test/code#466505"');
-    expect(with_).toContain(">העתקת הקוד</a>");
-    expect(codeBox("466505", "x")).not.toContain("/code#");
-    expect(codeBox("466505", "x", { copyHref: null })).not.toContain("העתקת הקוד");
+  it("the code box: the gradient over the full purple, the caption light, the code white in one string, how to copy, no button and no link", () => {
+    const box = codeBox("466505", "קוד כניסה חד-פעמי, תקף 10 דקות");
+    expect(box).toContain(`bgcolor="${BRAND}" style="background:${BRAND};background-image:${BRAND_GRAD};border-radius:24px;`);
+    expect(box).toContain("color:#EEDCFF;");
+    expect(box).toContain('letter-spacing:9px;text-indent:9px;color:#ffffff;-webkit-user-select:all;user-select:all;">466505</div>');
+    expect(box).toContain(">להעתקה: לחיצה ארוכה על הקוד</div>");
+    expect(box).not.toContain("href=");
+    expect("copyButton" in Layout).toBe(false);
+    expect("codeCopyLink" in CodeCopyLib || "codeCopyOrigin" in CodeCopyLib).toBe(false);
   });
-  it("the buttons are pills; the copy button white with a blue line; the header in the gradient; the footer with a comma", () => {
-    expect(button("כניסה", "https://x.test")).toContain(`border-radius:999px;background:${BRAND};background-image:${BRAND_GRAD};`);
-    expect(copyButton("https://x.test/code#1234")).toContain(`border:1.5px solid ${BRAND};border-radius:999px;background:#ffffff;`);
-    const page = emailLayout({ preheader: "p", kicker: "k", title: "t", body: "" });
-    expect(page).toContain(`style="background:${BRAND};background-image:${BRAND_GRAD};border-radius:20px 20px 0 0;`);
+  it("gray and white around it: the gray background, the white card, the line under the logo in a soft pill, the closing line over a thin line", () => {
+    const page = emailLayout({ preheader: "p", kicker: "blocpanel, ניהול מרכזי", title: "t", body: "", note: "n" });
+    expect(page).toContain('<body style="margin:0;padding:0;background:#F3F3F7;');
+    expect(page).toContain(`style="background:${BRAND};background-image:${BRAND_GRAD};border-radius:28px 28px 0 0;`);
+    expect(page).toContain("background:#ffffff;border:1px solid #E7E4EF;border-top:0;border-radius:0 0 28px 28px;");
+    expect(page).toContain('background:rgba(255,255,255,0.18);border-radius:999px;padding:6px 12px;');
+    expect(page).toContain("padding-top:16px;border-top:1px solid #E7E4EF;");
     expect(page).toContain("blocpanel, ניהול מרכזי של bloc");
-    expect(page).not.toMatch(/#1D4ED8|#2563EB|#3B82F6/);
-    expect(textVersion(["שורה"])).toBe("שורה\n\nblocpanel");          // the text part signs without a long dash
+    expect(page).not.toMatch(/#0050E0|#1D4ED8|#2563EB|#3B82F6/);
+    expect(page.split("&#847;&zwnj;&nbsp;").length - 1).toBe(40);          // the inbox shows only the preview line
   });
-  it("the three code emails carry the copy button to the panel's own page; the invite has no code and no button", () => {
-    const at = new Date("2026-12-13T14:00:00Z"), o = "https://panel.example.test";
-    for (const m of [twoFactorEmail("466505", at, o), stepUpEmail("466505", at, o), exceptionEmail({ otp: "466505", company: "אלון ניהול", missing: [] }, at, o)]) {
-      expect(m.html).toContain('href="https://panel.example.test/code#466505"');
-      expect(m.html).not.toContain("blocvaad.co.il/code");      // a panel code never goes through the page of bloc
-      expect(m.html).not.toMatch(/ · /);                         // commas, not dots
+  it("the button a pill in the gradient; the panels and the step numbers in the soft purple; the text part signs without a long dash", () => {
+    expect(button("כניסה", "https://x.test")).toContain(`border-radius:999px;background:${BRAND};background-image:${BRAND_GRAD};`);
+    expect(panel("x", "brand")).toContain("background:#F3EAFE;border:1px solid #E2CFFD;border-radius:18px;");
+    expect(steps("מה עכשיו?", ["א"])).toContain(`background:#F3EAFE;color:${BRAND};`);
+    expect(textVersion(["שורה"])).toBe("שורה\n\nblocpanel");
+  });
+  it("the three code emails: the code first in the subject and in the preview line, no link to any copy page; the invite has no code", () => {
+    const at = new Date("2026-12-13T14:00:00Z");
+    for (const [m, otp] of [[twoFactorEmail("466505", at), "466505"], [stepUpEmail("720318", at), "720318"],
+      [exceptionEmail({ otp: "904415", company: "אלון ניהול", missing: [] }, at), "904415"]] as const) {
+      expect(m.subject.startsWith(`${otp} הוא `), m.subject).toBe(true);
+      expect(m.html).toMatch(new RegExp(`mso-hide:all;">[^<]*${otp}, `));
+      expect(m.html).toContain(`user-select:all;">${otp}</div>`);
+      expect(m.html).not.toContain("/code#");
+      expect(m.html).not.toContain("העתקת הקוד");
+      expect(m.html).not.toMatch(/ · |—/);
       expect(m.html).toContain(", תקף 10 דקות");
     }
-    expect(twoFactorEmail("466505", at, null).html).not.toContain("/code#");
-    expect(inviteEmail({ name: "דנה לוי", roleLabel: "תמיכה", link: `${o}/invite/x`, by: "רות כהן", expiresAt: "2026-12-16T14:00:00Z" }).html).not.toContain("/code#");
+    expect(twoFactorEmail("466505", at).subject).toBe("466505 הוא קוד הכניסה שלך ל-blocpanel");
+    expect(stepUpEmail("720318", at).subject).toBe("720318 הוא הקוד לאישור פעולה רגישה ב-blocpanel");
+    expect(exceptionEmail({ otp: "904415", company: "אלון ניהול", missing: [] }, at).subject).toBe("904415 הוא הקוד לאישור חריג של אלון ניהול ב-blocpanel");
+    expect(inviteEmail({ name: "דנה לוי", roleLabel: "תמיכה", link: "https://panel.example.test/invite/x", by: "רות כהן", expiresAt: "2026-12-16T14:00:00Z" }).html).not.toContain("/code#");
   });
 });
 
