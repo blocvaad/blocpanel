@@ -5,7 +5,8 @@ import { scrubBreadcrumb, scrubEvent } from "./src/lib/sentryScrub";
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
-  tracesSampleRate: 0.2,
+  // bloc INFRA-1 (panel 70, החלטה 1718): מדידת ביצועים ל-5% מהבקשות; כל בקשה שנמדדת בונה ושולחת מעטפה מהפונקציה. השגיאות תמיד.
+  tracesSampleRate: 0.05,
   sendDefaultPii: false,
   beforeSend: scrubEvent,
   beforeSendTransaction: scrubEvent,

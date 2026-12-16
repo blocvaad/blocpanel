@@ -10,7 +10,9 @@ Sentry.init({
 
   // bloc PANEL-OPS-1 (ביקורת הפאנל): בלי מידע אישי. עד עכשיו sendDefaultPii: true (IP, עוגיות, כותרות) וכל הטרנזקציות;
   // עכשיו 20% מהטרנזקציות, בלי PII, וכל אירוע עובר ניקוי (lib/sentryScrub: מייל, טלפון, קישור הזמנה, ?q= של החיפוש).
-  tracesSampleRate: 0.2,
+  // bloc INFRA-1 (panel 70, החלטה 1718): 5%, כמו ב-bloc. ההחלטה של הדפדפן עוברת עם הבקשה לשרת של הפאנל (sentry-trace),
+  // והשרת ממשיך אותה: 20% כאן היו 20% מהבקשות שנמדדות גם בשרת. השגיאות נשלחות תמיד.
+  tracesSampleRate: 0.05,
   enableLogs: false,
   sendDefaultPii: false,
   beforeSend: scrubEvent,

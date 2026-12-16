@@ -6,8 +6,9 @@
 //     יומן התקלות (ציר זמן, עדכון, "במעקב", סגירה עם סיכום) וכל ספרי ההפעלה.
 // חלק שלא נטען — "לא נטען", אף פעם "תקין" או 0.
 import { Pulse } from "@/components/ui/kit";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
+import { usePoll } from "@/hooks/usePoll";
 import { Activity, AlertTriangle, BookOpen, CheckCircle2, Clock, DatabaseBackup, ListChecks, RefreshCw, ShieldAlert, X } from "@/components/icons";
 import {
   agoLabel, bytesLabel, LEVEL_COLOR, LEVEL_LABEL, METHOD_LABEL, RESULT_LABEL, STATUS_LABEL, yesterdayIL,
@@ -64,11 +65,10 @@ export default function OpsBoard() {
     setLoading(false);
     setNow(Date.now());
   }, []);
-  useEffect(() => {
-    load();
-    const t = setInterval(load, REFRESH_MS);
-    return () => clearInterval(t);
-  }, [load]);
+  // bloc INFRA-1 (panel 70, החלטה 1718): רענון כל דקה רק כשהלשונית גלויה (hooks/usePoll). עד עכשיו setInterval רץ גם ברקע,
+  // כל היום: כל רענון הוא קריאה לפאנל ומשם ל-bloc (api/internal/ops), כלומר כמה פונקציות ושאילתות לדקה בלי שאיש מסתכל.
+  // חזרה ללשונית: רענון מיד, וממשיכים כל דקה.
+  usePoll(load, REFRESH_MS);
 
   return (
     <>
