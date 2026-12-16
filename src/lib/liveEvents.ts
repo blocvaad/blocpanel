@@ -2,7 +2,9 @@
 // קודם: Supabase Realtime מהדפדפן עם מפתח anon. RLS חוסם ל-anon את profiles /
 // payments / service_tickets / panel_notifications (deny_all), כך שהפיד לא קיבל
 // אף אירוע — שקט מוחלט שנראה כמו "אין פעילות". עכשיו: השרת (service_role, אחרי
-// guard) מחזיר אירועים מאז cursor, והלקוח מושך כל 15 שניות.
+// guard) מחזיר אירועים מאז cursor, והלקוח מושך כל דקה (panel 71: קודם כל 15 שניות, כלומר בכל דקה 4 בקשות לפאנל ועוד 4
+// ל-bloc, לכל לשונית גלויה). ה-cursor מחזיר את מה שקרה מאז, עד 20 מכל סוג בסבב (bloc, lib/panelRead/dashboard): דקה
+// מאחרת אירוע, ומדלגת רק על מה שמעבר ל-20 מאותו סוג באותה דקה.
 
 export type LiveEventType = "new_tenant" | "urgent_ticket" | "new_ticket" | "declined_payment" | "webhook_error";
 
@@ -27,7 +29,7 @@ export interface LiveSources {
 
 export const LIVE_MAX_LOOKBACK_MS = 24 * 3600_000;
 export const LIVE_DEFAULT_LOOKBACK_MS = 60 * 60_000;
-export const LIVE_POLL_MS = 15_000;
+export const LIVE_POLL_MS = 60_000;
 
 /** cursor מהלקוח: ISO תקין, לא בעתיד, לא יותר מ-24 שעות אחורה. */
 export function clampSince(raw: string | null, now = Date.now()): string {
